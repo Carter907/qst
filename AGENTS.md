@@ -4,6 +4,22 @@ This guide defines the version control procedures, CI requirements, and architec
 
 ---
 
+## 0. Human-in-the-Loop Policy (Larger Features & Schema Changes)
+
+For any non-trivial change—including new CLI commands or flags, manifest/frontmatter schema changes, new syntax/parsers, or work spanning multiple subsystems (`internal/graph/`, `internal/ssg/`, `cmd/`)—**do not edit code until the user approves the design**:
+
+1. **Explore First, Then Propose**:
+   - Inspect the relevant code before asking questions that can be answered from the repository.
+   - Present a brief design proposal covering: user-facing syntax/behavior, key edge cases, affected files/subsystems, and open design decisions with a recommended option for each.
+2. **Wait for Explicit Approval**:
+   - Resolve design decisions with the user and wait for explicit confirmation before writing or modifying files.
+3. **Escalate Scope Changes**:
+   - If implementation uncovers unexpected breaking changes, schema adjustments, or pre-existing CI/lint failures outside the agreed scope, surface them and ask before expanding scope.
+4. **Never Commit or Push Unprompted**:
+   - Leave git staging, commits, and pushes to the user unless explicitly asked, and always report the full verification pipeline results (`golangci-lint`, build, docgen parity, tests).
+
+---
+
 ## 1. Pre-Push Verification Pipeline
 
 The repository uses GitHub Actions CI ([`.github/workflows/go.yml`](file:///home/speer/Code/golang/qst/.github/workflows/go.yml)) which enforces static analysis, linting, documentation parity, and test coverage.
@@ -12,9 +28,8 @@ The repository uses GitHub Actions CI ([`.github/workflows/go.yml`](file:///home
 Run this command in the repository root prior to pushing:
 
 ```bash
+golangci-lint run ./... && \
 go build -v ./... && \
-errcheck ./... && \
-go vet ./... && \
 go run ./internal/tools/docgen -out ./docs/cli -format markdown && \
 git diff --exit-code docs/cli/ && \
 go test -count=1 ./...
@@ -22,32 +37,26 @@ go test -count=1 ./...
 
 ### Pipeline Steps Explained
 
-1. **Compilation Check**:
+1. **Static Analysis & Linting (`golangci-lint`)**:
+   ```bash
+   golangci-lint run ./...
+   ```
+   *Crucial for CI*: Mirrors the `golangci-lint` step in [`.github/workflows/go.yml`](file:///home/speer/Code/golang/qst/.github/workflows/go.yml) using [`.golangci.yml`](file:///home/speer/Code/golang/qst/.golangci.yml) (which enforces the standard linter suite including `errcheck`, `govet`, and `staticcheck`). All functions returning errors (especially `fmt.Fprintf` writing to `io.Writer` or `util.BufWriter`) must have their errors checked or handled.
+
+2. **Compilation Check**:
    ```bash
    go build -v ./...
    ```
    Ensures all packages and tools compile without warnings.
 
-2. **Unhandled Error Detection (`errcheck`)**:
-   ```bash
-   errcheck ./...
-   ```
-   *Crucial for CI*: All functions returning errors (especially `fmt.Fprintf` writing to `io.Writer` or `util.BufWriter`) must have their errors checked or handled. Neglecting this will fail remote CI.
-
-3. **Go Vet**:
-   ```bash
-   go vet ./...
-   ```
-   Catches suspicious constructs and formatting bugs.
-
-4. **CLI Documentation Parity**:
+3. **CLI Documentation Parity**:
    ```bash
    go run ./internal/tools/docgen -out ./docs/cli -format markdown
    git diff --exit-code docs/cli/
    ```
    *Mandatory when modifying `cmd/`*: Whenever commands, flags, aliases, or descriptions are added or altered, the CLI documentation in `docs/cli/` must be regenerated and committed. If `git diff --exit-code docs/cli/` produces any output, CI will fail.
 
-5. **Full Test Suite Execution**:
+4. **Full Test Suite Execution**:
    ```bash
    go test -count=1 ./...
    ```
