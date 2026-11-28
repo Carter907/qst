@@ -102,3 +102,61 @@ func TestInspectCommand_Failures(t *testing.T) {
 		t.Errorf("expected 'Failed to load manifest.yaml:' in stderr, got: %s", res.Stderr)
 	}
 }
+
+func TestInspectCommand_ResilientSegments(t *testing.T) {
+	tmp := t.TempDir()
+	manifest := `title: Resilient Inspect Graph
+scopes:
+  - definition
+  - explanation
+adherences:
+  - introductory
+  - detailed
+strict_coverage: true
+tours: []
+`
+	if err := os.WriteFile(filepath.Join(tmp, "manifest.yaml"), []byte(manifest), 0o644); err != nil {
+		t.Fatalf("failed to write manifest: %v", err)
+	}
+	for _, id := range []string{"SubA", "SubB"} {
+		content := "---\nscope: definition\nprerequisites: []\nsub_guides: []\ntags: []\n---\n# " + id + "\n"
+		if err := os.WriteFile(filepath.Join(tmp, id+".md"), []byte(content), 0o644); err != nil {
+			t.Fatalf("failed to write %s: %v", id, err)
+		}
+	}
+	parent := `---
+scope: explanation
+prerequisites: []
+sub_guides:
+  - guide: SubA
+    adherence: introductory
+    segment: "@part_a"
+  - guide: SubB
+    adherence: detailed
+    segment: "## Part B"
+tags: []
+---
+<!-- @part_a -->
+Part A text.
+<!-- /@part_a -->
+## Part B
+Part B text.
+`
+	if err := os.WriteFile(filepath.Join(tmp, "Parent.md"), []byte(parent), 0o644); err != nil {
+		t.Fatalf("failed to write Parent.md: %v", err)
+	}
+
+	out, err := executeCommand("inspect", "Parent", "-d", tmp, "-c")
+	if err != nil {
+		t.Fatalf("inspect failed: %v, out: %s", err, out)
+	}
+	if !strings.Contains(out, "segment: @part_a (L1-3)") {
+		t.Errorf("expected resolved marker lines in inspect output, got:\n%s", out)
+	}
+	if !strings.Contains(out, "segment: ## Part B (L4-5)") {
+		t.Errorf("expected resolved heading lines in inspect output, got:\n%s", out)
+	}
+	if !strings.Contains(out, "[strict: PASSED]") {
+		t.Errorf("expected strict coverage PASSED for resilient segments, got:\n%s", out)
+	}
+}

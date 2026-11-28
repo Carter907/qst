@@ -155,6 +155,7 @@ qst add "Memory Layout" --dir my_graph/ --scope explanation --body "## Memory La
 				ID:        name,
 				Metadata:  graph.GuideMetadata{Scope: scope},
 				LineCount: bodyLineCount,
+				Body:      body,
 			}
 
 			for _, sub := range subguides {
@@ -205,7 +206,7 @@ func init() {
 	addCmd.Flags().StringSliceVarP(&addSubguides, "subguide", "s", nil, "List of subguides to link")
 	addCmd.Flags().StringSliceVar(&addSubguides, "sub", nil, "Alias for --subguide")
 	addCmd.Flags().StringVar(&addAdherence, "adherence", "", "Adherence of the subguide relation")
-	addCmd.Flags().StringVar(&addSegment, "segment", "", "Segment line range in body (e.g. 4-4)")
+	addCmd.Flags().StringVar(&addSegment, "segment", "", "Segment selector(s) in body: line ranges (4-8), headings (# Intro), or markers (@id)")
 	addCmd.Flags().StringVar(&addBody, "body", "", "Initial markdown body for the guide")
 	addCmd.Flags().StringVar(&addFile, "file", "", "Path to file containing initial markdown body")
 	addCmd.Flags().BoolVar(&addInPlace, "in-place", false, "Insert YAML frontmatter into the file passed to --file in place")

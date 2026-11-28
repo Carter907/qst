@@ -81,6 +81,10 @@ func runInspect(cmd *cobra.Command, guideName string, dir string, showCoverage b
 			seg := s.Segment
 			if seg == "" {
 				seg = "all"
+			} else if graph.HasResilientSelectors(seg) {
+				if ranges, resErr := graph.ResolveSegments(guide.Body, seg); resErr == nil && len(ranges) > 0 {
+					seg = fmt.Sprintf("%s (%s)", seg, graph.FormatResolvedRanges(ranges))
+				}
 			}
 			cmd.Printf("  • %-28s adherence: %-12s segment: %s\n", s.Guide, s.Adherence, seg)
 		}

@@ -27,7 +27,9 @@ var linkCmd = &cobra.Command{
 - Use --prereq to link one or more horizontal prerequisites of the exact same scope.
 - Use --preview (-p) to preview numbered body lines for accurate segment range selection.
 - Use --interactive (-i) for interactive guided selection with constraint checking.`,
-	Example: `# Link a subguide with adherence and line segment
+	Example: `# Link a subguide with adherence and resilient or line segment
+qst link "The Compilation Process" --subguide "Compiler" --adherence introductory --segment "@compiler"
+qst link "The Compilation Process" --subguide "Compiler" --adherence introductory --segment "## Compilation"
 qst link "The Compilation Process" --subguide "Compiler" --adherence introductory --segment 6-6
 
 # Link specifying file names or paths
@@ -161,7 +163,7 @@ func init() {
 	linkCmd.Flags().StringSliceVar(&linkSubguides, "sub", nil, "Alias for --subguide")
 	linkCmd.Flags().StringSliceVar(&linkPrereqs, "prereq", nil, "Name(s) of the prerequisite guide(s) to link")
 	linkCmd.Flags().StringVar(&linkAdherence, "adherence", "", "Adherence of the subguide relation")
-	linkCmd.Flags().StringVar(&linkSegment, "segment", "", "Segment line range in body (e.g. 4-4)")
+	linkCmd.Flags().StringVar(&linkSegment, "segment", "", "Segment selector(s) in body: line ranges (4-8), headings (# Intro), or markers (@id)")
 	linkCmd.Flags().BoolVarP(&linkPreview, "preview", "p", false, "Preview numbered body lines of the guide")
 
 	rootCmd.AddCommand(linkCmd)

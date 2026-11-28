@@ -202,8 +202,8 @@ func promptLinkGuide(
 		cmd.Println()
 
 		err := huh.NewInput().
-			Title("Enter segment range in body (optional)").
-			Placeholder("e.g. 4-4 or 10-20").
+			Title("Enter segment selector(s) in body (optional)").
+			Placeholder("e.g. # Intro, @compiler, or 10-20").
 			Value(segment).
 			Run()
 		if err != nil {

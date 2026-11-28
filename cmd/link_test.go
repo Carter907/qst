@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"strings"
@@ -262,4 +263,56 @@ func TestNestedSubdirectoryGraphRootResolution(t *testing.T) {
 			t.Errorf("expected inspect output for Nested 2, got:\n%s", res.Stdout)
 		}
 	})
+}
+
+func TestLinkAndAdd_ResilientSegments(t *testing.T) {
+	dir := setupTestGraph(t)
+
+	// Rewrite Desc 1 with a heading and an inline marker
+	descPath := filepath.Join(dir, "Desc 1.md")
+	descContent := `---
+scope: description
+prerequisites: []
+sub_guides: []
+tags: []
+---
+<!-- @def1 -->
+Explains Def 1.
+<!-- /@def1 -->
+## Section Two
+Details for section two.
+`
+	if err := os.WriteFile(descPath, []byte(descContent), 0o644); err != nil {
+		t.Fatalf("failed to write Desc 1.md: %v", err)
+	}
+
+	// Link with marker selector succeeds
+	res := executeCommandContext(context.Background(), "link", "Desc 1", "-d", dir, "--subguide", "Def 1", "--adherence", "introductory", "--segment", "@def1")
+	if res.ExitCode != 0 || res.Err != nil {
+		t.Fatalf("link with @def1 failed: code=%d err=%v out=%s", res.ExitCode, res.Err, res.Combined)
+	}
+
+	// Link with heading selector succeeds (updates in place)
+	res = executeCommandContext(context.Background(), "link", "Desc 1", "-d", dir, "--subguide", "Def 1", "--adherence", "strict", "--segment", "## Section Two")
+	if res.ExitCode != 0 || res.Err != nil {
+		t.Fatalf("link with heading selector failed: code=%d err=%v out=%s", res.ExitCode, res.Err, res.Combined)
+	}
+
+	// Link with non-existent marker fails
+	res = executeCommandContext(context.Background(), "link", "Desc 1", "-d", dir, "--subguide", "Def 1", "--adherence", "strict", "--segment", "@nope")
+	if res.ExitCode == 0 {
+		t.Fatalf("expected non-zero exit for missing marker selector, got out=%s", res.Combined)
+	}
+
+	// qst add with initial body containing a marker validates and succeeds
+	res = executeCommandContext(context.Background(), "add", "Desc Marker", "-d", dir,
+		"--scope", "description",
+		"--subguide", "Def 1",
+		"--adherence", "introductory",
+		"--segment", "@m1",
+		"--body", "<!-- @m1 -->\nBody text.\n<!-- /@m1 -->\n",
+	)
+	if res.ExitCode != 0 || res.Err != nil {
+		t.Fatalf("add with resilient marker segment failed: code=%d err=%v out=%s", res.ExitCode, res.Err, res.Combined)
+	}
 }
