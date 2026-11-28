@@ -126,7 +126,7 @@ func TestLinkLenientWithInvalidGuides(t *testing.T) {
 	_ = os.WriteFile(filepath.Join(dir, "subB", "DupGuide.md"), []byte(dupContent), 0644)
 
 	// 1. Linking two valid guides succeeds with a concise stderr warning
-	res := executeCommandContext(nil, "link", "Def 1", "--dir", dir, "--prereq", "Def 2")
+	res := executeCommandContext(context.TODO(), "link", "Def 1", "--dir", dir, "--prereq", "Def 2")
 	if res.ExitCode != 0 || res.Err != nil {
 		t.Fatalf("expected lenient link to succeed, got exit=%d err=%v combined=%s", res.ExitCode, res.Err, res.Combined)
 	}
@@ -138,7 +138,7 @@ func TestLinkLenientWithInvalidGuides(t *testing.T) {
 	}
 
 	// 2. Targeting a broken guide fails with that specific file's parse error
-	res = executeCommandContext(nil, "link", "WIP Draft", "--dir", dir, "--prereq", "Def 1")
+	res = executeCommandContext(context.TODO(), "link", "WIP Draft", "--dir", dir, "--prereq", "Def 1")
 	if res.ExitCode == 0 {
 		t.Fatalf("expected link targeting broken guide to fail, got exit=0")
 	}
@@ -147,7 +147,7 @@ func TestLinkLenientWithInvalidGuides(t *testing.T) {
 	}
 
 	// 3. Referencing a broken guide via --prereq fails with that specific file's parse error
-	res = executeCommandContext(nil, "link", "Def 1", "--dir", dir, "--prereq", "Broken YAML")
+	res = executeCommandContext(context.TODO(), "link", "Def 1", "--dir", dir, "--prereq", "Broken YAML")
 	if res.ExitCode == 0 {
 		t.Fatalf("expected link with broken --prereq to fail, got exit=0")
 	}
@@ -156,7 +156,7 @@ func TestLinkLenientWithInvalidGuides(t *testing.T) {
 	}
 
 	// 4. Referencing a broken guide via --subguide fails with that specific file's parse error
-	res = executeCommandContext(nil, "link", "Desc 1", "--dir", dir, "--subguide", "WIP Draft", "--adherence", "introductory")
+	res = executeCommandContext(context.TODO(), "link", "Desc 1", "--dir", dir, "--subguide", "WIP Draft", "--adherence", "introductory")
 	if res.ExitCode == 0 {
 		t.Fatalf("expected link with broken --subguide to fail, got exit=0")
 	}
@@ -165,7 +165,7 @@ func TestLinkLenientWithInvalidGuides(t *testing.T) {
 	}
 
 	// 5. Targeting a duplicated guide ID fails with the duplicate conflict error
-	res = executeCommandContext(nil, "link", "DupGuide", "--dir", dir, "--prereq", "Def 1")
+	res = executeCommandContext(context.TODO(), "link", "DupGuide", "--dir", dir, "--prereq", "Def 1")
 	if res.ExitCode == 0 {
 		t.Fatalf("expected link targeting duplicate guide ID to fail, got exit=0")
 	}
@@ -174,7 +174,7 @@ func TestLinkLenientWithInvalidGuides(t *testing.T) {
 	}
 
 	// 6. Other lenient commands (e.g. list and unlink) succeed with stderr warning
-	res = executeCommandContext(nil, "list", "-d", dir)
+	res = executeCommandContext(context.TODO(), "list", "-d", dir)
 	if res.ExitCode != 0 || res.Err != nil {
 		t.Fatalf("expected lenient list to succeed, got exit=%d err=%v combined=%s", res.ExitCode, res.Err, res.Combined)
 	}
@@ -182,13 +182,13 @@ func TestLinkLenientWithInvalidGuides(t *testing.T) {
 		t.Errorf("unexpected list output: stdout=%q stderr=%q", res.Stdout, res.Stderr)
 	}
 
-	res = executeCommandContext(nil, "unlink", "Def 1", "-d", dir, "--prereq", "Def 2")
+	res = executeCommandContext(context.TODO(), "unlink", "Def 1", "-d", dir, "--prereq", "Def 2")
 	if res.ExitCode != 0 || res.Err != nil {
 		t.Fatalf("expected lenient unlink to succeed, got exit=%d err=%v combined=%s", res.ExitCode, res.Err, res.Combined)
 	}
 
 	// 7. qst validate stays strict and reports ALL 3 collected parse errors in one pass
-	res = executeCommandContext(nil, "validate", dir)
+	res = executeCommandContext(context.TODO(), "validate", dir)
 	if res.ExitCode == 0 {
 		t.Fatalf("expected validate to fail on invalid guides, got exit=0")
 	}
@@ -222,7 +222,7 @@ func TestNestedSubdirectoryGraphRootResolution(t *testing.T) {
 	}
 
 	// 1. From outside the graph, passing a nested guide path walks up to graph root
-	res := executeCommandContext(nil, "link", filepath.Join(sub1, "Nested 1.md"), "--prereq", filepath.Join(sub2, "Nested 2.md"))
+	res := executeCommandContext(context.TODO(), "link", filepath.Join(sub1, "Nested 1.md"), "--prereq", filepath.Join(sub2, "Nested 2.md"))
 	if res.ExitCode != 0 || res.Err != nil {
 		t.Fatalf("link from outside with nested paths failed: code=%d err=%v out=%s", res.ExitCode, res.Err, res.Combined)
 	}
@@ -231,18 +231,18 @@ func TestNestedSubdirectoryGraphRootResolution(t *testing.T) {
 	t.Run("from graph root", func(t *testing.T) {
 		t.Chdir(dir)
 
-		res := executeCommandContext(nil, "unlink", "ch1/Nested 1", "--prereq", "ch2/Nested 2")
+		res := executeCommandContext(context.TODO(), "unlink", "ch1/Nested 1", "--prereq", "ch2/Nested 2")
 		if res.ExitCode != 0 || res.Err != nil {
 			t.Fatalf("unlink from graph root with subdir paths failed: code=%d err=%v out=%s", res.ExitCode, res.Err, res.Combined)
 		}
 
-		res = executeCommandContext(nil, "link", "ch1/Nested 1", "--prereq", "ch2/Nested 2")
+		res = executeCommandContext(context.TODO(), "link", "ch1/Nested 1", "--prereq", "ch2/Nested 2")
 		if res.ExitCode != 0 || res.Err != nil {
 			t.Fatalf("link from graph root with subdir paths failed: code=%d err=%v out=%s", res.ExitCode, res.Err, res.Combined)
 		}
 
 		// qst add with a subdir path preserves the subdir while using graph root manifest
-		res = executeCommandContext(nil, "add", "ch3/Nested 3", "--scope", "definition", "--prerequisites", "ch1/Nested 1")
+		res = executeCommandContext(context.TODO(), "add", "ch3/Nested 3", "--scope", "definition", "--prerequisites", "ch1/Nested 1")
 		if res.ExitCode != 0 || res.Err != nil {
 			t.Fatalf("add with subdir path failed: code=%d err=%v out=%s", res.ExitCode, res.Err, res.Combined)
 		}
@@ -255,7 +255,7 @@ func TestNestedSubdirectoryGraphRootResolution(t *testing.T) {
 	t.Run("from nested subdir", func(t *testing.T) {
 		t.Chdir(sub1)
 
-		res := executeCommandContext(nil, "inspect", "Nested 2")
+		res := executeCommandContext(context.TODO(), "inspect", "Nested 2")
 		if res.ExitCode != 0 || res.Err != nil {
 			t.Fatalf("inspect from nested subdir failed: code=%d err=%v out=%s", res.ExitCode, res.Err, res.Combined)
 		}
