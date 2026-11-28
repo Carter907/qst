@@ -331,3 +331,46 @@ func TestBuildGuideMermaid_NarrativeOrdering(t *testing.T) {
 	}
 }
 
+func TestBuildGuideMermaid_ResilientSegmentsAndEscaping(t *testing.T) {
+	body := strings.Join([]string{
+		"<!-- @early -->",
+		"Early concept.",
+		"<!-- /@early -->",
+		"## Late | \"Quoted\" Section",
+		"Late concept.",
+	}, "\n")
+
+	guide := graph.Guide{
+		ID:   "Parent Guide",
+		Body: body,
+		Metadata: graph.GuideMetadata{
+			Scope: "explanation",
+			SubGuides: []graph.SubGuideRelation{
+				{Guide: "Sub Late", Adherence: "detailed", Segment: `## Late | "Quoted" Section`},
+				{Guide: "Sub Early", Adherence: "introductory", Segment: "@early"},
+			},
+		},
+	}
+
+	diag := BuildGuideMermaid(guide, func(id string) string { return "definition" }, MermaidOptions{
+		MarkdownWrap:     false,
+		RequireNeighbors: false,
+	})
+
+	// Narrative order should place Sub Early (line 1) before Sub Late (line 4)
+	edgeSection := diag[strings.Index(diag, "parent_guide -.->"):]
+	posEarly := strings.Index(edgeSection, "sub_early")
+	posLate := strings.Index(edgeSection, "sub_late")
+	if posEarly == -1 || posLate == -1 || posEarly >= posLate {
+		t.Errorf("expected Sub Early before Sub Late in Mermaid narrative order, got:\n%s", diag)
+	}
+
+	// Edge labels should display authored selectors with quotes and pipes escaped
+	if !strings.Contains(diag, `|"introductory [@early]"|`) {
+		t.Errorf("expected @early edge label in Mermaid output, got:\n%s", diag)
+	}
+	if !strings.Contains(diag, `|"detailed [## Late #124; #quot;Quoted#quot; Section]"|`) {
+		t.Errorf("expected escaped heading edge label in Mermaid output, got:\n%s", diag)
+	}
+}
+

@@ -308,7 +308,7 @@ func BuildSiteWithOptions(opts BuildOptions) error {
 			if s.Segment == "" {
 				continue
 			}
-			ranges, err := graph.ParseSegments(s.Segment)
+			details, err := graph.ResolveSegmentDetails(gf.guide.Body, s.Segment)
 			if err != nil {
 				continue
 			}
@@ -318,10 +318,13 @@ func BuildSiteWithOptions(opts BuildOptions) error {
 				subTitle = target.guide.ID
 				subURL = relURL(gf.outRelPath, target.outRelPath)
 			}
-			for _, r := range ranges {
-				rangeStr := fmt.Sprintf("lines %d–%d", r[0], r[1])
-				if r[0] == r[1] {
-					rangeStr = fmt.Sprintf("line %d", r[0])
+			for _, d := range details {
+				rangeStr := d.Selector
+				if d.IsLine {
+					rangeStr = fmt.Sprintf("lines %d–%d", d.StartLine, d.EndLine)
+					if d.StartLine == d.EndLine {
+						rangeStr = fmt.Sprintf("line %d", d.StartLine)
+					}
 				}
 				segmentList = append(segmentList, SegmentInfo{
 					GuideID:   s.Guide,
@@ -330,8 +333,8 @@ func BuildSiteWithOptions(opts BuildOptions) error {
 					Adherence: s.Adherence,
 					Segment:   s.Segment,
 					RangeStr:  rangeStr,
-					StartLine: r[0],
-					EndLine:   r[1],
+					StartLine: d.StartLine,
+					EndLine:   d.EndLine,
 				})
 			}
 		}

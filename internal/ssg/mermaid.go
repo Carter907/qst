@@ -154,10 +154,21 @@ func GenerateGlobalMermaid(guides map[string]graph.Guide) string {
 	return sb.String()
 }
 
+// escapeMermaidEdgeLabel sanitizes text placed inside Mermaid quoted edge labels (|"..."|).
+func escapeMermaidEdgeLabel(label string) string {
+	r := strings.NewReplacer(
+		"\"", "#quot;",
+		"|", "#124;",
+		"\r", " ",
+		"\n", " ",
+	)
+	return r.Replace(label)
+}
+
 // sortSubGuidesByNarrative orders sub-guides so that segmented guides appear first
 // sorted by their start line (top-to-bottom reading order in the document), followed
 // by unsegmented sub-guides in their original frontmatter declaration order.
-func sortSubGuidesByNarrative(subguides []graph.SubGuideRelation) []graph.SubGuideRelation {
+func sortSubGuidesByNarrative(body string, subguides []graph.SubGuideRelation) []graph.SubGuideRelation {
 	type subItem struct {
 		rel       graph.SubGuideRelation
 		startLine int
@@ -168,7 +179,7 @@ func sortSubGuidesByNarrative(subguides []graph.SubGuideRelation) []graph.SubGui
 	for i, s := range subguides {
 		startLine := math.MaxInt
 		if s.Segment != "" {
-			if ranges, err := graph.ParseSegments(s.Segment); err == nil && len(ranges) > 0 {
+			if ranges, err := graph.ResolveSegments(body, s.Segment); err == nil && len(ranges) > 0 {
 				minStart := ranges[0][0]
 				for _, r := range ranges[1:] {
 					if r[0] < minStart {
@@ -202,7 +213,7 @@ func sortSubGuidesByNarrative(subguides []graph.SubGuideRelation) []graph.SubGui
 // BuildGuideMermaid generates a localized 1-hop Mermaid diagram for a guide.
 func BuildGuideMermaid(guide graph.Guide, getScope func(id string) string, opts MermaidOptions) string {
 	prereqs := guide.Metadata.Prerequisites
-	subguides := sortSubGuidesByNarrative(guide.Metadata.SubGuides)
+	subguides := sortSubGuidesByNarrative(guide.Body, guide.Metadata.SubGuides)
 	isFoundational := len(prereqs) == 0 && len(subguides) == 0
 	if opts.RequireNeighbors && isFoundational && len(opts.Dependents) == 0 && len(opts.ParentGuides) == 0 {
 		return ""
@@ -322,7 +333,7 @@ func BuildGuideMermaid(guide graph.Guide, getScope func(id string) string, opts 
 					edgeLabel = fmt.Sprintf("[%s]", sub.Segment)
 				}
 				if edgeLabel != "" {
-					escapedEdgeLabel := strings.ReplaceAll(edgeLabel, "\"", "#quot;")
+					escapedEdgeLabel := escapeMermaidEdgeLabel(edgeLabel)
 					subEdges = append(subEdges, fmt.Sprintf("    %s -.->|\"%s\"| %s", currentNodeID, escapedEdgeLabel, subNodeID))
 				} else {
 					subEdges = append(subEdges, fmt.Sprintf("    %s -.-> %s", currentNodeID, subNodeID))

@@ -806,3 +806,85 @@ Here is the text relating to the child concept.
 	}
 }
 
+func TestBuildSite_ResilientSegments(t *testing.T) {
+	tempDir := t.TempDir()
+	sourceDir := filepath.Join(tempDir, "src")
+	outDir := filepath.Join(tempDir, "out")
+
+	if err := os.MkdirAll(sourceDir, 0o755); err != nil {
+		t.Fatalf("Failed to create source dirs: %v", err)
+	}
+
+	manifestContent := `title: Resilient Segment Test
+scopes:
+  - definition
+  - lesson
+adherences:
+  - strict
+  - detailed
+`
+	if err := os.WriteFile(filepath.Join(sourceDir, "manifest.yaml"), []byte(manifestContent), 0o644); err != nil {
+		t.Fatalf("Failed to write manifest: %v", err)
+	}
+
+	for _, name := range []string{"ChildA", "ChildB"} {
+		content := "---\nscope: definition\n---\n# " + name + "\nContent.\n"
+		if err := os.WriteFile(filepath.Join(sourceDir, name+".md"), []byte(content), 0o644); err != nil {
+			t.Fatalf("Failed to write %s.md: %v", name, err)
+		}
+	}
+
+	parentContent := `---
+scope: lesson
+sub_guides:
+  - guide: ChildA
+    adherence: strict
+    segment: "## Section One"
+  - guide: ChildB
+    adherence: detailed
+    segment: "@inline_ref"
+---
+# Parent Lesson
+
+## Section One
+Heading-selected paragraph.
+
+## Section Two
+<!-- @inline_ref -->
+First marker-selected paragraph.
+<!-- /@inline_ref -->
+
+Unmapped transition text.
+
+<!-- @inline_ref -->
+Second marker-selected paragraph.
+<!-- /@inline_ref -->
+`
+	if err := os.WriteFile(filepath.Join(sourceDir, "ParentLesson.md"), []byte(parentContent), 0o644); err != nil {
+		t.Fatalf("Failed to write ParentLesson.md: %v", err)
+	}
+
+	if err := BuildSite(sourceDir, outDir); err != nil {
+		t.Fatalf("BuildSite failed: %v", err)
+	}
+
+	parentBytes, err := os.ReadFile(filepath.Join(outDir, "ParentLesson.html"))
+	if err != nil {
+		t.Fatalf("Failed to read ParentLesson.html: %v", err)
+	}
+	parentHTML := string(parentBytes)
+
+	if !strings.Contains(parentHTML, `title="Sub-guide: ChildA (strict, ## Section One)"`) {
+		t.Errorf("ParentLesson.html missing heading selector tooltip, got:\n%s", parentHTML)
+	}
+	if !strings.Contains(parentHTML, `title="Sub-guide: ChildB (detailed, @inline_ref)"`) {
+		t.Errorf("ParentLesson.html missing marker selector tooltip, got:\n%s", parentHTML)
+	}
+	if count := strings.Count(parentHTML, `title="Sub-guide: ChildB (detailed, @inline_ref)"`); count != 2 {
+		t.Errorf("expected 2 segment wrappers for repeated @inline_ref marker, got %d", count)
+	}
+	if !strings.Contains(parentHTML, "First marker-selected paragraph.") || !strings.Contains(parentHTML, "Second marker-selected paragraph.") {
+		t.Errorf("ParentLesson.html missing marker paragraph content")
+	}
+}
+
