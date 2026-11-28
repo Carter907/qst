@@ -18,7 +18,9 @@ qst link [guide] [flags]
 ### Examples
 
 ```
-# Link a subguide with adherence and line segment
+# Link a subguide with adherence and resilient or line segment
+qst link "The Compilation Process" --subguide "Compiler" --adherence introductory --segment "@compiler"
+qst link "The Compilation Process" --subguide "Compiler" --adherence introductory --segment "## Compilation"
 qst link "The Compilation Process" --subguide "Compiler" --adherence introductory --segment 6-6
 
 # Link specifying file names or paths
@@ -47,7 +49,7 @@ qst link "Variables and Assignment" -i
   -i, --interactive        Interactive mode with guided selection
       --prereq strings     Name(s) of the prerequisite guide(s) to link
   -p, --preview            Preview numbered body lines of the guide
-      --segment string     Segment line range in body (e.g. 4-4)
+      --segment string     Segment selector(s) in body: line ranges (4-8), headings (# Intro), or markers (@id)
       --sub strings        Alias for --subguide
   -s, --subguide strings   Name(s) of the subguide(s) to link
 ```

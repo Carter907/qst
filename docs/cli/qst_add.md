@@ -35,7 +35,7 @@ qst add "Memory Layout" --dir my_graph/ --scope explanation --body "## Memory La
   -i, --interactive             Interactive mode
       --prerequisites strings   List of prerequisites
       --scope string            Scope of the guide (e.g. definition, description)
-      --segment string          Segment line range in body (e.g. 4-4)
+      --segment string          Segment selector(s) in body: line ranges (4-8), headings (# Intro), or markers (@id)
       --sub strings             Alias for --subguide
   -s, --subguide strings        List of subguides to link
       --tags strings            List of tags

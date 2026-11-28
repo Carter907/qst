@@ -31,7 +31,10 @@ Each object must contain:
   - **detailed**: The author must explicitly write closely summarized versions of the sub-guide within the text.
   - **introductory**: The author only needs to generalize the sub-guide, pointing to the concept without exact reproduction.
   - **vague**: The author may reference the sub-guide loosely, with the least exact reproduction of content.
-- `segment`: The line range(s) in the current guide's text that cover this sub-guide (e.g., "10-20, 25-30").
+- `segment`: One or more comma-separated selectors identifying where in the current guide's body this sub-guide is covered. Three selector forms are supported and may be freely mixed:
+  - **Line ranges**: Explicit 1-based line numbers or ranges (e.g., `"10-20, 25-30"` or `"4, 6"`).
+  - **Heading selectors**: Markdown ATX headings matched by exact `#` level, case-insensitively (e.g., `"# Compilation, ## Linking"`). A heading selector spans from that heading line through all nested subheadings until the next heading of equal or higher level (or EOF). Duplicate headings at the same level fail validation as ambiguous.
+  - **Inline body markers**: Local `@id` tags (e.g., `"@compiler"`) matching `<!-- @compiler -->` and `<!-- /@compiler -->` HTML comment lines in the guide body (ignoring fenced code blocks). A marker ID may be repeated for discontiguous spans, includes its opening and closing marker lines in the resolved range, must enclose non-empty content, and every marker in a guide body must be referenced by a `sub_guide`.
 
 #### `scope`
 
