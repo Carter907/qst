@@ -176,8 +176,14 @@ func solveTopological(subgraph map[string]Guide, allGuides map[string]Guide, con
 	for _, parentGuide := range allGuides {
 		for idx, s := range parentGuide.Metadata.SubGuides {
 			startLine := 0
-			if ranges, err := ParseSegments(s.Segment); err == nil && len(ranges) > 0 {
-				startLine = ranges[0][0]
+			if ranges, err := ResolveSegments(parentGuide.Body, s.Segment); err == nil && len(ranges) > 0 {
+				minStart := ranges[0][0]
+				for _, r := range ranges[1:] {
+					if r[0] < minStart {
+						minStart = r[0]
+					}
+				}
+				startLine = minStart
 			}
 			if existing, ok := subguideNarrative[s.Guide]; !ok || (startLine > 0 && (existing.startLine == 0 || startLine < existing.startLine)) {
 				subguideNarrative[s.Guide] = parentNarrative{

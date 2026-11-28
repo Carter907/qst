@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"slices"
 	"sort"
-	"strconv"
 	"strings"
 )
 
@@ -83,7 +82,7 @@ func CheckAcyclic(guides map[string]Guide) error {
 	return nil
 }
 
-// parseSegments parses a segment string like "10-20, 25-30" or "4, 6" into a slice of [2]int
+// parseSegments parses a numeric line-range segment string like "10-20, 25-30" or "4, 6" into a slice of [2]int
 func parseSegments(segmentStr string) ([][2]int, error) {
 	if strings.TrimSpace(segmentStr) == "" {
 		return nil, nil
@@ -95,36 +94,11 @@ func parseSegments(segmentStr string) ([][2]int, error) {
 		if p == "" {
 			continue
 		}
-		bounds := strings.Split(p, "-")
-		if len(bounds) == 1 {
-			line, err := strconv.Atoi(strings.TrimSpace(bounds[0]))
-			if err != nil {
-				return nil, fmt.Errorf("invalid line number: %w", err)
-			}
-			if line < 1 {
-				return nil, fmt.Errorf("line number must be positive: %d", line)
-			}
-			ranges = append(ranges, [2]int{line, line})
-			continue
-		}
-		if len(bounds) != 2 {
-			return nil, fmt.Errorf("invalid range format: %s", p)
-		}
-		start, err := strconv.Atoi(strings.TrimSpace(bounds[0]))
+		r, err := resolveLineRangeToken(p)
 		if err != nil {
-			return nil, fmt.Errorf("invalid start line: %w", err)
+			return nil, err
 		}
-		end, err := strconv.Atoi(strings.TrimSpace(bounds[1]))
-		if err != nil {
-			return nil, fmt.Errorf("invalid end line: %w", err)
-		}
-		if start < 1 {
-			return nil, fmt.Errorf("start line must be positive: %d", start)
-		}
-		if start > end {
-			return nil, fmt.Errorf("start line %d is greater than end line %d", start, end)
-		}
-		ranges = append(ranges, [2]int{start, end})
+		ranges = append(ranges, r)
 	}
 	return ranges, nil
 }
@@ -247,6 +221,7 @@ func hasTrailingNewline(body string) bool {
 
 func validateSubGuides(guide Guide, guides map[string]Guide, config Manifest, guideScopeVal int) ([][2]int, error) {
 	var allRanges [][2]int
+	referencedMarkers := make(map[string]bool)
 
 	for _, subRelation := range guide.Metadata.SubGuides {
 		if subRelation.Guide == "" {
@@ -269,17 +244,27 @@ func validateSubGuides(guide Guide, guides map[string]Guide, config Manifest, gu
 			return nil, fmt.Errorf("guide '%s' has invalid subguide adherence: '%s' for subguide '%s'", guide.ID, subRelation.Adherence, subID)
 		}
 
-		ranges, err := parseSegments(subRelation.Segment)
+		details, err := ResolveSegmentDetails(guide.Body, subRelation.Segment)
 		if err != nil {
 			return nil, fmt.Errorf("guide '%s' has invalid segment for subguide '%s': %w", guide.ID, subID, err)
 		}
-		allRanges = append(allRanges, ranges...)
+		for _, d := range details {
+			allRanges = append(allRanges, [2]int{d.StartLine, d.EndLine})
+			if strings.HasPrefix(d.Selector, "@") {
+				referencedMarkers[d.Selector[1:]] = true
+			}
+		}
 
 		subScopeVal := getScopeValue(sub.Metadata.Scope, config)
 		if err := checkSubGuideScope(guide.ID, guide.Metadata.Scope, guideScopeVal, subID, sub.Metadata.Scope, subScopeVal, config); err != nil {
 			return nil, err
 		}
 	}
+
+	if err := ValidateBodyMarkers(guide.Body, referencedMarkers); err != nil {
+		return nil, fmt.Errorf("guide '%s' has invalid body markers: %w", guide.ID, err)
+	}
+
 	return allRanges, nil
 }
 
@@ -406,7 +391,7 @@ func ValidateSubGuideLink(guides map[string]Guide, config Manifest, parentID, su
 	}
 
 	if segment != "" {
-		ranges, err := parseSegments(segment)
+		ranges, err := ResolveSegments(parentGuide.Body, segment)
 		if err != nil {
 			return fmt.Errorf("invalid segment '%s': %w", segment, err)
 		}
@@ -491,7 +476,7 @@ func AnalyzeGuideCoverage(guide Guide, config Manifest) (GuideCoverageReport, er
 		if sub.Segment == "" {
 			continue
 		}
-		ranges, err := parseSegments(sub.Segment)
+		ranges, err := ResolveSegments(guide.Body, sub.Segment)
 		if err != nil {
 			return report, fmt.Errorf("invalid segment '%s' for subguide '%s': %w", sub.Segment, sub.Guide, err)
 		}
