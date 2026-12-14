@@ -91,6 +91,33 @@ No frontmatter at all.
 		}
 	})
 
+	t.Run("horizontal rules in body not treated as frontmatter", func(t *testing.T) {
+		hrPath := filepath.Join(tempDir, "horizontal_rules.md")
+		hrContent := "# Plain Note\n\n---\n\nscope: definition\n\n---\n\nFooter\n"
+		if err := os.WriteFile(hrPath, []byte(hrContent), 0644); err != nil {
+			t.Fatalf("failed to write horizontal_rules.md: %v", err)
+		}
+		_, err := ParseGuide(hrPath)
+		if err == nil || !strings.Contains(err.Error(), "invalid or missing YAML frontmatter") {
+			t.Errorf("expected missing frontmatter error for horizontal rules in body, got: %v", err)
+		}
+	})
+
+	t.Run("valid guide with UTF-8 BOM", func(t *testing.T) {
+		bomPath := filepath.Join(tempDir, "bom_valid.md")
+		bomContent := append([]byte{0xEF, 0xBB, 0xBF}, []byte(validGuide)...)
+		if err := os.WriteFile(bomPath, bomContent, 0644); err != nil {
+			t.Fatalf("failed to write bom_valid.md: %v", err)
+		}
+		g, err := ParseGuide(bomPath)
+		if err != nil {
+			t.Fatalf("ParseGuide() failed on UTF-8 BOM file: %v", err)
+		}
+		if g.Metadata.Scope != "definition" {
+			t.Errorf("expected scope 'definition', got %q", g.Metadata.Scope)
+		}
+	})
+
 	t.Run("parse config quest.yaml fallback", func(t *testing.T) {
 		configDir := t.TempDir()
 		questYaml := "title: Fallback Test\ndescription: Testing quest.yaml\n"

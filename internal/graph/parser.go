@@ -64,52 +64,11 @@ type frontmatterParts struct {
 }
 
 func extractFrontmatter(content []byte) (*frontmatterParts, error) {
-	newline := "\n"
-	if strings.Contains(string(content), "\r\n") {
-		newline = "\r\n"
-	}
-
-	contentStr := strings.ReplaceAll(string(content), "\r\n", "\n")
-	lines := strings.Split(contentStr, "\n")
-	var frontmatterLines []string
-	inFrontmatter := false
-	frontMatterStart := -1
-	frontMatterEnd := -1
-
-	for i, line := range lines {
-		trim := strings.TrimSpace(line)
-		if trim == "---" {
-			if !inFrontmatter {
-				inFrontmatter = true
-				frontMatterStart = i
-				continue
-			} else {
-				frontMatterEnd = i
-				break
-			}
-		}
-		if inFrontmatter {
-			frontmatterLines = append(frontmatterLines, line)
-		}
-	}
-
-	if frontMatterStart == -1 || frontMatterEnd == -1 || len(frontmatterLines) == 0 {
+	state, parts := scanFrontmatter(content)
+	if state != FrontmatterValid || parts == nil || parts.frontMatterEnd <= 1 {
 		return nil, fmt.Errorf("invalid or missing YAML frontmatter")
 	}
-
-	body := ""
-	if frontMatterEnd+1 < len(lines) {
-		body = strings.Join(lines[frontMatterEnd+1:], "\n")
-	}
-
-	return &frontmatterParts{
-		lines:            lines,
-		frontmatter:      strings.Join(frontmatterLines, "\n"),
-		body:             body,
-		newline:          newline,
-		frontMatterStart: frontMatterStart,
-		frontMatterEnd:   frontMatterEnd,
-	}, nil
+	return parts, nil
 }
 
 // IsIgnoredDir returns true if a directory name should be skipped during graph traversal,
@@ -145,8 +104,8 @@ func normalizeMetadataSlices(meta *GuideMetadata) {
 // collecting per-file parse errors and duplicate guide ID conflicts into ParseResult.Errors
 // instead of aborting on the first invalid file. Only directory/filesystem walk errors are fatal.
 func ParseGraphLenient(dirPath string) (ParseResult, error) {
-	cleanDir := filepath.Clean(dirPath)
-	if _, err := os.Stat(cleanDir); err != nil {
+	files, err := WalkMarkdownFiles(dirPath)
+	if err != nil {
 		return ParseResult{}, err
 	}
 
@@ -154,31 +113,7 @@ func ParseGraphLenient(dirPath string) (ParseResult, error) {
 	seenPaths := make(map[string]string)
 	var parseErrs []ParseError
 
-	err := filepath.Walk(cleanDir, func(path string, info os.FileInfo, walkErr error) error {
-		if walkErr != nil {
-			return walkErr
-		}
-
-		if info.IsDir() {
-			if path == cleanDir {
-				return nil
-			}
-			if IsIgnoredDir(info.Name()) {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-
-		// Only parse markdown files
-		if filepath.Ext(path) != ".md" {
-			return nil
-		}
-
-		// Skip hidden markdown files
-		if strings.HasPrefix(info.Name(), ".") {
-			return nil
-		}
-
+	for _, path := range files {
 		baseName := filepath.Base(path)
 		id := strings.TrimSuffix(baseName, filepath.Ext(baseName))
 
@@ -189,7 +124,7 @@ func ParseGraphLenient(dirPath string) (ParseResult, error) {
 				Path: path,
 				Err:  fmt.Errorf("failed to parse %s: %w", path, err),
 			})
-			return nil
+			continue
 		}
 
 		if firstPath, seen := seenPaths[guide.ID]; seen {
@@ -199,16 +134,11 @@ func ParseGraphLenient(dirPath string) (ParseResult, error) {
 				Path: path,
 				Err:  fmt.Errorf("duplicate guide ID '%s': found in %s and %s", guide.ID, firstPath, path),
 			})
-			return nil
+			continue
 		}
 
 		seenPaths[guide.ID] = path
 		guides[guide.ID] = guide
-		return nil
-	})
-
-	if err != nil {
-		return ParseResult{}, err
 	}
 
 	return ParseResult{
