@@ -19,6 +19,7 @@ qst can be used to initialize knowledge graph directories, update unformatted ma
 * [qst coverage](qst_coverage.md)	 - Visualize line-by-line subguide coverage of a guide's body
 * [qst delete](qst_delete.md)	 - Delete a guide and cascade removal of all references to it
 * [qst form](qst_form.md)	 - zip a knowledge graph directory into the .kng archive file format
+* [qst format](qst_format.md)	 - Prepend YAML frontmatter to unformatted Markdown files in a knowledge graph.
 * [qst free](qst_free.md)	 - Unzip a .kng file so you can read or edit the knowledge graph
 * [qst inspect](qst_inspect.md)	 - Display metadata, scope, relations, and coverage for a guide
 * [qst link](qst_link.md)	 - Link a subguide or prerequisite to an existing guide.

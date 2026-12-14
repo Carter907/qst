@@ -77,6 +77,7 @@ qst form
 | :--- | :--- | :--- |
 | `qst new <name>` | Create a new knowledge graph directory with starter configuration | [docs/cli/qst_new.md](docs/cli/qst_new.md) |
 | `qst add <title>` | Add a new guide with frontmatter to the knowledge graph | [docs/cli/qst_add.md](docs/cli/qst_add.md) |
+| `qst format [paths...]` | Prepend YAML frontmatter to unformatted Markdown files in a knowledge graph | [docs/cli/qst_format.md](docs/cli/qst_format.md) |
 | `qst link <guide>` | Link a prerequisite or subguide to an existing guide | [docs/cli/qst_link.md](docs/cli/qst_link.md) |
 | `qst unlink <guide>` | Unlink a prerequisite or subguide from an existing guide | [docs/cli/qst_unlink.md](docs/cli/qst_unlink.md) |
 | `qst rename <old> <new>` | Rename a guide and automatically update all inbound references | [docs/cli/qst_rename.md](docs/cli/qst_rename.md) |
