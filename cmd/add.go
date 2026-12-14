@@ -132,6 +132,14 @@ qst add "Memory Layout" --dir my_graph/ --scope explanation --body "## Memory La
 			if readErr != nil {
 				return fmt.Errorf("Failed to read body file %s: %w", addFile, readErr)
 			}
+			if addInPlace {
+				switch graph.DetectFrontmatter(fileBytes) {
+				case graph.FrontmatterValid:
+					return fmt.Errorf("Error: file already contains YAML frontmatter: %s", addFile)
+				case graph.FrontmatterMalformed:
+					return fmt.Errorf("Error: file starts with '---' but has no closing frontmatter delimiter: %s", addFile)
+				}
+			}
 			body = string(fileBytes)
 			if !strings.HasSuffix(body, "\n") {
 				body += "\n"
@@ -180,16 +188,19 @@ qst add "Memory Layout" --dir my_graph/ --scope explanation --body "## Memory La
 			Tags:          tags,
 		}
 
-		if !addInPlace {
+		if addInPlace {
+			if err := graph.PrependFrontmatterInPlace(filename, meta); err != nil {
+				return fmt.Errorf("Failed to write %s: %w", filename, err)
+			}
+		} else {
 			if fileDir := filepath.Dir(filename); fileDir != "." && fileDir != "" && fileDir != dir {
 				if err := os.MkdirAll(fileDir, 0o755); err != nil {
 					return fmt.Errorf("Failed to create directory %s: %w", fileDir, err)
 				}
 			}
-		}
-
-		if err := graph.CreateGuide(filename, meta, body); err != nil {
-			return fmt.Errorf("Failed to write %s: %w", filename, err)
+			if err := graph.CreateGuide(filename, meta, body); err != nil {
+				return fmt.Errorf("Failed to write %s: %w", filename, err)
+			}
 		}
 
 		cmd.Printf("Successfully added new guide: %s\n", filename)

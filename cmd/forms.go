@@ -263,3 +263,76 @@ func promptUnlinkGuide(
 	}
 	return false, nil
 }
+
+const formatSkipSentinel = "__qst_skip__"
+
+// promptFormatGuide displays a short preview of an unformatted guide and runs an interactive
+// huh form to choose its scope (or skip the file) and tags. Returns (skipped, error).
+func promptFormatGuide(
+	cmd *cobra.Command,
+	displayPath string,
+	content []byte,
+	config graph.Manifest,
+	scope *string,
+	tags *[]string,
+) (bool, error) {
+	cmd.Printf("\nFile: %s\n", displayPath)
+	raw := strings.TrimPrefix(string(content), "\xEF\xBB\xBF")
+	raw = strings.ReplaceAll(raw, "\r\n", "\n")
+
+	var preview []string
+	for _, line := range strings.Split(raw, "\n") {
+		if strings.TrimSpace(line) == "" {
+			continue
+		}
+		preview = append(preview, line)
+		if len(preview) == 5 {
+			break
+		}
+	}
+	if len(preview) == 0 {
+		cmd.Println("  (empty file)")
+	} else {
+		for _, line := range preview {
+			cmd.Printf("  | %s\n", line)
+		}
+	}
+	cmd.Println()
+
+	var scopeOptions []huh.Option[string]
+	for _, s := range config.Scopes {
+		scopeOptions = append(scopeOptions, huh.NewOption(s, s))
+	}
+	scopeOptions = append(scopeOptions, huh.NewOption("Skip this file", formatSkipSentinel))
+
+	selectedScope := *scope
+	tagsString := strings.Join(*tags, ", ")
+
+	form := huh.NewForm(
+		huh.NewGroup(
+			huh.NewSelect[string]().
+				Title("Choose scope for "+displayPath).
+				Options(scopeOptions...).
+				Value(&selectedScope),
+		),
+		huh.NewGroup(
+			huh.NewInput().
+				Title("Enter tags (comma separated)").
+				Placeholder("e.g. core, basics").
+				Value(&tagsString),
+		).WithHideFunc(func() bool {
+			return selectedScope == formatSkipSentinel
+		}),
+	)
+	if err := form.Run(); err != nil {
+		return false, fmt.Errorf("Format aborted: %w", err)
+	}
+
+	if selectedScope == formatSkipSentinel {
+		return true, nil
+	}
+
+	*scope = selectedScope
+	*tags = parseCSVOrSlice([]string{tagsString})
+	return false, nil
+}

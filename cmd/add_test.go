@@ -139,4 +139,28 @@ func TestAddCommand(t *testing.T) {
 	if exitCode != 1 || !strings.Contains(out, "does not match --file") {
 		t.Errorf("expected exit code 1 and mismatch error, got %d, out: %s", exitCode, out)
 	}
+
+	// 12. Re-running --in-place on an already formatted file should fail without modifying it
+	beforeSecondRun, err := os.ReadFile(draftNoNamePath)
+	if err != nil {
+		t.Fatalf("failed to read formatted file: %v", err)
+	}
+	out, exitCode, _ = executeCommandWithExit("add", "--file", draftNoNamePath, "--in-place", "--scope", "definition")
+	if exitCode != 1 || !strings.Contains(out, "already contains YAML frontmatter") {
+		t.Errorf("expected exit code 1 and duplicate frontmatter error, got %d, out: %s", exitCode, out)
+	}
+	afterSecondRun, _ := os.ReadFile(draftNoNamePath)
+	if string(afterSecondRun) != string(beforeSecondRun) {
+		t.Errorf("expected file to remain unchanged when --in-place rejects duplicate frontmatter")
+	}
+
+	// 13. --in-place on a file with an unclosed leading '---' should fail
+	malformedPath := filepath.Join(dir, "MalformedDraft.md")
+	if err := os.WriteFile(malformedPath, []byte("---\nscope: definition\n# Missing close\n"), 0644); err != nil {
+		t.Fatalf("failed to write malformed draft: %v", err)
+	}
+	out, exitCode, _ = executeCommandWithExit("add", "--file", malformedPath, "--in-place", "--scope", "definition")
+	if exitCode != 1 || !strings.Contains(out, "no closing frontmatter delimiter") {
+		t.Errorf("expected exit code 1 and unclosed delimiter error, got %d, out: %s", exitCode, out)
+	}
 }
