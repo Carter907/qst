@@ -151,7 +151,7 @@ qst add "Memory Layout" --dir my_graph/ --scope explanation --body "## Memory La
 			}
 		}
 
-		bodyLineCount := len(strings.Split(strings.TrimSuffix(body, "\n"), "\n"))
+		bodyLineCount := graph.CountBodyLines(body)
 
 		var subRelations []graph.SubGuideRelation
 		if len(subguides) > 0 {

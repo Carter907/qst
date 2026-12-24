@@ -95,7 +95,9 @@ func TestValidateGraph(t *testing.T) {
 			guides: map[string]Guide{
 				"guide1": {
 					ID:         "guide1",
-					HasContent: true, Metadata: GuideMetadata{
+					HasContent: true,
+					LineCount:  10,
+					Metadata: GuideMetadata{
 						Scope:     "lesson",
 						SubGuides: []SubGuideRelation{{Guide: "guide2", Adherence: "detailed", Segment: "1-10"}},
 					},
@@ -310,7 +312,9 @@ func TestValidateGraphRelaxedSubguides(t *testing.T) {
 	guides := map[string]Guide{
 		"guide1": {
 			ID:         "guide1",
-			HasContent: true, Metadata: GuideMetadata{
+			HasContent: true,
+			LineCount:  10,
+			Metadata: GuideMetadata{
 				Scope:     "lesson", // 4
 				SubGuides: []SubGuideRelation{{Guide: "guide2", Adherence: "detailed", Segment: "1-10"}},
 			},
@@ -443,7 +447,7 @@ func TestValidateGraphStrictCoverage(t *testing.T) {
 				"guide1": {
 					ID:         "guide1",
 					HasContent: true,
-					LineCount:  10,
+					LineCount:  9,
 					Body:       "Line 1\nLine 2\nLine 3\nLine 4\nLine 5\nLine 6\nLine 7\nLine 8\nLine 9\n",
 					Metadata: GuideMetadata{
 						Scope: "lesson",
@@ -542,6 +546,107 @@ func TestParseSegments(t *testing.T) {
 					t.Errorf("ParseSegments(%q)[%d] = %v, want %v", tt.input, i, got[i], tt.want[i])
 				}
 			}
+		}
+	}
+}
+
+func TestValidateGraphSegmentBounds(t *testing.T) {
+	config := Manifest{
+		Scopes:     []string{"definition", "description"},
+		Adherences: []string{"detailed"},
+	}
+	// Four lines. The trailing newline ends line 4; it does not start a fifth line.
+	body := "# Parent\n\n## Section\nText.\n"
+
+	tests := []struct {
+		name    string
+		segment string
+		wantErr bool
+	}{
+		{"range within body", "1-4", false},
+		{"list with stray comma", "1-2, 3-4,", false},
+		{"range ending on phantom line after final newline", "3-5", true},
+		{"heading reaching end of body", "## Section", false},
+		{"range ends past body", "3-99", true},
+		{"range starts past body", "10-12", true},
+		{"single line past body", "6", true},
+		{"later range past body", "1-2, 8-9", true},
+		{"line past body mixed with heading", "## Section, 20", true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			guides := map[string]Guide{
+				"Parent": {
+					ID:         "Parent",
+					HasContent: true,
+					Body:       body,
+					LineCount:  CountBodyLines(body),
+					Metadata: GuideMetadata{
+						Scope:     "description",
+						SubGuides: []SubGuideRelation{{Guide: "Child", Adherence: "detailed", Segment: tt.segment}},
+					},
+				},
+				"Child": {ID: "Child", HasContent: true, Metadata: GuideMetadata{Scope: "definition"}},
+			}
+
+			validateErr := ValidateGraph(guides, config)
+			linkErr := ValidateSubGuideLink(guides, config, "Parent", "Child", "detailed", tt.segment)
+			for source, err := range map[string]error{"ValidateGraph": validateErr, "ValidateSubGuideLink": linkErr} {
+				if !tt.wantErr && err != nil {
+					t.Errorf("%s: unexpected error: %v", source, err)
+				}
+				if tt.wantErr && (err == nil || !strings.Contains(err.Error(), "exceeds parent guide body line count (4)")) {
+					t.Errorf("%s: expected out-of-bounds error, got %v", source, err)
+				}
+			}
+		})
+	}
+}
+
+func TestValidateGraphBlankSegment(t *testing.T) {
+	config := Manifest{
+		Scopes:     []string{"definition", "description"},
+		Adherences: []string{"detailed"},
+	}
+	for _, segment := range []string{" ", ",", " , ,"} {
+		t.Run(segment, func(t *testing.T) {
+			guides := map[string]Guide{
+				"Parent": {
+					ID:         "Parent",
+					HasContent: true,
+					Body:       "Text.\n",
+					LineCount:  1,
+					Metadata: GuideMetadata{
+						Scope:     "description",
+						SubGuides: []SubGuideRelation{{Guide: "Child", Adherence: "detailed", Segment: segment}},
+					},
+				},
+				"Child": {ID: "Child", HasContent: true, Metadata: GuideMetadata{Scope: "definition"}},
+			}
+			if err := ValidateGraph(guides, config); err == nil || !strings.Contains(err.Error(), "contains no selectors") {
+				t.Errorf("ValidateGraph: expected blank segment error, got %v", err)
+			}
+			if err := ValidateSubGuideLink(guides, config, "Parent", "Child", "detailed", segment); err == nil || !strings.Contains(err.Error(), "contains no selectors") {
+				t.Errorf("ValidateSubGuideLink: expected blank segment error, got %v", err)
+			}
+		})
+	}
+}
+
+func TestCountBodyLines(t *testing.T) {
+	tests := map[string]int{
+		"":           0,
+		"\n":         1,
+		"one":        1,
+		"one\n":      1,
+		"one\ntwo":   2,
+		"one\ntwo\n": 2,
+		"one\n\n":    2,
+	}
+	for body, want := range tests {
+		if got := CountBodyLines(body); got != want {
+			t.Errorf("CountBodyLines(%q) = %d, want %d", body, got, want)
 		}
 	}
 }

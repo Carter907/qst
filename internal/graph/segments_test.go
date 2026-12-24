@@ -261,13 +261,13 @@ func TestValidateGraph_ResilientSegmentsAndStrictCoverage(t *testing.T) {
 			"<!-- /@part_two -->",
 			"",
 		}, "\n")
-		// Split on \n produces 7 elements (line 7 is trailing EOF empty line)
+		// Six lines: the final newline does not start a seventh.
 		guides := map[string]Guide{
 			"Parent": {
 				ID:         "Parent",
 				HasContent: true,
 				Body:       body,
-				LineCount:  len(strings.Split(body, "\n")),
+				LineCount:  CountBodyLines(body),
 				Metadata: GuideMetadata{
 					Scope: "explanation",
 					SubGuides: []SubGuideRelation{
@@ -300,7 +300,7 @@ func TestValidateGraph_ResilientSegmentsAndStrictCoverage(t *testing.T) {
 			ID:         "Parent",
 			HasContent: true,
 			Body:       body2,
-			LineCount:  len(strings.Split(body2, "\n")),
+			LineCount:  CountBodyLines(body2),
 			Metadata: GuideMetadata{
 				Scope: "explanation",
 				SubGuides: []SubGuideRelation{
@@ -322,7 +322,7 @@ func TestValidateGraph_ResilientSegmentsAndStrictCoverage(t *testing.T) {
 				ID:         "Leaf",
 				HasContent: true,
 				Body:       body,
-				LineCount:  len(strings.Split(body, "\n")),
+				LineCount:  CountBodyLines(body),
 				Metadata:   GuideMetadata{Scope: "definition"},
 			},
 		}
@@ -348,7 +348,7 @@ func TestAnalyzeGuideCoverage_ResilientSegments(t *testing.T) {
 		ID:         "Parent",
 		HasContent: true,
 		Body:       body,
-		LineCount:  len(strings.Split(body, "\n")),
+		LineCount:  CountBodyLines(body),
 		Metadata: GuideMetadata{
 			Scope: "explanation",
 			SubGuides: []SubGuideRelation{

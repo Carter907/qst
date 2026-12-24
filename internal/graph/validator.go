@@ -219,6 +219,25 @@ func hasTrailingNewline(body string) bool {
 	return strings.HasSuffix(body, "\n")
 }
 
+// CountBodyLines returns the number of lines in a guide body. A final newline ends the last line
+// rather than starting another one, so "a\nb" and "a\nb\n" both have two lines.
+func CountBodyLines(body string) int {
+	if body == "" {
+		return 0
+	}
+	return strings.Count(strings.TrimSuffix(body, "\n"), "\n") + 1
+}
+
+// checkSegmentBounds returns an error if any resolved range ends past the parent guide's body.
+func checkSegmentBounds(ranges [][2]int, lineCount int) error {
+	for _, r := range ranges {
+		if r[1] > lineCount {
+			return fmt.Errorf("segment end line %d exceeds parent guide body line count (%d)", r[1], lineCount)
+		}
+	}
+	return nil
+}
+
 func validateSubGuides(guide Guide, guides map[string]Guide, config Manifest, guideScopeVal int) ([][2]int, error) {
 	var allRanges [][2]int
 	referencedMarkers := make(map[string]bool)
@@ -248,12 +267,17 @@ func validateSubGuides(guide Guide, guides map[string]Guide, config Manifest, gu
 		if err != nil {
 			return nil, fmt.Errorf("guide '%s' has invalid segment for subguide '%s': %w", guide.ID, subID, err)
 		}
+		subRanges := make([][2]int, 0, len(details))
 		for _, d := range details {
-			allRanges = append(allRanges, [2]int{d.StartLine, d.EndLine})
+			subRanges = append(subRanges, [2]int{d.StartLine, d.EndLine})
 			if strings.HasPrefix(d.Selector, "@") {
 				referencedMarkers[d.Selector[1:]] = true
 			}
 		}
+		if err := checkSegmentBounds(subRanges, guide.LineCount); err != nil {
+			return nil, fmt.Errorf("guide '%s' has invalid segment for subguide '%s': %w", guide.ID, subID, err)
+		}
+		allRanges = append(allRanges, subRanges...)
 
 		subScopeVal := getScopeValue(sub.Metadata.Scope, config)
 		if err := checkSubGuideScope(guide.ID, guide.Metadata.Scope, guideScopeVal, subID, sub.Metadata.Scope, subScopeVal, config); err != nil {
@@ -295,14 +319,8 @@ func validateCoverage(guide Guide, allRanges [][2]int, config Manifest) error {
 				return fmt.Errorf("guide '%s' is missing coverage for lines %d to %d", guide.ID, allRanges[i-1][1]+1, allRanges[i][0]-1)
 			}
 		}
-		effectiveLineCount := guide.LineCount
-		// If the file ends with a trailing newline (POSIX style EOF), the final body line is empty.
-		// Allow coverage to terminate at either LineCount or LineCount-1 if the trailing line is empty.
-		if effectiveLineCount > 0 && hasTrailingNewline(guide.Body) && allRanges[len(allRanges)-1][1] == effectiveLineCount-1 {
-			effectiveLineCount--
-		}
-		if allRanges[len(allRanges)-1][1] < effectiveLineCount {
-			return fmt.Errorf("guide '%s' is missing coverage for lines %d to %d", guide.ID, allRanges[len(allRanges)-1][1]+1, effectiveLineCount)
+		if allRanges[len(allRanges)-1][1] < guide.LineCount {
+			return fmt.Errorf("guide '%s' is missing coverage for lines %d to %d", guide.ID, allRanges[len(allRanges)-1][1]+1, guide.LineCount)
 		}
 	}
 	return nil
@@ -395,12 +413,8 @@ func ValidateSubGuideLink(guides map[string]Guide, config Manifest, parentID, su
 		if err != nil {
 			return fmt.Errorf("invalid segment '%s': %w", segment, err)
 		}
-		if parentGuide.LineCount > 0 {
-			for _, r := range ranges {
-				if r[1] > parentGuide.LineCount {
-					return fmt.Errorf("segment end line %d exceeds parent guide body line count (%d)", r[1], parentGuide.LineCount)
-				}
-			}
+		if err := checkSegmentBounds(ranges, parentGuide.LineCount); err != nil {
+			return err
 		}
 	}
 
@@ -460,11 +474,8 @@ func AnalyzeGuideCoverage(guide Guide, config Manifest) (GuideCoverageReport, er
 		HasSubGuides:   len(guide.Metadata.SubGuides) > 0,
 	}
 
-	bodyLines := []string{}
-	if guide.Body != "" {
-		bodyLines = strings.Split(guide.Body, "\n")
-	}
-	report.TotalBodyLines = len(bodyLines)
+	report.TotalBodyLines = CountBodyLines(guide.Body)
+	bodyLines := strings.Split(guide.Body, "\n")[:report.TotalBodyLines]
 
 	type subHit struct {
 		guide     string
@@ -512,15 +523,6 @@ func AnalyzeGuideCoverage(guide Guide, config Manifest) (GuideCoverageReport, er
 			}
 		}
 		report.Lines[i] = cov
-	}
-
-	// If the file ends with a trailing newline, the final body line is empty.
-	// If that trailing line is unmapped, exclude it from TotalBodyLines and UnmappedLines
-	// so POSIX newlines at EOF do not register as unmapped errors.
-	if report.TotalBodyLines > 0 && hasTrailingNewline(guide.Body) && len(lineHits[report.TotalBodyLines]) == 0 {
-		report.TotalBodyLines--
-		report.UnmappedLines--
-		report.Lines = report.Lines[:report.TotalBodyLines]
 	}
 
 	return report, nil

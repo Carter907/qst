@@ -193,7 +193,7 @@ func ParseGuide(path string) (Guide, error) {
 		ID:         id,
 		Path:       path,
 		Metadata:   meta,
-		LineCount:  len(parts.lines) - (parts.frontMatterEnd + 1),
+		LineCount:  CountBodyLines(parts.body),
 		HasContent: hasContent,
 		Body:       parts.body,
 	}, nil
