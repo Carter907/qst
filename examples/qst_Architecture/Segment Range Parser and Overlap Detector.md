@@ -38,4 +38,4 @@ Because the intervals are sorted, any overlap—whether partial (`[2, 6]` and `[
 
 ## Strict Coverage and POSIX Trailing Newlines
 
-When `manifest.StrictCoverage` is `true`, every line from `1` to `guide.LineCount` must be covered without gaps (`allRanges[i][0] > allRanges[i-1][1]+1`). Because POSIX text editors append a trailing `\n` at EOF—which creates a trailing empty string after `strings.Split(body, "\n")`—`validateCoverage` decrements `effectiveLineCount` by `1` when `strings.HasSuffix(guide.Body, "\n")` and the final segment ends at `LineCount - 1`.
+When `manifest.StrictCoverage` is `true`, every line from `1` to `guide.LineCount` must be covered without gaps (`allRanges[i][0] > allRanges[i-1][1]+1`). POSIX text editors append a trailing `\n` at EOF, which creates a trailing empty string after `strings.Split(body, "\n")`. `CountBodyLines` excludes that empty string from `guide.LineCount`, and any segment ending past `LineCount` fails validation.

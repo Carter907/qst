@@ -365,11 +365,8 @@ func resolveMarkerToken(bs bodyStructure, token string) ([][2]int, error) {
 // ResolveSegmentDetails resolves a polymorphic segment string (supporting numeric line ranges,
 // heading selectors like "# Intro", and inline body markers like "@compiler", freely mixed via commas)
 // against a guide body, returning each resolved line range paired with its selector token.
+// Stray commas are ignored, but a segment without any selector is an error.
 func ResolveSegmentDetails(body, segmentStr string) ([]ResolvedSegment, error) {
-	if strings.TrimSpace(segmentStr) == "" {
-		return nil, nil
-	}
-
 	var bs bodyStructure
 	scanned := false
 	ensureScanned := func() {
@@ -430,6 +427,9 @@ func ResolveSegmentDetails(body, segmentStr string) ([]ResolvedSegment, error) {
 		}
 	}
 
+	if len(resolved) == 0 {
+		return nil, fmt.Errorf("segment %q contains no selectors", segmentStr)
+	}
 	return resolved, nil
 }
 
@@ -438,9 +438,6 @@ func ResolveSegments(body, segmentStr string) ([][2]int, error) {
 	details, err := ResolveSegmentDetails(body, segmentStr)
 	if err != nil {
 		return nil, err
-	}
-	if len(details) == 0 {
-		return nil, nil
 	}
 	ranges := make([][2]int, len(details))
 	for i, d := range details {
