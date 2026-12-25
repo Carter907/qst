@@ -15,8 +15,9 @@ For any non-trivial change—including new CLI commands or flags, manifest/front
    - Resolve design decisions with the user and wait for explicit confirmation before writing or modifying files.
 3. **Escalate Scope Changes**:
    - If implementation uncovers unexpected breaking changes, schema adjustments, or pre-existing CI/lint failures outside the agreed scope, surface them and ask before expanding scope.
-4. **Never Commit or Push Unprompted**:
-   - Leave git staging, commits, and pushes to the user unless explicitly asked, and always report the full verification pipeline results (`golangci-lint`, build, docgen parity, tests).
+4. **Commit Only Approved Diffs**:
+   - After each logical change, show the user the diff, the proposed commit message, and the full verification pipeline results (`golangci-lint`, build, docgen parity, tests). Commit once they approve.
+   - Approval covers that commit only. Ask once at the end of the task before pushing.
 
 ---
 
