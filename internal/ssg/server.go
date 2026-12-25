@@ -128,7 +128,13 @@ func NewDevServer(opts ServeOptions) (*DevServer, error) {
 			return nil, fmt.Errorf("failed to unarchive %s: %w", opts.TargetPath, unarchErr)
 		}
 	} else {
-		s.srcDir = absTarget
+		// The watcher does not descend into a symlinked root, so serve the directory it points to.
+		srcDir, evalErr := filepath.EvalSymlinks(absTarget)
+		if evalErr != nil {
+			s.cleanupTempDirs()
+			return nil, fmt.Errorf("failed to resolve path: %w", evalErr)
+		}
+		s.srcDir = srcDir
 	}
 
 	// Prepare vendor assets once at startup

@@ -53,7 +53,7 @@ func ArchiveGraph(dirPath string, outputPath string) error {
 
 	cleanDir := filepath.Clean(dirPath)
 
-	err = filepath.Walk(cleanDir, func(path string, info os.FileInfo, walkErr error) error {
+	err = WalkDir(cleanDir, func(path string, info os.FileInfo, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
 		}

@@ -154,7 +154,7 @@ func BuildSiteWithOptions(opts BuildOptions) error {
 	var guideFiles []*guideFile
 	filesByID := make(map[string]*guideFile)
 
-	err = filepath.Walk(dirPath, func(path string, info os.FileInfo, walkErr error) error {
+	err = graph.WalkDir(dirPath, func(path string, info os.FileInfo, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
 		}
