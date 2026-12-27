@@ -25,8 +25,8 @@ qst view . --guide "Printf Function"
 qst view . --guide "Printf Function.md"
 qst view -g examples/C_programming/Printf\ Function.md
 
-# Save to a markdown file
-qst view . > graph.md
+# Save to a markdown file outside the graph, where it isn't read as a guide
+qst view . > ../graph.md
 ```
 
 ### Options

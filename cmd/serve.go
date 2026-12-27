@@ -30,7 +30,7 @@ If the requested port is already in use, serve automatically increments the port
 qst serve
 
 # Serve a specific directory on port 3000 and open the browser
-qst serve ./examples/Boolean_Logic --port 3000 --open
+qst serve ./examples/C_programming --port 3000 --open
 
 # Serve a packaged .kng archive directly in offline mode
 qst serve bundle.kng --offline`,

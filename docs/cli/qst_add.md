@@ -16,11 +16,11 @@ qst add [name] [flags]
 # Add a new definition
 qst add Exponent --scope definition
 
-# Add a description specifying file name or path
-qst add "String Operations.md" --scope description --subguide "String Length.md, String Copy.md"
+# Add a description and link its first subguide, specifying file names
+qst add "String Operations.md" --scope description --subguide "String Length.md" --segment "## String Operations"
 
 # Add to a specific directory with initial body content
-qst add "Memory Layout" --dir my_graph/ --scope explanation --body "## Memory Layout\n\nExplanation text."
+qst add "Memory Layout" --dir my_graph/ --scope definition --body "How a program's memory is divided."
 ```
 
 ### Options

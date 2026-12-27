@@ -19,23 +19,26 @@ qst link [guide] [flags]
 ### Examples
 
 ```
-# Link a subguide with a resilient or line segment
+# Link a subguide by line number or heading
+qst link "The Compilation Process" --subguide "Compiler" --segment 6
+qst link "C Comments" --subguide "Comment" --segment "## C Comments"
+
+# Link by marker, after putting <!-- @compiler --> and <!-- /@compiler --> around the text
 qst link "The Compilation Process" --subguide "Compiler" --segment "@compiler"
-qst link "The Compilation Process" --subguide "Compiler" --segment "## Compilation"
-qst link "The Compilation Process" --subguide "Compiler" --segment 6-6
 
 # Link specifying file names or paths
-qst link "The Compilation Process.md" --subguide "Compiler.md"
-qst link examples/C_programming/Scanf\ Function.md --prereq examples/C_programming/Printf\ Function.md
+qst link "The Compilation Process.md" --subguide "Compiler.md" --segment 6
+qst link examples/C_programming/Scanf\ Function.md --prereq examples/C_programming/Variables\ and\ Assignment.md
 
-# Link multiple subguides at once
-qst link "Chapter 13 Strings" --subguide "String Fundamentals, String IO"
+# Link several subguides one at a time, so each has its own segment
+qst link "Variables and Assignment" --subguide "Variable" --segment 4
+qst link "Variables and Assignment" --subguide "Assignment" --segment 6
 
 # Link a prerequisite of identical scope
-qst link "Scanf Function" --prereq "Printf Function"
+qst link "Scanf Function" --prereq "Variables and Assignment"
 
 # Link a prerequisite and a subguide together
-qst link "Scanf Function" --prereq "Printf Function" --subguide "Scanf" --segment "## Scanf Function"
+qst link "Printf Function" --prereq "Variables and Assignment" --subguide "Printf" --segment 4
 
 # Preview body lines before linking
 qst link "Variables and Assignment" --preview

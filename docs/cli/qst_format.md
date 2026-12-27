@@ -20,7 +20,7 @@ qst format
 qst format --dry-run
 
 # Format specific subdirectories or files with an explicit scope and tags
-qst format Objects/ Types/NaN.md --scope description --tags "js,core"
+qst format Objects/ Types/NaN.md --scope definition --tags "js,core"
 
 # Interactively choose scope and tags for each unformatted file
 qst format -i
