@@ -23,9 +23,6 @@ func setupTestGraph(t *testing.T) string {
 scopes:
   - definition
   - description
-adherences:
-  - strict
-  - introductory
 relaxed_subguides: false
 strict_coverage: false
 tours: []

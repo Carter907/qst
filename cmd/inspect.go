@@ -86,7 +86,7 @@ func runInspect(cmd *cobra.Command, guideName string, dir string, showCoverage b
 					seg = fmt.Sprintf("%s (%s)", seg, graph.FormatResolvedRanges(ranges))
 				}
 			}
-			cmd.Printf("  • %-28s adherence: %-12s segment: %s\n", s.Guide, s.Adherence, seg)
+			cmd.Printf("  • %-28s segment: %s\n", s.Guide, seg)
 		}
 	}
 
@@ -138,13 +138,9 @@ func runInspect(cmd *cobra.Command, guideName string, dir string, showCoverage b
 				if len(line.SubGuides) == 0 {
 					tag = "[UNMAPPED]"
 				} else if line.IsOverlap {
-					var parts []string
-					for i := range line.SubGuides {
-						parts = append(parts, fmt.Sprintf("%s (%s)", line.SubGuides[i], line.Adherences[i]))
-					}
-					tag = fmt.Sprintf("[OVERLAP: %s]", strings.Join(parts, ", "))
+					tag = fmt.Sprintf("[OVERLAP: %s]", strings.Join(line.SubGuides, ", "))
 				} else {
-					tag = fmt.Sprintf("[%s (%s)]", line.SubGuides[0], line.Adherences[0])
+					tag = fmt.Sprintf("[%s]", line.SubGuides[0])
 				}
 
 				cmd.Printf("[L%3d] %-35s %s\n", line.LineNumber, tag, line.Text)

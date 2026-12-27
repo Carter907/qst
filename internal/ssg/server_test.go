@@ -25,8 +25,6 @@ description: Testing qst serve
 scopes:
   - definition
   - explanation
-adherences:
-  - strict
 tours:
   - name: Intro Tour
     guides:

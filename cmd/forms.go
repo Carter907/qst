@@ -72,7 +72,6 @@ func promptLinkGuide(
 	isSubguideSet *bool,
 	prereqs *[]string,
 	subguides *[]string,
-	adherence *string,
 	segment *string,
 ) error {
 	linkType := "subguide"
@@ -178,21 +177,6 @@ func promptLinkGuide(
 		*isSubguideSet = true
 	}
 
-	if !cmd.Flags().Changed("adherence") {
-		var adherenceOptions []huh.Option[string]
-		for _, c := range config.Adherences {
-			adherenceOptions = append(adherenceOptions, huh.NewOption(c, c))
-		}
-		err := huh.NewSelect[string]().
-			Title("Choose adherence").
-			Options(adherenceOptions...).
-			Value(adherence).
-			Run()
-		if err != nil {
-			return fmt.Errorf("Link aborted: %w", err)
-		}
-	}
-
 	if !cmd.Flags().Changed("segment") {
 		cmd.Println("\nBody Lines Preview:")
 		bodyLines := strings.Split(currentGuide.Body, "\n")
@@ -234,7 +218,7 @@ func promptUnlinkGuide(
 	}
 
 	for _, s := range currentGuide.Metadata.SubGuides {
-		label := fmt.Sprintf("[Subguide] %s (adherence: %s, segment: %s)", s.Guide, s.Adherence, s.Segment)
+		label := fmt.Sprintf("[Subguide] %s (segment: %s)", s.Guide, s.Segment)
 		val := "subguide:" + s.Guide
 		linkOptions = append(linkOptions, huh.NewOption(label, val))
 	}

@@ -17,7 +17,7 @@ qst add [name] [flags]
 qst add Exponent --scope definition
 
 # Add a description specifying file name or path
-qst add "String Operations.md" --scope description --subguide "String Length.md, String Copy.md" --adherence introductory
+qst add "String Operations.md" --scope description --subguide "String Length.md, String Copy.md"
 
 # Add to a specific directory with initial body content
 qst add "Memory Layout" --dir my_graph/ --scope explanation --body "## Memory Layout\n\nExplanation text."
@@ -26,7 +26,6 @@ qst add "Memory Layout" --dir my_graph/ --scope explanation --body "## Memory La
 ### Options
 
 ```
-      --adherence string        Adherence of the subguide relation
       --body string             Initial markdown body for the guide
   -d, --dir string              Knowledge graph directory (default ".")
       --file string             Path to file containing initial markdown body

@@ -63,9 +63,8 @@ This is line 3.
 
 	// 3. Upsert subguide (insert)
 	rel := SubGuideRelation{
-		Guide:     "Sub1",
-		Adherence: "introductory",
-		Segment:   "1-2",
+		Guide:   "Sub1",
+		Segment: "1-2",
 	}
 	if err := UpsertSubGuide(guidePath, rel); err != nil {
 		t.Fatalf("UpsertSubGuide() insert unexpected error: %v", err)
@@ -77,9 +76,8 @@ This is line 3.
 
 	// Upsert subguide (update in-place)
 	relUpdate := SubGuideRelation{
-		Guide:     "Sub1",
-		Adherence: "detailed",
-		Segment:   "2-3",
+		Guide:   "Sub1",
+		Segment: "2-3",
 	}
 	if err := UpsertSubGuide(guidePath, relUpdate); err != nil {
 		t.Fatalf("UpsertSubGuide() update unexpected error: %v", err)
@@ -88,8 +86,8 @@ This is line 3.
 	if len(g.Metadata.SubGuides) != 1 {
 		t.Fatalf("expected exactly 1 subguide after update, got %d", len(g.Metadata.SubGuides))
 	}
-	if g.Metadata.SubGuides[0].Adherence != "detailed" || g.Metadata.SubGuides[0].Segment != "2-3" {
-		t.Fatalf("expected updated adherence detailed and segment 2-3, got %v", g.Metadata.SubGuides[0])
+	if g.Metadata.SubGuides[0].Segment != "2-3" {
+		t.Fatalf("expected updated segment 2-3, got %v", g.Metadata.SubGuides[0])
 	}
 
 	// 4. Remove subguide
@@ -105,7 +103,6 @@ This is line 3.
 func TestValidateLinks(t *testing.T) {
 	manifest := Manifest{
 		Scopes:           []string{"definition", "description", "explanation"},
-		Adherences:       []string{"strict", "detailed", "introductory"},
 		RelaxedSubguides: false,
 	}
 
@@ -153,27 +150,23 @@ func TestValidateLinks(t *testing.T) {
 
 	// 2. Subguide validation
 	// Valid vertical link (description -> definition)
-	if err := ValidateSubGuideLink(guides, manifest, "Desc1", "Def1", "introductory", "1-2"); err != nil {
+	if err := ValidateSubGuideLink(guides, manifest, "Desc1", "Def1", "1-2"); err != nil {
 		t.Errorf("expected valid subguide link, got: %v", err)
 	}
 	// Invalid: subguide has higher scope
-	if err := ValidateSubGuideLink(guides, manifest, "Def1", "Desc1", "introductory", "1-2"); err == nil {
+	if err := ValidateSubGuideLink(guides, manifest, "Def1", "Desc1", "1-2"); err == nil {
 		t.Errorf("expected error when subguide has higher scope than parent")
 	}
 	// Invalid: skipped rung when relaxed_subguides is false (explanation -> definition)
-	if err := ValidateSubGuideLink(guides, manifest, "Exp1", "Def1", "introductory", "1-2"); err == nil {
+	if err := ValidateSubGuideLink(guides, manifest, "Exp1", "Def1", "1-2"); err == nil {
 		t.Errorf("expected error when relaxed_subguides is false and skipping rung")
 	}
-	// Invalid adherence
-	if err := ValidateSubGuideLink(guides, manifest, "Desc1", "Def1", "unknown_adherence", "1-2"); err == nil {
-		t.Errorf("expected error for unknown adherence")
-	}
 	// Invalid segment format
-	if err := ValidateSubGuideLink(guides, manifest, "Desc1", "Def1", "introductory", "not-a-range"); err == nil {
+	if err := ValidateSubGuideLink(guides, manifest, "Desc1", "Def1", "not-a-range"); err == nil {
 		t.Errorf("expected error for invalid segment format")
 	}
 	// Segment exceeds line count
-	if err := ValidateSubGuideLink(guides, manifest, "Desc1", "Def1", "introductory", "1-20"); err == nil {
+	if err := ValidateSubGuideLink(guides, manifest, "Desc1", "Def1", "1-20"); err == nil {
 		t.Errorf("expected error for segment exceeding line count")
 	}
 }
@@ -189,7 +182,7 @@ func TestAnalyzeGuideCoverage(t *testing.T) {
 		Metadata: GuideMetadata{
 			Scope: "description",
 			SubGuides: []SubGuideRelation{
-				{Guide: "Def1", Adherence: "introductory", Segment: "2-3"},
+				{Guide: "Def1", Segment: "2-3"},
 			},
 		},
 		Body: "\nLine 2\nLine 3\nLine 4", // 4 lines
@@ -317,8 +310,6 @@ func TestRenameGuide(t *testing.T) {
 scopes:
   - definition
   - explanation
-adherences:
-  - strict
 tours:
   - name: Core
     guides:
@@ -345,7 +336,6 @@ scope: explanation
 prerequisites: []
 sub_guides:
   - guide: OldGuide
-    adherence: strict
     segment: "1-1"
 tags: []
 ---

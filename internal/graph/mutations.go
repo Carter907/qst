@@ -26,7 +26,6 @@ func DefaultManifest(strictCoverage bool) Manifest {
 		Title:            "Your New Knowledge",
 		Description:      "What can you say about this knowledge?",
 		Scopes:           []string{"definition", "description", "explanation", "lesson"},
-		Adherences:       []string{"strict", "detailed", "introductory", "vague"},
 		RelaxedSubguides: false,
 		RequireSubguides: true,
 		StrictCoverage:   strictCoverage,
@@ -80,7 +79,7 @@ func RemovePrerequisite(path string, prereq string) error {
 }
 
 // UpsertSubGuide adds or updates a subguide relation in the guide at the given path.
-// If the relation already exists for relation.Guide, its adherence and segment are updated in place.
+// If the relation already exists for relation.Guide, its segment is updated in place.
 func UpsertSubGuide(path string, relation SubGuideRelation) error {
 	guide, err := ParseGuide(path)
 	if err != nil {

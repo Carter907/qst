@@ -619,12 +619,6 @@ tr:nth-child(even) td {
   margin-left: 4px;
 }
 
-.appendix-adherence {
-  color: #555555;
-  font-size: 0.82em;
-  margin-left: 4px;
-}
-
 .appendix-segment {
   color: #666666;
   font-style: italic;

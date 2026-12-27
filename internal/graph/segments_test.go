@@ -247,7 +247,6 @@ func TestValidateBodyMarkers_Errors(t *testing.T) {
 func TestValidateGraph_ResilientSegmentsAndStrictCoverage(t *testing.T) {
 	strictConfig := Manifest{
 		Scopes:         []string{"definition", "explanation"},
-		Adherences:     []string{"introductory", "detailed"},
 		StrictCoverage: true,
 	}
 
@@ -271,8 +270,8 @@ func TestValidateGraph_ResilientSegmentsAndStrictCoverage(t *testing.T) {
 				Metadata: GuideMetadata{
 					Scope: "explanation",
 					SubGuides: []SubGuideRelation{
-						{Guide: "SubA", Adherence: "introductory", Segment: "## Part One"},
-						{Guide: "SubB", Adherence: "detailed", Segment: "@part_two"},
+						{Guide: "SubA", Segment: "## Part One"},
+						{Guide: "SubB", Segment: "@part_two"},
 					},
 				},
 			},
@@ -304,8 +303,8 @@ func TestValidateGraph_ResilientSegmentsAndStrictCoverage(t *testing.T) {
 			Metadata: GuideMetadata{
 				Scope: "explanation",
 				SubGuides: []SubGuideRelation{
-					{Guide: "SubA", Adherence: "introductory", Segment: "@part_one"},
-					{Guide: "SubB", Adherence: "detailed", Segment: "## Part Two"},
+					{Guide: "SubA", Segment: "@part_one"},
+					{Guide: "SubB", Segment: "## Part Two"},
 				},
 			},
 		}
@@ -352,8 +351,8 @@ func TestAnalyzeGuideCoverage_ResilientSegments(t *testing.T) {
 		Metadata: GuideMetadata{
 			Scope: "explanation",
 			SubGuides: []SubGuideRelation{
-				{Guide: "Alpha", Adherence: "detailed", Segment: "@alpha"},
-				{Guide: "Beta", Adherence: "introductory", Segment: "## Beta"},
+				{Guide: "Alpha", Segment: "@alpha"},
+				{Guide: "Beta", Segment: "## Beta"},
 			},
 		},
 	}
@@ -371,8 +370,7 @@ func TestAnalyzeGuideCoverage_ResilientSegments(t *testing.T) {
 
 func TestTopologicalSort_ResilientSegmentNarrativeTieBreaking(t *testing.T) {
 	config := Manifest{
-		Scopes:     []string{"definition", "explanation"},
-		Adherences: []string{"introductory"},
+		Scopes: []string{"definition", "explanation"},
 	}
 	body := strings.Join([]string{
 		"<!-- @second_id -->",
@@ -391,8 +389,8 @@ func TestTopologicalSort_ResilientSegmentNarrativeTieBreaking(t *testing.T) {
 			Metadata: GuideMetadata{
 				Scope: "explanation",
 				SubGuides: []SubGuideRelation{
-					{Guide: "Alpha", Adherence: "introductory", Segment: "## First Alphabetically"},
-					{Guide: "Zebra", Adherence: "introductory", Segment: "@second_id"},
+					{Guide: "Alpha", Segment: "## First Alphabetically"},
+					{Guide: "Zebra", Segment: "@second_id"},
 				},
 			},
 		},

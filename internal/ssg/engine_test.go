@@ -119,7 +119,6 @@ tours:
 prerequisites: []
 sub_guides:
   - guide: GuideB
-    adherence: strict
     segment: 10-20
 scope: explanation
 tags:
@@ -187,9 +186,6 @@ Body text for Guide B.
 	}
 	if !strings.Contains(guideAHtml, "guidea -.->") {
 		t.Errorf("GuideA.html should show subguide edge for GuideB")
-	}
-	if !strings.Contains(guideAHtml, "strict") {
-		t.Errorf("GuideA.html should display adherence 'strict'")
 	}
 	if !strings.Contains(guideAHtml, "10-20") {
 		t.Errorf("GuideA.html should display segment '10-20'")
@@ -726,8 +722,6 @@ func TestBuildSiteSubguideSegments(t *testing.T) {
 scopes:
   - definition
   - lesson
-adherences:
-  - strict
 `
 	if err := os.WriteFile(filepath.Join(sourceDir, "manifest.yaml"), []byte(manifestContent), 0o644); err != nil {
 		t.Fatalf("Failed to write manifest: %v", err)
@@ -747,7 +741,6 @@ Detailed child text.
 scope: lesson
 sub_guides:
   - guide: ChildConcept
-    adherence: strict
     segment: 2-3
 ---
 # Parent Lesson
@@ -779,7 +772,7 @@ Here is the text relating to the child concept.
 	if !strings.Contains(parentHTML, "ChildConcept.html") {
 		t.Errorf("ParentLesson.html missing link to ChildConcept.html in segment indicator")
 	}
-	if !strings.Contains(parentHTML, `title="Sub-guide: ChildConcept (strict, lines 2–3)"`) {
+	if !strings.Contains(parentHTML, `title="Sub-guide: ChildConcept (lines 2–3)"`) {
 		t.Errorf("ParentLesson.html missing native tooltip title on segment indicator")
 	}
 	if !strings.Contains(parentHTML, ">↳</a>") {
@@ -819,9 +812,6 @@ func TestBuildSite_ResilientSegments(t *testing.T) {
 scopes:
   - definition
   - lesson
-adherences:
-  - strict
-  - detailed
 `
 	if err := os.WriteFile(filepath.Join(sourceDir, "manifest.yaml"), []byte(manifestContent), 0o644); err != nil {
 		t.Fatalf("Failed to write manifest: %v", err)
@@ -838,10 +828,8 @@ adherences:
 scope: lesson
 sub_guides:
   - guide: ChildA
-    adherence: strict
     segment: "## Section One"
   - guide: ChildB
-    adherence: detailed
     segment: "@inline_ref"
 ---
 # Parent Lesson
@@ -874,13 +862,13 @@ Second marker-selected paragraph.
 	}
 	parentHTML := string(parentBytes)
 
-	if !strings.Contains(parentHTML, `title="Sub-guide: ChildA (strict, ## Section One)"`) {
+	if !strings.Contains(parentHTML, `title="Sub-guide: ChildA (## Section One)"`) {
 		t.Errorf("ParentLesson.html missing heading selector tooltip, got:\n%s", parentHTML)
 	}
-	if !strings.Contains(parentHTML, `title="Sub-guide: ChildB (detailed, @inline_ref)"`) {
+	if !strings.Contains(parentHTML, `title="Sub-guide: ChildB (@inline_ref)"`) {
 		t.Errorf("ParentLesson.html missing marker selector tooltip, got:\n%s", parentHTML)
 	}
-	if count := strings.Count(parentHTML, `title="Sub-guide: ChildB (detailed, @inline_ref)"`); count != 2 {
+	if count := strings.Count(parentHTML, `title="Sub-guide: ChildB (@inline_ref)"`); count != 2 {
 		t.Errorf("expected 2 segment wrappers for repeated @inline_ref marker, got %d", count)
 	}
 	if !strings.Contains(parentHTML, "First marker-selected paragraph.") || !strings.Contains(parentHTML, "Second marker-selected paragraph.") {

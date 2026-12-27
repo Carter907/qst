@@ -20,12 +20,11 @@ var templatesFS embed.FS
 
 // GuideRef represents a linked reference to another guide with metadata.
 type GuideRef struct {
-	ID        string
-	Title     string
-	URL       string
-	Scope     string
-	Adherence string
-	Segment   string
+	ID      string
+	Title   string
+	URL     string
+	Scope   string
+	Segment string
 }
 
 // PageData contains the rendering context for a guide's page.
@@ -275,10 +274,9 @@ func BuildSiteWithOptions(opts BuildOptions) error {
 		var subGuides []GuideRef
 		for _, sub := range gf.guide.Metadata.SubGuides {
 			ref := GuideRef{
-				ID:        sub.Guide,
-				Title:     sub.Guide,
-				Adherence: sub.Adherence,
-				Segment:   sub.Segment,
+				ID:      sub.Guide,
+				Title:   sub.Guide,
+				Segment: sub.Segment,
 			}
 			if target, ok := filesByID[sub.Guide]; ok {
 				ref.URL = relURL(gf.outRelPath, target.outRelPath)
@@ -330,7 +328,6 @@ func BuildSiteWithOptions(opts BuildOptions) error {
 					GuideID:   s.Guide,
 					Title:     subTitle,
 					URL:       subURL,
-					Adherence: s.Adherence,
 					Segment:   s.Segment,
 					RangeStr:  rangeStr,
 					StartLine: d.StartLine,

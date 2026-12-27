@@ -1,9 +1,8 @@
 package graph
 
 type SubGuideRelation struct {
-	Guide     string `yaml:"guide"`
-	Adherence string `yaml:"adherence"`
-	Segment   string `yaml:"segment"`
+	Guide   string `yaml:"guide"`
+	Segment string `yaml:"segment"`
 }
 
 type GuideMetadata struct {
@@ -26,7 +25,6 @@ type Manifest struct {
 	Title            string       `yaml:"title"`
 	Description      string       `yaml:"description"`
 	Scopes           []string     `yaml:"scopes"`
-	Adherences       []string     `yaml:"adherences"`
 	RelaxedSubguides bool         `yaml:"relaxed_subguides"`
 	StrictCoverage   bool         `yaml:"strict_coverage"`
 	RequireSubguides bool         `yaml:"require_subguides"`

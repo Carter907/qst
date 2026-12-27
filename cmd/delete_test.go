@@ -13,7 +13,7 @@ func TestDeleteCommand(t *testing.T) {
 	dir := setupTestGraph(t)
 
 	// Setup: link Def 1 as subguide to Desc 1, add Def 1 to a tour
-	_, err := executeCommand("link", "Desc 1", "-d", dir, "--subguide", "Def 1", "--adherence", "introductory", "--segment", "3-3")
+	_, err := executeCommand("link", "Desc 1", "-d", dir, "--subguide", "Def 1", "--segment", "3-3")
 	if err != nil {
 		t.Fatalf("link subguide failed: %v", err)
 	}

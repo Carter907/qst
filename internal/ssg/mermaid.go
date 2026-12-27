@@ -325,11 +325,7 @@ func BuildGuideMermaid(guide graph.Guide, getScope func(id string) string, opts 
 			if !seenEdges[edgeKey] {
 				seenEdges[edgeKey] = true
 				edgeLabel := ""
-				if sub.Adherence != "" && sub.Segment != "" {
-					edgeLabel = fmt.Sprintf("%s [%s]", sub.Adherence, sub.Segment)
-				} else if sub.Adherence != "" {
-					edgeLabel = sub.Adherence
-				} else if sub.Segment != "" {
+				if sub.Segment != "" {
 					edgeLabel = fmt.Sprintf("[%s]", sub.Segment)
 				}
 				if edgeLabel != "" {

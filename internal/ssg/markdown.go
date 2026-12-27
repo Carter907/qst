@@ -87,7 +87,6 @@ type SegmentInfo struct {
 	GuideID   string
 	Title     string
 	URL       string
-	Adherence string
 	Segment   string
 	RangeStr  string
 	StartLine int
@@ -103,7 +102,6 @@ type SegmentBlockNode struct {
 	GuideID   string
 	Title     string
 	URL       string
-	Adherence string
 	RangeStr  string
 	StartLine int
 	EndLine   int
@@ -131,11 +129,7 @@ func (r *SegmentRenderer) renderSegment(w util.BufWriter, source []byte, node as
 	n := node.(*SegmentBlockNode)
 	if entering {
 		tooltip := fmt.Sprintf("Sub-guide: %s", n.Title)
-		if n.Adherence != "" && n.RangeStr != "" {
-			tooltip = fmt.Sprintf("Sub-guide: %s (%s, %s)", n.Title, n.Adherence, n.RangeStr)
-		} else if n.Adherence != "" {
-			tooltip = fmt.Sprintf("Sub-guide: %s (%s)", n.Title, n.Adherence)
-		} else if n.RangeStr != "" {
+		if n.RangeStr != "" {
 			tooltip = fmt.Sprintf("Sub-guide: %s (%s)", n.Title, n.RangeStr)
 		}
 
@@ -279,7 +273,6 @@ func (st *segmentASTTransformer) Transform(node *ast.Document, reader text.Reade
 			GuideID:   seg.GuideID,
 			Title:     seg.Title,
 			URL:       seg.URL,
-			Adherence: seg.Adherence,
 			RangeStr:  seg.RangeStr,
 			StartLine: seg.StartLine,
 			EndLine:   seg.EndLine,

@@ -39,8 +39,6 @@ func TestLeafInspectCoverage(t *testing.T) {
 scopes:
   - definition
   - description
-adherences:
-  - strict
 strict_coverage: true
 tours: []
 `
@@ -109,9 +107,6 @@ func TestInspectCommand_ResilientSegments(t *testing.T) {
 scopes:
   - definition
   - explanation
-adherences:
-  - introductory
-  - detailed
 strict_coverage: true
 tours: []
 `
@@ -129,10 +124,8 @@ scope: explanation
 prerequisites: []
 sub_guides:
   - guide: SubA
-    adherence: introductory
     segment: "@part_a"
   - guide: SubB
-    adherence: detailed
     segment: "## Part B"
 tags: []
 ---

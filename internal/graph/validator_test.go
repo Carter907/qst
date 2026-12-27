@@ -7,8 +7,7 @@ import (
 
 func TestValidateGraph(t *testing.T) {
 	mockConfig := Manifest{
-		Scopes:     []string{"definition", "description", "explanation", "lesson"},
-		Adherences: []string{"vague", "introductory", "detailed", "strict"},
+		Scopes: []string{"definition", "description", "explanation", "lesson"},
 	}
 	tests := []struct {
 		name    string
@@ -99,7 +98,7 @@ func TestValidateGraph(t *testing.T) {
 					LineCount:  10,
 					Metadata: GuideMetadata{
 						Scope:     "lesson",
-						SubGuides: []SubGuideRelation{{Guide: "guide2", Adherence: "detailed", Segment: "1-10"}},
+						SubGuides: []SubGuideRelation{{Guide: "guide2", Segment: "1-10"}},
 					},
 				},
 				"guide2": {
@@ -131,7 +130,7 @@ func TestValidateGraph(t *testing.T) {
 					ID:         "guide1",
 					HasContent: true, Metadata: GuideMetadata{
 						Scope:     "lesson", // 4
-						SubGuides: []SubGuideRelation{{Guide: "guide2", Adherence: "detailed", Segment: "1-10"}},
+						SubGuides: []SubGuideRelation{{Guide: "guide2", Segment: "1-10"}},
 					},
 				},
 				"guide2": {
@@ -150,7 +149,7 @@ func TestValidateGraph(t *testing.T) {
 					ID:         "guide1",
 					HasContent: true, Metadata: GuideMetadata{
 						Scope:     "explanation",
-						SubGuides: []SubGuideRelation{{Guide: "guide2", Adherence: "detailed", Segment: "1-10"}},
+						SubGuides: []SubGuideRelation{{Guide: "guide2", Segment: "1-10"}},
 					},
 				},
 				"guide2": {
@@ -303,8 +302,7 @@ func TestCheckAcyclic(t *testing.T) {
 
 func TestValidateGraphRelaxedSubguides(t *testing.T) {
 	mockConfig := Manifest{
-		Scopes:     []string{"definition", "description", "explanation", "lesson"},
-		Adherences: []string{"vague", "introductory", "detailed", "strict"},
+		Scopes: []string{"definition", "description", "explanation", "lesson"},
 
 		RelaxedSubguides: true,
 	}
@@ -316,7 +314,7 @@ func TestValidateGraphRelaxedSubguides(t *testing.T) {
 			LineCount:  10,
 			Metadata: GuideMetadata{
 				Scope:     "lesson", // 4
-				SubGuides: []SubGuideRelation{{Guide: "guide2", Adherence: "detailed", Segment: "1-10"}},
+				SubGuides: []SubGuideRelation{{Guide: "guide2", Segment: "1-10"}},
 			},
 		},
 		"guide2": {
@@ -336,7 +334,6 @@ func TestValidateGraphRelaxedSubguides(t *testing.T) {
 func TestValidateGraphStrictCoverage(t *testing.T) {
 	mockConfig := Manifest{
 		Scopes:         []string{"definition", "description", "explanation", "lesson"},
-		Adherences:     []string{"vague", "introductory", "detailed", "strict"},
 		StrictCoverage: true,
 	}
 
@@ -355,8 +352,8 @@ func TestValidateGraphStrictCoverage(t *testing.T) {
 					Metadata: GuideMetadata{
 						Scope: "lesson",
 						SubGuides: []SubGuideRelation{
-							{Guide: "guide2", Adherence: "detailed", Segment: "1-5"},
-							{Guide: "guide3", Adherence: "detailed", Segment: "6-10"},
+							{Guide: "guide2", Segment: "1-5"},
+							{Guide: "guide3", Segment: "6-10"},
 						},
 					},
 				},
@@ -375,7 +372,7 @@ func TestValidateGraphStrictCoverage(t *testing.T) {
 					Metadata: GuideMetadata{
 						Scope: "lesson",
 						SubGuides: []SubGuideRelation{
-							{Guide: "guide2", Adherence: "detailed", Segment: "2-10"},
+							{Guide: "guide2", Segment: "2-10"},
 						},
 					},
 				},
@@ -393,8 +390,8 @@ func TestValidateGraphStrictCoverage(t *testing.T) {
 					Metadata: GuideMetadata{
 						Scope: "lesson",
 						SubGuides: []SubGuideRelation{
-							{Guide: "guide2", Adherence: "detailed", Segment: "1-4"},
-							{Guide: "guide3", Adherence: "detailed", Segment: "6-10"},
+							{Guide: "guide2", Segment: "1-4"},
+							{Guide: "guide3", Segment: "6-10"},
 						},
 					},
 				},
@@ -413,7 +410,7 @@ func TestValidateGraphStrictCoverage(t *testing.T) {
 					Metadata: GuideMetadata{
 						Scope: "lesson",
 						SubGuides: []SubGuideRelation{
-							{Guide: "guide2", Adherence: "detailed", Segment: "1-9"},
+							{Guide: "guide2", Segment: "1-9"},
 						},
 					},
 				},
@@ -431,8 +428,8 @@ func TestValidateGraphStrictCoverage(t *testing.T) {
 					Metadata: GuideMetadata{
 						Scope: "lesson",
 						SubGuides: []SubGuideRelation{
-							{Guide: "guide2", Adherence: "detailed", Segment: "1-5"},
-							{Guide: "guide3", Adherence: "detailed", Segment: "5-10"},
+							{Guide: "guide2", Segment: "1-5"},
+							{Guide: "guide3", Segment: "5-10"},
 						},
 					},
 				},
@@ -452,7 +449,7 @@ func TestValidateGraphStrictCoverage(t *testing.T) {
 					Metadata: GuideMetadata{
 						Scope: "lesson",
 						SubGuides: []SubGuideRelation{
-							{Guide: "guide2", Adherence: "detailed", Segment: "1-9"},
+							{Guide: "guide2", Segment: "1-9"},
 						},
 					},
 				},
@@ -470,8 +467,8 @@ func TestValidateGraphStrictCoverage(t *testing.T) {
 					Metadata: GuideMetadata{
 						Scope: "lesson",
 						SubGuides: []SubGuideRelation{
-							{Guide: "guide2", Adherence: "detailed", Segment: "1"},
-							{Guide: "guide3", Adherence: "detailed", Segment: "2"},
+							{Guide: "guide2", Segment: "1"},
+							{Guide: "guide3", Segment: "2"},
 						},
 					},
 				},
@@ -552,8 +549,7 @@ func TestParseSegments(t *testing.T) {
 
 func TestValidateGraphSegmentBounds(t *testing.T) {
 	config := Manifest{
-		Scopes:     []string{"definition", "description"},
-		Adherences: []string{"detailed"},
+		Scopes: []string{"definition", "description"},
 	}
 	// Four lines. The trailing newline ends line 4; it does not start a fifth line.
 	body := "# Parent\n\n## Section\nText.\n"
@@ -584,14 +580,14 @@ func TestValidateGraphSegmentBounds(t *testing.T) {
 					LineCount:  CountBodyLines(body),
 					Metadata: GuideMetadata{
 						Scope:     "description",
-						SubGuides: []SubGuideRelation{{Guide: "Child", Adherence: "detailed", Segment: tt.segment}},
+						SubGuides: []SubGuideRelation{{Guide: "Child", Segment: tt.segment}},
 					},
 				},
 				"Child": {ID: "Child", HasContent: true, Metadata: GuideMetadata{Scope: "definition"}},
 			}
 
 			validateErr := ValidateGraph(guides, config)
-			linkErr := ValidateSubGuideLink(guides, config, "Parent", "Child", "detailed", tt.segment)
+			linkErr := ValidateSubGuideLink(guides, config, "Parent", "Child", tt.segment)
 			for source, err := range map[string]error{"ValidateGraph": validateErr, "ValidateSubGuideLink": linkErr} {
 				if !tt.wantErr && err != nil {
 					t.Errorf("%s: unexpected error: %v", source, err)
@@ -606,8 +602,7 @@ func TestValidateGraphSegmentBounds(t *testing.T) {
 
 func TestValidateGraphBlankSegment(t *testing.T) {
 	config := Manifest{
-		Scopes:     []string{"definition", "description"},
-		Adherences: []string{"detailed"},
+		Scopes: []string{"definition", "description"},
 	}
 	for _, segment := range []string{" ", ",", " , ,"} {
 		t.Run(segment, func(t *testing.T) {
@@ -619,7 +614,7 @@ func TestValidateGraphBlankSegment(t *testing.T) {
 					LineCount:  1,
 					Metadata: GuideMetadata{
 						Scope:     "description",
-						SubGuides: []SubGuideRelation{{Guide: "Child", Adherence: "detailed", Segment: segment}},
+						SubGuides: []SubGuideRelation{{Guide: "Child", Segment: segment}},
 					},
 				},
 				"Child": {ID: "Child", HasContent: true, Metadata: GuideMetadata{Scope: "definition"}},
@@ -627,7 +622,7 @@ func TestValidateGraphBlankSegment(t *testing.T) {
 			if err := ValidateGraph(guides, config); err == nil || !strings.Contains(err.Error(), "contains no selectors") {
 				t.Errorf("ValidateGraph: expected blank segment error, got %v", err)
 			}
-			if err := ValidateSubGuideLink(guides, config, "Parent", "Child", "detailed", segment); err == nil || !strings.Contains(err.Error(), "contains no selectors") {
+			if err := ValidateSubGuideLink(guides, config, "Parent", "Child", segment); err == nil || !strings.Contains(err.Error(), "contains no selectors") {
 				t.Errorf("ValidateSubGuideLink: expected blank segment error, got %v", err)
 			}
 		})

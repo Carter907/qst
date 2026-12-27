@@ -44,7 +44,7 @@ func TestLinkAndUnlinkSubguide(t *testing.T) {
 	dir := setupTestGraph(t)
 
 	// 1. Link subguide Def 1 to Desc 1
-	out, err := executeCommand("link", "Desc 1", "--dir", dir, "--subguide", "Def 1", "--adherence", "introductory", "--segment", "3-3")
+	out, err := executeCommand("link", "Desc 1", "--dir", dir, "--subguide", "Def 1", "--segment", "3-3")
 	if err != nil {
 		t.Fatalf("link subguide error: %v, out: %s", err, out)
 	}
@@ -58,7 +58,7 @@ func TestLinkAndUnlinkSubguide(t *testing.T) {
 	}
 
 	// 2. Update subguide in place with new segment
-	out, err = executeCommand("link", "Desc 1", "--dir", dir, "--subguide", "Def 1", "--adherence", "strict", "--segment", "2-3")
+	out, err = executeCommand("link", "Desc 1", "--dir", dir, "--subguide", "Def 1", "--segment", "2-3")
 	if err != nil {
 		t.Fatalf("link update error: %v, out: %s", err, out)
 	}
@@ -70,8 +70,8 @@ func TestLinkAndUnlinkSubguide(t *testing.T) {
 	if len(guide.Metadata.SubGuides) != 1 {
 		t.Fatalf("expected exactly 1 subguide after in-place update, got: %d", len(guide.Metadata.SubGuides))
 	}
-	if guide.Metadata.SubGuides[0].Segment != "2-3" || guide.Metadata.SubGuides[0].Adherence != "strict" {
-		t.Fatalf("expected updated segment 2-3 and adherence strict, got: %v", guide.Metadata.SubGuides[0])
+	if guide.Metadata.SubGuides[0].Segment != "2-3" {
+		t.Fatalf("expected updated segment 2-3, got: %v", guide.Metadata.SubGuides[0])
 	}
 
 	// 3. Unlink subguide
@@ -99,7 +99,7 @@ func TestBatchLinkAndPreview(t *testing.T) {
 	}
 
 	// 2. Batch link subguides using comma-separated flag
-	outLink, err := executeCommand("link", "Desc 1", "-d", dir, "--subguide", "Def 1, Def 2", "--adherence", "introductory")
+	outLink, err := executeCommand("link", "Desc 1", "-d", dir, "--subguide", "Def 1, Def 2")
 	if err != nil {
 		t.Fatalf("batch link subguide failed: %v (out: %s)", err, outLink)
 	}
@@ -156,7 +156,7 @@ func TestLinkLenientWithInvalidGuides(t *testing.T) {
 	}
 
 	// 4. Referencing a broken guide via --subguide fails with that specific file's parse error
-	res = executeCommandContext(context.TODO(), "link", "Desc 1", "--dir", dir, "--subguide", "WIP Draft", "--adherence", "introductory")
+	res = executeCommandContext(context.TODO(), "link", "Desc 1", "--dir", dir, "--subguide", "WIP Draft")
 	if res.ExitCode == 0 {
 		t.Fatalf("expected link with broken --subguide to fail, got exit=0")
 	}
@@ -287,19 +287,19 @@ Details for section two.
 	}
 
 	// Link with marker selector succeeds
-	res := executeCommandContext(context.Background(), "link", "Desc 1", "-d", dir, "--subguide", "Def 1", "--adherence", "introductory", "--segment", "@def1")
+	res := executeCommandContext(context.Background(), "link", "Desc 1", "-d", dir, "--subguide", "Def 1", "--segment", "@def1")
 	if res.ExitCode != 0 || res.Err != nil {
 		t.Fatalf("link with @def1 failed: code=%d err=%v out=%s", res.ExitCode, res.Err, res.Combined)
 	}
 
 	// Link with heading selector succeeds (updates in place)
-	res = executeCommandContext(context.Background(), "link", "Desc 1", "-d", dir, "--subguide", "Def 1", "--adherence", "strict", "--segment", "## Section Two")
+	res = executeCommandContext(context.Background(), "link", "Desc 1", "-d", dir, "--subguide", "Def 1", "--segment", "## Section Two")
 	if res.ExitCode != 0 || res.Err != nil {
 		t.Fatalf("link with heading selector failed: code=%d err=%v out=%s", res.ExitCode, res.Err, res.Combined)
 	}
 
 	// Link with non-existent marker fails
-	res = executeCommandContext(context.Background(), "link", "Desc 1", "-d", dir, "--subguide", "Def 1", "--adherence", "strict", "--segment", "@nope")
+	res = executeCommandContext(context.Background(), "link", "Desc 1", "-d", dir, "--subguide", "Def 1", "--segment", "@nope")
 	if res.ExitCode == 0 {
 		t.Fatalf("expected non-zero exit for missing marker selector, got out=%s", res.Combined)
 	}
@@ -308,7 +308,6 @@ Details for section two.
 	res = executeCommandContext(context.Background(), "add", "Desc Marker", "-d", dir,
 		"--scope", "description",
 		"--subguide", "Def 1",
-		"--adherence", "introductory",
 		"--segment", "@m1",
 		"--body", "<!-- @m1 -->\nBody text.\n<!-- /@m1 -->\n",
 	)

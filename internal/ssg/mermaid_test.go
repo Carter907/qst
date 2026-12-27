@@ -346,8 +346,8 @@ func TestBuildGuideMermaid_ResilientSegmentsAndEscaping(t *testing.T) {
 		Metadata: graph.GuideMetadata{
 			Scope: "explanation",
 			SubGuides: []graph.SubGuideRelation{
-				{Guide: "Sub Late", Adherence: "detailed", Segment: `## Late | "Quoted" Section`},
-				{Guide: "Sub Early", Adherence: "introductory", Segment: "@early"},
+				{Guide: "Sub Late", Segment: `## Late | "Quoted" Section`},
+				{Guide: "Sub Early", Segment: "@early"},
 			},
 		},
 	}
@@ -366,10 +366,10 @@ func TestBuildGuideMermaid_ResilientSegmentsAndEscaping(t *testing.T) {
 	}
 
 	// Edge labels should display authored selectors with quotes and pipes escaped
-	if !strings.Contains(diag, `|"introductory [@early]"|`) {
+	if !strings.Contains(diag, `|"[@early]"|`) {
 		t.Errorf("expected @early edge label in Mermaid output, got:\n%s", diag)
 	}
-	if !strings.Contains(diag, `|"detailed [## Late #124; #quot;Quoted#quot; Section]"|`) {
+	if !strings.Contains(diag, `|"[## Late #124; #quot;Quoted#quot; Section]"|`) {
 		t.Errorf("expected escaped heading edge label in Mermaid output, got:\n%s", diag)
 	}
 }

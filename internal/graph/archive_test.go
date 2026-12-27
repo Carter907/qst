@@ -17,9 +17,6 @@ description: Testing archive and unarchive
 scopes:
   - definition
   - description
-adherences:
-  - strict
-  - introductory
 tours:
   - name: Tour 1
     guides:

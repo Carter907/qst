@@ -13,7 +13,6 @@ var (
 	linkDir         string
 	linkSubguides   []string
 	linkPrereqs     []string
-	linkAdherence   string
 	linkSegment     string
 	linkPreview     bool
 )
@@ -22,22 +21,22 @@ var linkCmd = &cobra.Command{
 	Use:   "link [guide]",
 	Short: "Link a subguide or prerequisite to an existing guide.",
 	Long: `Link allows you to connect guides together in the knowledge graph.
-- Use --subguide (or --sub, -s) to link one or more hierarchical subguides (with --adherence and optional --segment).
-  If a subguide is already linked, its adherence and segment will be updated in place.
+- Use --subguide (or --sub, -s) to link one or more hierarchical subguides (with optional --segment).
+  If a subguide is already linked, its segment will be updated in place.
 - Use --prereq to link one or more horizontal prerequisites of the exact same scope.
 - Use --preview (-p) to preview numbered body lines for accurate segment range selection.
 - Use --interactive (-i) for interactive guided selection with constraint checking.`,
-	Example: `# Link a subguide with adherence and resilient or line segment
-qst link "The Compilation Process" --subguide "Compiler" --adherence introductory --segment "@compiler"
-qst link "The Compilation Process" --subguide "Compiler" --adherence introductory --segment "## Compilation"
-qst link "The Compilation Process" --subguide "Compiler" --adherence introductory --segment 6-6
+	Example: `# Link a subguide with a resilient or line segment
+qst link "The Compilation Process" --subguide "Compiler" --segment "@compiler"
+qst link "The Compilation Process" --subguide "Compiler" --segment "## Compilation"
+qst link "The Compilation Process" --subguide "Compiler" --segment 6-6
 
 # Link specifying file names or paths
-qst link "The Compilation Process.md" --subguide "Compiler.md" --adherence introductory
+qst link "The Compilation Process.md" --subguide "Compiler.md"
 qst link examples/C_programming/Scanf\ Function.md --prereq examples/C_programming/Printf\ Function.md
 
 # Link multiple subguides at once
-qst link "Chapter 13 Strings" --subguide "String Fundamentals, String IO" --adherence introductory
+qst link "Chapter 13 Strings" --subguide "String Fundamentals, String IO"
 
 # Link a prerequisite of identical scope
 qst link "Scanf Function" --prereq "Printf Function"
@@ -72,7 +71,6 @@ qst link "Variables and Assignment" -i`,
 		isSubguideSet := cmd.Flags().Changed("subguide") || cmd.Flags().Changed("sub")
 		prereqs := append([]string(nil), linkPrereqs...)
 		subguides := append([]string(nil), linkSubguides...)
-		adherence := linkAdherence
 		segment := linkSegment
 
 		if linkPreview {
@@ -90,7 +88,7 @@ qst link "Variables and Assignment" -i`,
 		}
 
 		if linkInteractive || (!isPrereqSet && !isSubguideSet) {
-			if err := promptLinkGuide(cmd, guideName, currentGuide, guides, config, &isPrereqSet, &isSubguideSet, &prereqs, &subguides, &adherence, &segment); err != nil {
+			if err := promptLinkGuide(cmd, guideName, currentGuide, guides, config, &isPrereqSet, &isSubguideSet, &prereqs, &subguides, &segment); err != nil {
 				return err
 			}
 		}
@@ -124,21 +122,17 @@ qst link "Variables and Assignment" -i`,
 			if len(parsedSubguides) == 0 {
 				return fmt.Errorf("Error: no subguide specified")
 			}
-			if adherence == "" && len(config.Adherences) > 0 {
-				adherence = config.Adherences[0]
-			}
 
 			for _, sub := range parsedSubguides {
 				if pe := res.ErrorForID(sub); pe != nil {
 					return fmt.Errorf("Error: %w", pe.Err)
 				}
-				if err := graph.ValidateSubGuideLink(guides, config, guideName, sub, adherence, segment); err != nil {
+				if err := graph.ValidateSubGuideLink(guides, config, guideName, sub, segment); err != nil {
 					return fmt.Errorf("Error: %w", err)
 				}
 				newSubguide := graph.SubGuideRelation{
-					Guide:     sub,
-					Adherence: adherence,
-					Segment:   segment,
+					Guide:   sub,
+					Segment: segment,
 				}
 				if err := graph.UpsertSubGuide(currentGuide.Path, newSubguide); err != nil {
 					return fmt.Errorf("Failed to update guide: %w", err)
@@ -162,7 +156,6 @@ func init() {
 	linkCmd.Flags().StringSliceVarP(&linkSubguides, "subguide", "s", nil, "Name(s) of the subguide(s) to link")
 	linkCmd.Flags().StringSliceVar(&linkSubguides, "sub", nil, "Alias for --subguide")
 	linkCmd.Flags().StringSliceVar(&linkPrereqs, "prereq", nil, "Name(s) of the prerequisite guide(s) to link")
-	linkCmd.Flags().StringVar(&linkAdherence, "adherence", "", "Adherence of the subguide relation")
 	linkCmd.Flags().StringVar(&linkSegment, "segment", "", "Segment selector(s) in body: line ranges (4-8), headings (# Intro), or markers (@id)")
 	linkCmd.Flags().BoolVarP(&linkPreview, "preview", "p", false, "Preview numbered body lines of the guide")
 

@@ -60,7 +60,7 @@ func TestAddCommand(t *testing.T) {
 	}
 
 	// 6. Valid addition of higher-tier guide with subguides
-	out, exitCode, err = executeCommandWithExit("add", "Desc 2", "-d", dir, "--scope", "description", "--subguide", "Def 1, Def 2", "--adherence", "strict")
+	out, exitCode, err = executeCommandWithExit("add", "Desc 2", "-d", dir, "--scope", "description", "--subguide", "Def 1, Def 2")
 	if err != nil || exitCode != 0 {
 		t.Fatalf("failed to add guide with subguides: %v (code %d, out: %s)", err, exitCode, out)
 	}

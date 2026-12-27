@@ -18,7 +18,6 @@ var (
 	addScope         string
 	addTags          []string
 	addSubguides     []string
-	addAdherence     string
 	addSegment       string
 	addBody          string
 	addFile          string
@@ -33,7 +32,7 @@ var addCmd = &cobra.Command{
 qst add Exponent --scope definition
 
 # Add a description specifying file name or path
-qst add "String Operations.md" --scope description --subguide "String Length.md, String Copy.md" --adherence introductory
+qst add "String Operations.md" --scope description --subguide "String Length.md, String Copy.md"
 
 # Add to a specific directory with initial body content
 qst add "Memory Layout" --dir my_graph/ --scope explanation --body "## Memory Layout\n\nExplanation text."`,
@@ -88,7 +87,6 @@ qst add "Memory Layout" --dir my_graph/ --scope explanation --body "## Memory La
 		prereqs := parseGuideCSVOrSlice(addPrerequisites)
 		subguides := parseGuideCSVOrSlice(addSubguides)
 		tags := parseCSVOrSlice(addTags)
-		adherence := addAdherence
 		segment := addSegment
 
 		if interactive {
@@ -155,10 +153,6 @@ qst add "Memory Layout" --dir my_graph/ --scope explanation --body "## Memory La
 
 		var subRelations []graph.SubGuideRelation
 		if len(subguides) > 0 {
-			if adherence == "" && len(config.Adherences) > 0 {
-				adherence = config.Adherences[0]
-			}
-
 			guides[name] = graph.Guide{
 				ID:        name,
 				Metadata:  graph.GuideMetadata{Scope: scope},
@@ -170,13 +164,12 @@ qst add "Memory Layout" --dir my_graph/ --scope explanation --body "## Memory La
 				if pe := parseRes.ErrorForID(sub); pe != nil {
 					return fmt.Errorf("Error: %w", pe.Err)
 				}
-				if valErr := graph.ValidateSubGuideLink(guides, config, name, sub, adherence, segment); valErr != nil {
+				if valErr := graph.ValidateSubGuideLink(guides, config, name, sub, segment); valErr != nil {
 					return fmt.Errorf("Error: %w", valErr)
 				}
 				subRelations = append(subRelations, graph.SubGuideRelation{
-					Guide:     sub,
-					Adherence: adherence,
-					Segment:   segment,
+					Guide:   sub,
+					Segment: segment,
 				})
 			}
 		}
@@ -216,7 +209,6 @@ func init() {
 	addCmd.Flags().StringSliceVar(&addTags, "tags", nil, "List of tags")
 	addCmd.Flags().StringSliceVarP(&addSubguides, "subguide", "s", nil, "List of subguides to link")
 	addCmd.Flags().StringSliceVar(&addSubguides, "sub", nil, "Alias for --subguide")
-	addCmd.Flags().StringVar(&addAdherence, "adherence", "", "Adherence of the subguide relation")
 	addCmd.Flags().StringVar(&addSegment, "segment", "", "Segment selector(s) in body: line ranges (4-8), headings (# Intro), or markers (@id)")
 	addCmd.Flags().StringVar(&addBody, "body", "", "Initial markdown body for the guide")
 	addCmd.Flags().StringVar(&addFile, "file", "", "Path to file containing initial markdown body")

@@ -38,9 +38,6 @@ func TestExamplesDirectoryValid(t *testing.T) {
 			if len(manifest.Scopes) == 0 {
 				t.Errorf("manifest in %s has no scopes defined", dirPath)
 			}
-			if len(manifest.Adherences) == 0 {
-				t.Errorf("manifest in %s has no adherences defined", dirPath)
-			}
 
 			// 2. Guides must parse and not be empty
 			guides, err := ParseGraph(dirPath)

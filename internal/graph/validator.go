@@ -113,10 +113,6 @@ func getScopeValue(scope string, config Manifest) int {
 	return 0
 }
 
-func isValidAdherence(adherence string, config Manifest) bool {
-	return slices.Contains(config.Adherences, adherence)
-}
-
 // ValidateGraph checks structural constraints of the knowledge graph
 func ValidateGraph(guides map[string]Guide, config Manifest) error {
 	if err := validateTours(guides, config); err != nil {
@@ -246,9 +242,6 @@ func validateSubGuides(guide Guide, guides map[string]Guide, config Manifest, gu
 		if subRelation.Guide == "" {
 			return nil, fmt.Errorf("guide '%s' has an empty guide reference in its subguides", guide.ID)
 		}
-		if subRelation.Adherence == "" {
-			return nil, fmt.Errorf("guide '%s' is missing adherence for subguide '%s'", guide.ID, subRelation.Guide)
-		}
 		if subRelation.Segment == "" {
 			return nil, fmt.Errorf("guide '%s' is missing segment for subguide '%s'", guide.ID, subRelation.Guide)
 		}
@@ -257,10 +250,6 @@ func validateSubGuides(guide Guide, guides map[string]Guide, config Manifest, gu
 		sub, exists := guides[subID]
 		if !exists {
 			return nil, fmt.Errorf("guide '%s' references unknown sub_guide: '%s'", guide.ID, subID)
-		}
-
-		if !isValidAdherence(subRelation.Adherence, config) {
-			return nil, fmt.Errorf("guide '%s' has invalid subguide adherence: '%s' for subguide '%s'", guide.ID, subRelation.Adherence, subID)
 		}
 
 		details, err := ResolveSegmentDetails(guide.Body, subRelation.Segment)
@@ -331,11 +320,6 @@ func GetScopeValue(scope string, config Manifest) int {
 	return getScopeValue(scope, config)
 }
 
-// IsValidAdherence checks if an adherence value is listed in the manifest
-func IsValidAdherence(adherence string, config Manifest) bool {
-	return isValidAdherence(adherence, config)
-}
-
 // ParseSegments parses a segment string like "10-20, 25-30" into a slice of [2]int
 func ParseSegments(segmentStr string) ([][2]int, error) {
 	return parseSegments(segmentStr)
@@ -379,7 +363,7 @@ func ValidatePrerequisiteLink(guides map[string]Guide, config Manifest, sourceID
 }
 
 // ValidateSubGuideLink checks if a subguide relationship can be legally added or updated
-func ValidateSubGuideLink(guides map[string]Guide, config Manifest, parentID, subID, adherence, segment string) error {
+func ValidateSubGuideLink(guides map[string]Guide, config Manifest, parentID, subID, segment string) error {
 	parentGuide, exists := guides[parentID]
 	if !exists {
 		return fmt.Errorf("parent guide '%s' does not exist", parentID)
@@ -404,10 +388,6 @@ func ValidateSubGuideLink(guides map[string]Guide, config Manifest, parentID, su
 		return err
 	}
 
-	if adherence != "" && !isValidAdherence(adherence, config) {
-		return fmt.Errorf("invalid adherence '%s'. Valid adherences are: %v", adherence, config.Adherences)
-	}
-
 	if segment != "" {
 		ranges, err := ResolveSegments(parentGuide.Body, segment)
 		if err != nil {
@@ -422,7 +402,7 @@ func ValidateSubGuideLink(guides map[string]Guide, config Manifest, parentID, su
 	cloned := cloneGuides(guides)
 	simGuide := parentGuide
 	simGuide.Metadata.SubGuides = append([]SubGuideRelation(nil), parentGuide.Metadata.SubGuides...)
-	newRel := SubGuideRelation{Guide: subID, Adherence: adherence, Segment: segment}
+	newRel := SubGuideRelation{Guide: subID, Segment: segment}
 	found := false
 	for i, s := range simGuide.Metadata.SubGuides {
 		if s.Guide == subID {
@@ -448,7 +428,6 @@ type LineCoverage struct {
 	LineNumber int
 	Text       string
 	SubGuides  []string
-	Adherences []string
 	IsOverlap  bool
 }
 
@@ -477,11 +456,7 @@ func AnalyzeGuideCoverage(guide Guide, config Manifest) (GuideCoverageReport, er
 	report.TotalBodyLines = CountBodyLines(guide.Body)
 	bodyLines := strings.Split(guide.Body, "\n")[:report.TotalBodyLines]
 
-	type subHit struct {
-		guide     string
-		adherence string
-	}
-	lineHits := make(map[int][]subHit)
+	lineHits := make(map[int][]string)
 
 	for _, sub := range guide.Metadata.SubGuides {
 		if sub.Segment == "" {
@@ -493,7 +468,7 @@ func AnalyzeGuideCoverage(guide Guide, config Manifest) (GuideCoverageReport, er
 		}
 		for _, r := range ranges {
 			for l := r[0]; l <= r[1]; l++ {
-				lineHits[l] = append(lineHits[l], subHit{guide: sub.Guide, adherence: sub.Adherence})
+				lineHits[l] = append(lineHits[l], sub.Guide)
 			}
 		}
 	}
@@ -517,10 +492,7 @@ func AnalyzeGuideCoverage(guide Guide, config Manifest) (GuideCoverageReport, er
 				cov.IsOverlap = true
 				report.OverlappingLines++
 			}
-			for _, h := range hits {
-				cov.SubGuides = append(cov.SubGuides, h.guide)
-				cov.Adherences = append(cov.Adherences, h.adherence)
-			}
+			cov.SubGuides = hits
 		}
 		report.Lines[i] = cov
 	}
