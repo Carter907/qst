@@ -2,10 +2,8 @@
 prerequisites: [Writing a Simple C Program]
 sub_guides:
     - guide: Printf Function
-      adherence: introductory
       segment: 4-4
     - guide: Scanf Function
-      adherence: introductory
       segment: 6-6
 scope: explanation
 tags: [c, io]

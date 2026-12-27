@@ -2,7 +2,6 @@
 prerequisites: []
 sub_guides:
     - guide: Comment
-      adherence: introductory
       segment: 4-4
 scope: description
 tags: [c, syntax]

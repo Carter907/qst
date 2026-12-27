@@ -5,11 +5,6 @@ scopes:
   - description
   - explanation
   - lesson
-adherences:
-  - strict
-  - detailed
-  - introductory
-  - vague
 relaxed_subguides: false
 require_subguides: false
 strict_coverage: false

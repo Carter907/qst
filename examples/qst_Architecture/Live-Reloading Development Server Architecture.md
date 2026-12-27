@@ -4,10 +4,8 @@ prerequisites:
   - Static Site Compilation and Academic Layout
 sub_guides:
   - guide: Server-Sent Events Hub and Middleware Injection
-    adherence: strict
     segment: 6-10
   - guide: Recursive fsnotify Watcher and RWMutex Build Lock
-    adherence: detailed
     segment: 12-18
 tags: [ssg, server, live-reload, dev-server]
 ---

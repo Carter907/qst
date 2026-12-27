@@ -4,10 +4,8 @@ prerequisites:
   - Structural Hierarchy and Acyclic Validation
 sub_guides:
   - guide: Inverted Graph Index and Degree Metrics
-    adherence: strict
     segment: 6-10
   - guide: Deflate Zip Packaging and Zip Slip Guard
-    adherence: detailed
     segment: 12-14
 tags: [graph, index, analytics, archive, kng]
 ---

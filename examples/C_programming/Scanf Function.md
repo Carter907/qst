@@ -2,10 +2,8 @@
 prerequisites: [Printf Function]
 sub_guides:
     - guide: Scanf
-      adherence: introductory
       segment: 4-4
     - guide: Format Specifier
-      adherence: introductory
       segment: 6-6
 scope: description
 tags: [c, io]

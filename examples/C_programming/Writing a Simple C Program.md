@@ -2,10 +2,8 @@
 prerequisites: [Building C Programs]
 sub_guides:
     - guide: Variables and Assignment
-      adherence: introductory
       segment: 4-4
     - guide: C Comments
-      adherence: introductory
       segment: 6-6
 scope: explanation
 tags: [c, fundamentals]

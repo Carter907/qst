@@ -3,10 +3,8 @@ scope: component
 prerequisites: []
 sub_guides:
   - guide: Testable Cobra Output Channels and Exit Interception
-    adherence: strict
     segment: 6-11
   - guide: Interactive Terminal Forms with Huh
-    adherence: detailed
     segment: 13-17
 tags: [cli, cobra, huh, authoring]
 ---

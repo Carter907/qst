@@ -5,7 +5,6 @@ prerequisites:
   - Graph Indexing Analytics and KNG Packaging
 sub_guides:
   - guide: Automated CLI Markdown Documentation Generator
-    adherence: strict
     segment: 12-18
 tags: [cli, inspect, stats, docgen, ci]
 ---
@@ -17,7 +16,7 @@ Beyond authoring mutations, `cmd/` and `internal/tools/docgen` provide read-only
 ## Read-Only Graph Introspection Commands
 
 * **`qst inspect` & `qst coverage` (`cmd/inspect.go`, `cmd/coverage.go`)**: Parses the target guide's sub-guide `segment` ranges (`graph.ParseSegments`) and renders either a compact Unicode progress bar (`[████████░░] 80.0%`) or a line-by-line annotated source listing (`-c` / `--coverage`) showing exactly which child guide covers each line of the parent guide.
-* **`qst stats` & `qst list` (`cmd/stats.go`, `cmd/list.go`)**: Uses `graph.BuildIndex`, `LongestPrerequisiteChain`, and `MaxSubguideDepth` to report total guide counts, scope/adherence breakdowns, orphan guides, and filterable guide tables (`--scope`, `--tag`, `--tour`, `--orphans`).
+* **`qst stats` & `qst list` (`cmd/stats.go`, `cmd/list.go`)**: Uses `graph.BuildIndex`, `LongestPrerequisiteChain`, and `MaxSubguideDepth` to report total guide counts, scope breakdowns, orphan guides, and filterable guide tables (`--scope`, `--tag`, `--tour`, `--orphans`).
 * **`qst view` (`cmd/view.go`)**: Exports either the global DAG (`generateMermaid`) or a localized 1-hop guide subgraph (`--guide` via `ssg.GenerateGuideMermaidText`) as raw Mermaid Markdown to stdout.
 
 ## Automated CLI Documentation and Repository Verification

@@ -5,11 +5,6 @@ scopes:
   - component
   - subsystem
   - architecture
-adherences:
-  - strict
-  - detailed
-  - introductory
-  - vague
 relaxed_subguides: false
 require_subguides: true
 strict_coverage: false

@@ -4,10 +4,8 @@ prerequisites:
   - Graph Parsing and Cascading Mutations
 sub_guides:
   - guide: Three-Color DFS Cycle Detection
-    adherence: strict
     segment: 6-12
   - guide: Segment Range Parser and Overlap Detector
-    adherence: detailed
     segment: 14-18
 tags: [graph, validator, hierarchy, dag]
 ---

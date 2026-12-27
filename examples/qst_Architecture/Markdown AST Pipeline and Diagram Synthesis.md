@@ -4,10 +4,8 @@ prerequisites:
   - Graph Parsing and Cascading Mutations
 sub_guides:
   - guide: Goldmark AST Link and Line Transformers
-    adherence: strict
     segment: 6-10
   - guide: Localized 1-Hop Mermaid Graph Generator
-    adherence: detailed
     segment: 12-14
 tags: [ssg, markdown, goldmark, mermaid]
 ---
@@ -24,4 +22,4 @@ The content transformation pipeline in `internal/ssg/markdown.go` and `internal/
 
 ## Contextual 1-Hop Mermaid Synthesis
 
-Alongside the rendered Markdown body, `generateGuideMermaid` invokes `BuildGuideMermaid` for every guide that has at least one prerequisite or sub-guide (`RequireNeighbors: true`). The resulting `graph LR` diagram styles the active guide with a bold border (`classDef currentGuide`), labels every node with its capitalized scope prefix (`<Scope>: <Title>`), distinguishes horizontal prerequisites (`-->`) from vertical sub-guides (`-.->|"adherence [segment]"|`), and attaches clickable relative URLs to every neighbor.
+Alongside the rendered Markdown body, `generateGuideMermaid` invokes `BuildGuideMermaid` for every guide that has at least one prerequisite or sub-guide (`RequireNeighbors: true`). The resulting `graph LR` diagram styles the active guide with a bold border (`classDef currentGuide`), labels every node with its capitalized scope prefix (`<Scope>: <Title>`), distinguishes horizontal prerequisites (`-->`) from vertical sub-guides (`-.->|"[segment]"|`), and attaches clickable relative URLs to every neighbor.

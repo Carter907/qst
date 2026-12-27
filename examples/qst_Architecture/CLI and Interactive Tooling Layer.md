@@ -5,10 +5,8 @@ prerequisites:
   - Static Site Compiler and Live Server
 sub_guides:
   - guide: CLI Command Architecture and Dual-Mode UX
-    adherence: strict
     segment: 6-8
   - guide: Graph Inspection Diagnostics and CI Documentation Parity
-    adherence: detailed
     segment: 10-12
 tags: [cli, subsystem, cobra, huh, docgen]
 ---

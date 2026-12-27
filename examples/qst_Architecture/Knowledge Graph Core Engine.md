@@ -3,13 +3,10 @@ scope: subsystem
 prerequisites: []
 sub_guides:
   - guide: Graph Parsing and Cascading Mutations
-    adherence: strict
     segment: 6-8
   - guide: Structural Hierarchy and Acyclic Validation
-    adherence: strict
     segment: 10-12
   - guide: Graph Indexing Analytics and KNG Packaging
-    adherence: detailed
     segment: 14-16
 tags: [graph, subsystem, engine, dag]
 ---

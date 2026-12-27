@@ -5,10 +5,8 @@ prerequisites:
   - Graph Indexing Analytics and KNG Packaging
 sub_guides:
   - guide: Vendor Asset Acquisition and Caching
-    adherence: detailed
     segment: 6-10
   - guide: Academic Sidebar and Syllabus Builder
-    adherence: strict
     segment: 12-16
 tags: [ssg, engine, templates, html]
 ---

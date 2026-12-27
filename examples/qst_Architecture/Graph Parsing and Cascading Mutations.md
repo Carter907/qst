@@ -3,10 +3,8 @@ scope: component
 prerequisites: []
 sub_guides:
   - guide: Guide and Manifest Data Models
-    adherence: strict
     segment: 6-8
   - guide: Line-Preserving Frontmatter Parser
-    adherence: detailed
     segment: 10-16
 tags: [graph, parser, mutations, refactoring]
 ---

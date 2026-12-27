@@ -3,13 +3,10 @@ scope: architecture
 prerequisites: []
 sub_guides:
   - guide: Knowledge Graph Core Engine
-    adherence: strict
     segment: 19-21
   - guide: Static Site Compiler and Live Server
-    adherence: strict
     segment: 23-25
   - guide: CLI and Interactive Tooling Layer
-    adherence: strict
     segment: 27-29
 tags: [architecture, overview, qst, design]
 ---

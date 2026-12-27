@@ -4,13 +4,10 @@ prerequisites:
   - Knowledge Graph Core Engine
 sub_guides:
   - guide: Markdown AST Pipeline and Diagram Synthesis
-    adherence: strict
     segment: 6-8
   - guide: Static Site Compilation and Academic Layout
-    adherence: strict
     segment: 10-12
   - guide: Live-Reloading Development Server Architecture
-    adherence: detailed
     segment: 14-16
 tags: [ssg, subsystem, compiler, server]
 ---

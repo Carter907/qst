@@ -2,10 +2,8 @@
 prerequisites: []
 sub_guides:
     - guide: Variable
-      adherence: introductory
       segment: 4-4
     - guide: Assignment
-      adherence: introductory
       segment: 6-6
 scope: description
 tags: [c, variables]

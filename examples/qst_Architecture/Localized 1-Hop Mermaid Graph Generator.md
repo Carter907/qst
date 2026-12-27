@@ -35,11 +35,11 @@ graph LR
     sub["Primitive: Line-Preserving Frontmatter Parser"]
 
     prereq --> current
-    current -.->|"detailed [14-22]"| sub
+    current -.->|"[14-22]"| sub
 ```
 
 1. **Capitalized Scope Prefix (`formatGuideNodeLabel`)**: Every node label is formatted as `"<Scope>: <Title>"` with quotes escaped as `#quot;`.
 2. **Edge Semantics**:
    * **Prerequisites**: Solid directed arrows (`prereqNode --> currentNode`).
-   * **Sub-Guides**: Dotted directed arrows (`currentNode -.->|"adherence [segment]"| subNode`) annotated with the adherence level and line segment range.
+   * **Sub-Guides**: Dotted directed arrows (`currentNode -.->|"[segment]"| subNode`) annotated with the segment.
 3. **Interactive Navigation (`ClickURLFunc`)**: When rendering for HTML guide pages, `BuildGuideMermaid` emits URL-escaped `click <nodeID> href "<escapedPath>"` directives so clicking any neighboring node in the diagram navigates directly to that guide.

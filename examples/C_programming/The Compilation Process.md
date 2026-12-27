@@ -2,10 +2,8 @@
 prerequisites: []
 sub_guides:
     - guide: Source Code
-      adherence: introductory
       segment: 4-4
     - guide: Compiler
-      adherence: introductory
       segment: 6-6
 scope: description
 tags:
