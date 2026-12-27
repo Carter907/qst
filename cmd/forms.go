@@ -199,16 +199,13 @@ func promptLinkGuide(
 }
 
 // promptUnlinkGuide runs the interactive huh selection for `qst unlink -i`.
-// Returns (true, nil) if the guide had no links to remove and printed a notice.
+// It returns the chosen prerequisite or subguide, or neither if the guide had no links to
+// remove and it printed a notice.
 func promptUnlinkGuide(
 	cmd *cobra.Command,
 	guideName string,
 	currentGuide graph.Guide,
-	isPrereqSet *bool,
-	isSubguideSet *bool,
-	prereq *string,
-	subguide *string,
-) (bool, error) {
+) (prereq string, subguide string, err error) {
 	var linkOptions []huh.Option[string]
 
 	for _, p := range currentGuide.Metadata.Prerequisites {
@@ -225,27 +222,23 @@ func promptUnlinkGuide(
 
 	if len(linkOptions) == 0 {
 		cmd.Printf("Guide '%s' has no prerequisites or subguides to unlink.\n", guideName)
-		return true, nil
+		return "", "", nil
 	}
 
 	selected := ""
-	err := huh.NewSelect[string]().
+	err = huh.NewSelect[string]().
 		Title("Select link to remove").
 		Options(linkOptions...).
 		Value(&selected).
 		Run()
 	if err != nil {
-		return false, fmt.Errorf("Unlink aborted: %w", err)
+		return "", "", fmt.Errorf("Unlink aborted: %w", err)
 	}
 
-	if strings.HasPrefix(selected, "prereq:") {
-		*prereq = strings.TrimPrefix(selected, "prereq:")
-		*isPrereqSet = true
-	} else if strings.HasPrefix(selected, "subguide:") {
-		*subguide = strings.TrimPrefix(selected, "subguide:")
-		*isSubguideSet = true
+	if p, ok := strings.CutPrefix(selected, "prereq:"); ok {
+		return p, "", nil
 	}
-	return false, nil
+	return "", strings.TrimPrefix(selected, "subguide:"), nil
 }
 
 const formatSkipSentinel = "__qst_skip__"

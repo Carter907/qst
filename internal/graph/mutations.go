@@ -44,82 +44,52 @@ func WriteStarterGuide(path string) error {
 	return CreateGuide(path, meta, body)
 }
 
-// AddPrerequisite adds a prerequisite to the guide at the given path if it's not already present.
-func AddPrerequisite(path string, prereq string) error {
+// LinkGuides adds prerequisites and subguide relations to the guide at the given path in one write.
+// Existing prerequisites are kept as they are, and an existing subguide gets the new segment.
+func LinkGuides(path string, prereqs []string, subGuides []SubGuideRelation) error {
 	guide, err := ParseGuide(path)
 	if err != nil {
 		return err
 	}
-	if slices.Contains(guide.Metadata.Prerequisites, prereq) {
-		return nil
-	}
-	guide.Metadata.Prerequisites = append(guide.Metadata.Prerequisites, prereq)
-	return UpdateGuideMetadata(path, guide.Metadata)
-}
-
-// RemovePrerequisite removes a prerequisite from the guide at the given path.
-func RemovePrerequisite(path string, prereq string) error {
-	guide, err := ParseGuide(path)
-	if err != nil {
-		return err
-	}
-	var updated []string
-	found := false
-	for _, p := range guide.Metadata.Prerequisites {
-		if p == prereq {
-			found = true
-			continue
-		}
-		updated = append(updated, p)
-	}
-	if !found {
-		return fmt.Errorf("prerequisite '%s' not found in %s", prereq, guide.ID)
-	}
-	guide.Metadata.Prerequisites = updated
-	return UpdateGuideMetadata(path, guide.Metadata)
-}
-
-// UpsertSubGuide adds or updates a subguide relation in the guide at the given path.
-// If the relation already exists for relation.Guide, its segment is updated in place.
-func UpsertSubGuide(path string, relation SubGuideRelation) error {
-	guide, err := ParseGuide(path)
-	if err != nil {
-		return err
-	}
-	found := false
-	for i, s := range guide.Metadata.SubGuides {
-		if s.Guide == relation.Guide {
-			guide.Metadata.SubGuides[i] = relation
-			found = true
-			break
+	meta := guide.Metadata
+	for _, prereq := range prereqs {
+		if !slices.Contains(meta.Prerequisites, prereq) {
+			meta.Prerequisites = append(meta.Prerequisites, prereq)
 		}
 	}
-	if !found {
-		guide.Metadata.SubGuides = append(guide.Metadata.SubGuides, relation)
+	for _, relation := range subGuides {
+		i := slices.IndexFunc(meta.SubGuides, func(s SubGuideRelation) bool { return s.Guide == relation.Guide })
+		if i >= 0 {
+			meta.SubGuides[i] = relation
+		} else {
+			meta.SubGuides = append(meta.SubGuides, relation)
+		}
 	}
-	return UpdateGuideMetadata(path, guide.Metadata)
+	return UpdateGuideMetadata(path, meta)
 }
 
-// RemoveSubGuide removes a subguide relation from the guide at the given path.
-func RemoveSubGuide(path string, subGuide string) error {
+// UnlinkGuides removes prerequisites and subguide relations from the guide at the given path in
+// one write. If any of them isn't linked, it returns an error and leaves the file unchanged.
+func UnlinkGuides(path string, prereqs []string, subGuides []string) error {
 	guide, err := ParseGuide(path)
 	if err != nil {
 		return err
 	}
-	var updated []SubGuideRelation
-	found := false
-	for _, s := range guide.Metadata.SubGuides {
-		if s.Guide == subGuide {
-			found = true
-			continue
+	meta := guide.Metadata
+	for _, prereq := range prereqs {
+		if !slices.Contains(meta.Prerequisites, prereq) {
+			return fmt.Errorf("prerequisite '%s' not found in %s", prereq, guide.ID)
 		}
-		updated = append(updated, s)
+		meta.Prerequisites = slices.DeleteFunc(meta.Prerequisites, func(p string) bool { return p == prereq })
 	}
-	if !found {
-		return fmt.Errorf("subguide '%s' not found in %s", subGuide, guide.ID)
+	for _, subGuide := range subGuides {
+		matches := func(s SubGuideRelation) bool { return s.Guide == subGuide }
+		if !slices.ContainsFunc(meta.SubGuides, matches) {
+			return fmt.Errorf("subguide '%s' not found in %s", subGuide, guide.ID)
+		}
+		meta.SubGuides = slices.DeleteFunc(meta.SubGuides, matches)
 	}
-	guide.Metadata.SubGuides = updated
-	return UpdateGuideMetadata(path, guide.Metadata)
+	return UpdateGuideMetadata(path, meta)
 }
 
 // AddTag adds a tag to the guide at the given path if not already present.

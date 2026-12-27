@@ -8,6 +8,7 @@ Link allows you to connect guides together in the knowledge graph.
 - Use --subguide (or --sub, -s) to link one or more hierarchical subguides (with optional --segment).
   If a subguide is already linked, its segment will be updated in place.
 - Use --prereq to link one or more horizontal prerequisites of the exact same scope.
+- Use both flags, or list several guides, to link them together. If any link is invalid, none are saved.
 - Use --preview (-p) to preview numbered body lines for accurate segment range selection.
 - Use --interactive (-i) for interactive guided selection with constraint checking.
 
@@ -32,6 +33,9 @@ qst link "Chapter 13 Strings" --subguide "String Fundamentals, String IO"
 
 # Link a prerequisite of identical scope
 qst link "Scanf Function" --prereq "Printf Function"
+
+# Link a prerequisite and a subguide together
+qst link "Scanf Function" --prereq "Printf Function" --subguide "Scanf" --segment "## Scanf Function"
 
 # Preview body lines before linking
 qst link "Variables and Assignment" --preview

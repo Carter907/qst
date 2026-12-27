@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -313,5 +314,88 @@ Details for section two.
 	)
 	if res.ExitCode != 0 || res.Err != nil {
 		t.Fatalf("add with resilient marker segment failed: code=%d err=%v out=%s", res.ExitCode, res.Err, res.Combined)
+	}
+}
+
+func TestLinkAndUnlinkBothKinds(t *testing.T) {
+	dir := setupTestGraph(t)
+	path := filepath.Join(dir, "Desc 1.md")
+	other := "---\nscope: description\n---\nOther.\n"
+	if err := os.WriteFile(filepath.Join(dir, "Desc 2.md"), []byte(other), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	out, exitCode, _ := executeCommandWithExit("link", "Desc 1", "-d", dir, "--prereq", "Desc 2", "--subguide", "Def 1", "--segment", "## Desc 1")
+	if exitCode != 0 || !strings.Contains(out, "linked prerequisite 'Desc 2'") || !strings.Contains(out, "linked subguide 'Def 1'") {
+		t.Fatalf("link failed: exitCode=%d, out=%s", exitCode, out)
+	}
+	guide, err := graph.ParseGuide(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := guide.Metadata.Prerequisites; !slices.Equal(got, []string{"Desc 2"}) {
+		t.Errorf("prerequisites = %v", got)
+	}
+	if got := guide.Metadata.SubGuides; !slices.Equal(got, []graph.SubGuideRelation{{Guide: "Def 1", Segment: "## Desc 1"}}) {
+		t.Errorf("subguides = %v", got)
+	}
+
+	out, exitCode, _ = executeCommandWithExit("unlink", "Desc 1", "-d", dir, "--prereq", "Desc 2", "--subguide", "Def 1")
+	if exitCode != 0 || !strings.Contains(out, "unlinked prerequisite 'Desc 2'") || !strings.Contains(out, "unlinked subguide 'Def 1'") {
+		t.Fatalf("unlink failed: exitCode=%d, out=%s", exitCode, out)
+	}
+	guide, err = graph.ParseGuide(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(guide.Metadata.Prerequisites) != 0 || len(guide.Metadata.SubGuides) != 0 {
+		t.Errorf("links remain: %+v", guide.Metadata)
+	}
+}
+
+func TestLinkAndUnlinkSaveNothingOnError(t *testing.T) {
+	dir := setupTestGraph(t)
+	path := filepath.Join(dir, "Desc 1.md")
+	files := map[string]string{
+		"Desc 2.md": "---\nscope: description\n---\nOther.\n",
+		"Desc 3.md": "---\nscope: description\nprerequisites: [Desc 1]\n---\nNeeds Desc 1.\n",
+		"Desc 4.md": "---\nscope: description\n---\nLinked already.\n",
+		"Desc 1.md": "---\nscope: description\nprerequisites: [Desc 4]\nsub_guides:\n  - guide: Def 1\n    segment: \"1\"\n---\nBody.\n",
+	}
+	for name, content := range files {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	tests := []struct {
+		name    string
+		args    []string
+		wantErr string
+	}{
+		{"unknown second prerequisite", []string{"link", "--prereq", "Desc 2,Nope"}, "'Nope' does not exist"},
+		{"second prerequisite makes a cycle", []string{"link", "--prereq", "Desc 2,Desc 3"}, "creates a cycle"},
+		{"already linked", []string{"link", "--prereq", "Desc 2,Desc 4"}, "already linked"},
+		{"bad subguide", []string{"link", "--prereq", "Desc 2", "--subguide", "Nope"}, "'Nope' does not exist"},
+		{"bad segment", []string{"link", "--prereq", "Desc 2", "--subguide", "Def 2", "--segment", "## Nope"}, "invalid segment"},
+		{"empty subguide", []string{"link", "--prereq", "Desc 2", "--subguide", ""}, "no subguide specified"},
+		{"unlink missing subguide", []string{"unlink", "--prereq", "Desc 4", "--subguide", "Def 2"}, "'Def 2' not found"},
+		{"unlink missing prerequisite", []string{"unlink", "--prereq", "Desc 2", "--subguide", "Def 1"}, "'Desc 2' not found"},
+		{"unlink empty subguide", []string{"unlink", "--prereq", "Desc 4", "--subguide", ""}, "no subguide specified"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			args := append([]string{tt.args[0], "Desc 1", "-d", dir}, tt.args[1:]...)
+			out, exitCode, _ := executeCommandWithExit(args...)
+			if exitCode != 1 || !strings.Contains(out, tt.wantErr) {
+				t.Errorf("expected exitCode 1 and %q, got %d: %s", tt.wantErr, exitCode, out)
+			}
+			if strings.Contains(out, "Successfully") {
+				t.Errorf("reported success: %s", out)
+			}
+			if got, err := os.ReadFile(path); err != nil || string(got) != files["Desc 1.md"] {
+				t.Errorf("guide changed: %v\n%s", err, got)
+			}
+		})
 	}
 }

@@ -49,7 +49,7 @@ func TestRemovedAdherenceFieldsAreIgnored(t *testing.T) {
 				t.Fatalf("ValidateGraph: %v", err)
 			}
 
-			if err := UpsertSubGuide(parentPath, SubGuideRelation{Guide: "Child", Segment: "1-3"}); err != nil {
+			if err := LinkGuides(parentPath, nil, []SubGuideRelation{{Guide: "Child", Segment: "1-3"}}); err != nil {
 				t.Fatalf("UpsertSubGuide: %v", err)
 			}
 			if err := CreateTour(dir, TourConfig{Name: "Tour"}); err != nil {

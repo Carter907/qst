@@ -27,8 +27,8 @@ This is line 3.
 	}
 
 	// 1. Add prerequisite
-	if err := AddPrerequisite(guidePath, "Prereq1"); err != nil {
-		t.Fatalf("AddPrerequisite() unexpected error: %v", err)
+	if err := LinkGuides(guidePath, []string{"Prereq1"}, nil); err != nil {
+		t.Fatalf("LinkGuides() unexpected error: %v", err)
 	}
 	g, err := ParseGuide(guidePath)
 	if err != nil {
@@ -39,8 +39,8 @@ This is line 3.
 	}
 
 	// Adding same prerequisite should be idempotent
-	if err := AddPrerequisite(guidePath, "Prereq1"); err != nil {
-		t.Fatalf("AddPrerequisite() duplicate unexpected error: %v", err)
+	if err := LinkGuides(guidePath, []string{"Prereq1"}, nil); err != nil {
+		t.Fatalf("LinkGuides() duplicate unexpected error: %v", err)
 	}
 	g, _ = ParseGuide(guidePath)
 	if len(g.Metadata.Prerequisites) != 1 {
@@ -48,8 +48,8 @@ This is line 3.
 	}
 
 	// 2. Remove prerequisite
-	if err := RemovePrerequisite(guidePath, "Prereq1"); err != nil {
-		t.Fatalf("RemovePrerequisite() unexpected error: %v", err)
+	if err := UnlinkGuides(guidePath, []string{"Prereq1"}, nil); err != nil {
+		t.Fatalf("UnlinkGuides() unexpected error: %v", err)
 	}
 	g, _ = ParseGuide(guidePath)
 	if len(g.Metadata.Prerequisites) != 0 {
@@ -57,7 +57,7 @@ This is line 3.
 	}
 
 	// Removing non-existent prerequisite should fail
-	if err := RemovePrerequisite(guidePath, "NonExistent"); err == nil {
+	if err := UnlinkGuides(guidePath, []string{"NonExistent"}, nil); err == nil {
 		t.Fatalf("expected error removing non-existent prerequisite")
 	}
 
@@ -66,8 +66,8 @@ This is line 3.
 		Guide:   "Sub1",
 		Segment: "1-2",
 	}
-	if err := UpsertSubGuide(guidePath, rel); err != nil {
-		t.Fatalf("UpsertSubGuide() insert unexpected error: %v", err)
+	if err := LinkGuides(guidePath, nil, []SubGuideRelation{rel}); err != nil {
+		t.Fatalf("LinkGuides() insert unexpected error: %v", err)
 	}
 	g, _ = ParseGuide(guidePath)
 	if len(g.Metadata.SubGuides) != 1 || g.Metadata.SubGuides[0].Segment != "1-2" {
@@ -79,8 +79,8 @@ This is line 3.
 		Guide:   "Sub1",
 		Segment: "2-3",
 	}
-	if err := UpsertSubGuide(guidePath, relUpdate); err != nil {
-		t.Fatalf("UpsertSubGuide() update unexpected error: %v", err)
+	if err := LinkGuides(guidePath, nil, []SubGuideRelation{relUpdate}); err != nil {
+		t.Fatalf("LinkGuides() update unexpected error: %v", err)
 	}
 	g, _ = ParseGuide(guidePath)
 	if len(g.Metadata.SubGuides) != 1 {
@@ -91,8 +91,8 @@ This is line 3.
 	}
 
 	// 4. Remove subguide
-	if err := RemoveSubGuide(guidePath, "Sub1"); err != nil {
-		t.Fatalf("RemoveSubGuide() unexpected error: %v", err)
+	if err := UnlinkGuides(guidePath, nil, []string{"Sub1"}); err != nil {
+		t.Fatalf("UnlinkGuides() unexpected error: %v", err)
 	}
 	g, _ = ParseGuide(guidePath)
 	if len(g.Metadata.SubGuides) != 0 {

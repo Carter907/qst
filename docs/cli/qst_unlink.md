@@ -7,7 +7,8 @@ Unlink a subguide or prerequisite from an existing guide.
 Unlink allows you to sever relationships between guides in the knowledge graph.
 - Use --subguide (or --sub, -s) to remove a subguide relation.
 - Use --prereq to remove a prerequisite relation.
-- Use --interactive (-i) to choose from existing links to remove.
+- Use both flags to remove both. If either isn't linked, nothing is removed.
+- Use --interactive (-i) to choose one existing link to remove.
 
 ```
 qst unlink [guide] [flags]

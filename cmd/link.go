@@ -24,6 +24,7 @@ var linkCmd = &cobra.Command{
 - Use --subguide (or --sub, -s) to link one or more hierarchical subguides (with optional --segment).
   If a subguide is already linked, its segment will be updated in place.
 - Use --prereq to link one or more horizontal prerequisites of the exact same scope.
+- Use both flags, or list several guides, to link them together. If any link is invalid, none are saved.
 - Use --preview (-p) to preview numbered body lines for accurate segment range selection.
 - Use --interactive (-i) for interactive guided selection with constraint checking.`,
 	Example: `# Link a subguide with a resilient or line segment
@@ -40,6 +41,9 @@ qst link "Chapter 13 Strings" --subguide "String Fundamentals, String IO"
 
 # Link a prerequisite of identical scope
 qst link "Scanf Function" --prereq "Printf Function"
+
+# Link a prerequisite and a subguide together
+qst link "Scanf Function" --prereq "Printf Function" --subguide "Scanf" --segment "## Scanf Function"
 
 # Preview body lines before linking
 qst link "Variables and Assignment" --preview
@@ -93,60 +97,55 @@ qst link "Variables and Assignment" -i`,
 			}
 		}
 
-		if isPrereqSet {
-			parsedPrereqs := parseGuideCSVOrSlice(prereqs)
-			if len(parsedPrereqs) == 0 {
-				return fmt.Errorf("Error: no prerequisite specified")
-			}
-			for _, prereq := range parsedPrereqs {
-				if pe := res.ErrorForID(prereq); pe != nil {
-					return fmt.Errorf("Error: %w", pe.Err)
-				}
-				if err := graph.ValidatePrerequisiteLink(guides, config, guideName, prereq); err != nil {
-					return fmt.Errorf("Error: %w", err)
-				}
-				if err := graph.AddPrerequisite(currentGuide.Path, prereq); err != nil {
-					return fmt.Errorf("Failed to update guide: %w", err)
-				}
-				g := guides[guideName]
-				g.Metadata.Prerequisites = append(g.Metadata.Prerequisites, prereq)
-				guides[guideName] = g
-
-				cmd.Printf("Successfully linked prerequisite '%s' to '%s'\n", prereq, guideName)
-			}
-			return nil
+		if !isPrereqSet && !isSubguideSet {
+			return fmt.Errorf("Error: must specify either --subguide or --prereq, or use -i for interactive mode.")
+		}
+		parsedPrereqs := parseGuideCSVOrSlice(prereqs)
+		if isPrereqSet && len(parsedPrereqs) == 0 {
+			return fmt.Errorf("Error: no prerequisite specified")
+		}
+		parsedSubguides := parseGuideCSVOrSlice(subguides)
+		if isSubguideSet && len(parsedSubguides) == 0 {
+			return fmt.Errorf("Error: no subguide specified")
 		}
 
-		if isSubguideSet {
-			parsedSubguides := parseGuideCSVOrSlice(subguides)
-			if len(parsedSubguides) == 0 {
-				return fmt.Errorf("Error: no subguide specified")
+		// Check every link before writing any, each one against the graph with the earlier ones added.
+		for _, prereq := range parsedPrereqs {
+			if pe := res.ErrorForID(prereq); pe != nil {
+				return fmt.Errorf("Error: %w", pe.Err)
 			}
-
-			for _, sub := range parsedSubguides {
-				if pe := res.ErrorForID(sub); pe != nil {
-					return fmt.Errorf("Error: %w", pe.Err)
-				}
-				if err := graph.ValidateSubGuideLink(guides, config, guideName, sub, segment); err != nil {
-					return fmt.Errorf("Error: %w", err)
-				}
-				newSubguide := graph.SubGuideRelation{
-					Guide:   sub,
-					Segment: segment,
-				}
-				if err := graph.UpsertSubGuide(currentGuide.Path, newSubguide); err != nil {
-					return fmt.Errorf("Failed to update guide: %w", err)
-				}
-				g := guides[guideName]
-				g.Metadata.SubGuides = append(g.Metadata.SubGuides, newSubguide)
-				guides[guideName] = g
-
-				cmd.Printf("Successfully linked subguide '%s' to '%s'\n", sub, guideName)
+			if err := graph.ValidatePrerequisiteLink(guides, config, guideName, prereq); err != nil {
+				return fmt.Errorf("Error: %w", err)
 			}
-			return nil
+			g := guides[guideName]
+			g.Metadata.Prerequisites = append(g.Metadata.Prerequisites, prereq)
+			guides[guideName] = g
+		}
+		var newSubguides []graph.SubGuideRelation
+		for _, sub := range parsedSubguides {
+			if pe := res.ErrorForID(sub); pe != nil {
+				return fmt.Errorf("Error: %w", pe.Err)
+			}
+			if err := graph.ValidateSubGuideLink(guides, config, guideName, sub, segment); err != nil {
+				return fmt.Errorf("Error: %w", err)
+			}
+			relation := graph.SubGuideRelation{Guide: sub, Segment: segment}
+			newSubguides = append(newSubguides, relation)
+			g := guides[guideName]
+			g.Metadata.SubGuides = append(g.Metadata.SubGuides, relation)
+			guides[guideName] = g
 		}
 
-		return fmt.Errorf("Error: must specify either --subguide or --prereq, or use -i for interactive mode.")
+		if err := graph.LinkGuides(currentGuide.Path, parsedPrereqs, newSubguides); err != nil {
+			return fmt.Errorf("Failed to update guide: %w", err)
+		}
+		for _, prereq := range parsedPrereqs {
+			cmd.Printf("Successfully linked prerequisite '%s' to '%s'\n", prereq, guideName)
+		}
+		for _, sub := range parsedSubguides {
+			cmd.Printf("Successfully linked subguide '%s' to '%s'\n", sub, guideName)
+		}
+		return nil
 	}),
 }
 

@@ -20,7 +20,8 @@ var unlinkCmd = &cobra.Command{
 	Long: `Unlink allows you to sever relationships between guides in the knowledge graph.
 - Use --subguide (or --sub, -s) to remove a subguide relation.
 - Use --prereq to remove a prerequisite relation.
-- Use --interactive (-i) to choose from existing links to remove.`,
+- Use both flags to remove both. If either isn't linked, nothing is removed.
+- Use --interactive (-i) to choose one existing link to remove.`,
 	Example: `# Unlink a subguide
 qst unlink "The Compilation Process" --subguide "Compiler"
 
@@ -49,29 +50,34 @@ qst unlink "Variables and Assignment" -i`,
 		isSubguideSet := cmd.Flags().Changed("subguide") || cmd.Flags().Changed("sub")
 
 		if unlinkInteractive || (!isPrereqSet && !isSubguideSet) {
-			done, err := promptUnlinkGuide(cmd, guideName, currentGuide, &isPrereqSet, &isSubguideSet, &prereq, &subguide)
-			if err != nil || done {
+			// The choice replaces the flags, so that only the link you pick is removed.
+			prereq, subguide, err = promptUnlinkGuide(cmd, guideName, currentGuide)
+			if err != nil || (prereq == "" && subguide == "") {
 				return err
 			}
+		} else if isPrereqSet && prereq == "" {
+			return fmt.Errorf("Error: no prerequisite specified")
+		} else if isSubguideSet && subguide == "" {
+			return fmt.Errorf("Error: no subguide specified")
 		}
 
-		if isPrereqSet && prereq != "" {
-			if err := graph.RemovePrerequisite(currentGuide.Path, prereq); err != nil {
-				return fmt.Errorf("Error: %w", err)
-			}
+		var prereqs, subguides []string
+		if prereq != "" {
+			prereqs = append(prereqs, prereq)
+		}
+		if subguide != "" {
+			subguides = append(subguides, subguide)
+		}
+		if err := graph.UnlinkGuides(currentGuide.Path, prereqs, subguides); err != nil {
+			return fmt.Errorf("Error: %w", err)
+		}
+		if prereq != "" {
 			cmd.Printf("Successfully unlinked prerequisite '%s' from '%s'\n", prereq, guideName)
-			return nil
 		}
-
-		if isSubguideSet && subguide != "" {
-			if err := graph.RemoveSubGuide(currentGuide.Path, subguide); err != nil {
-				return fmt.Errorf("Error: %w", err)
-			}
+		if subguide != "" {
 			cmd.Printf("Successfully unlinked subguide '%s' from '%s'\n", subguide, guideName)
-			return nil
 		}
-
-		return fmt.Errorf("Error: must specify either --subguide or --prereq, or use -i for interactive mode.")
+		return nil
 	}),
 }
 

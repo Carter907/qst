@@ -112,6 +112,9 @@ qst link "Derivatives" --guide "Power Rule" --segment 12-25
 ```
 - `--segment`: Line range(s) in the parent guide where the subguide is discussed.
 
+### Linking Several at Once
+Pass both flags, or a comma-separated list, to link several guides together. If any link is invalid, `qst link` saves none of them. `qst unlink` also takes both flags, with one guide each.
+
 ### Interactive Linking
 Run `qst link` without flags to launch an interactive terminal prompt (powered by Huh) that guides you through selecting relationship types, guides, and segments:
 ```sh
