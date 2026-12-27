@@ -2,6 +2,7 @@ package graph
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"sort"
 )
@@ -145,11 +146,15 @@ func solveTopological(subgraph map[string]Guide, allGuides map[string]Guide, con
 	inDegree := make(map[string]int, len(subgraph))        // guide -> number of unmet dependencies in subgraph
 	dependencies := make(map[string][]string, len(subgraph))
 
-	for id := range subgraph {
+	// Visit guides by ID throughout. The comparator below can't order every pair consistently,
+	// so the result also depends on the order the guides start in.
+	ids := slices.Sorted(maps.Keys(subgraph))
+	for _, id := range ids {
 		inDegree[id] = 0
 	}
 
-	for id, g := range subgraph {
+	for _, id := range ids {
+		g := subgraph[id]
 		var prereqs []string
 		prereqs = append(prereqs, g.Metadata.Prerequisites...)
 		if !opts.PrereqsOnly {
@@ -173,7 +178,8 @@ func solveTopological(subgraph map[string]Guide, allGuides map[string]Guide, con
 		listIndex int
 	}
 	subguideNarrative := make(map[string]parentNarrative)
-	for _, parentGuide := range allGuides {
+	for _, parentID := range slices.Sorted(maps.Keys(allGuides)) {
+		parentGuide := allGuides[parentID]
 		for idx, s := range parentGuide.Metadata.SubGuides {
 			startLine := 0
 			if ranges, err := ResolveSegments(parentGuide.Body, s.Segment); err == nil && len(ranges) > 0 {
@@ -222,8 +228,8 @@ func solveTopological(subgraph map[string]Guide, allGuides map[string]Guide, con
 
 	// Initial ready queue: all nodes with inDegree == 0
 	var ready []string
-	for id, deg := range inDegree {
-		if deg == 0 {
+	for _, id := range ids {
+		if inDegree[id] == 0 {
 			ready = append(ready, id)
 		}
 	}

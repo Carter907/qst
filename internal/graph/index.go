@@ -1,5 +1,10 @@
 package graph
 
+import (
+	"maps"
+	"slices"
+)
+
 // GraphIndex provides an inverted reference index and edge metrics for a knowledge graph.
 type GraphIndex struct {
 	Guides       map[string]Guide
@@ -21,7 +26,9 @@ func BuildIndex(guides map[string]Guide, config Manifest) *GraphIndex {
 		outDegree:    make(map[string]int, len(guides)),
 	}
 
-	for id, guide := range guides {
+	// Visit guides by ID, so that the lists of dependents and parents are in the same order every time.
+	for _, id := range slices.Sorted(maps.Keys(guides)) {
+		guide := guides[id]
 		for _, p := range guide.Metadata.Prerequisites {
 			if _, exists := guides[p]; exists {
 				idx.Dependents[p] = append(idx.Dependents[p], id)

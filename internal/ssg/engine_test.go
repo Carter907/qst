@@ -876,3 +876,37 @@ Second marker-selected paragraph.
 	}
 }
 
+
+func TestBuildSite_RepeatedBuildsMatch(t *testing.T) {
+	src := recordTestGraph(t, "Base")
+	for _, name := range []string{"A", "B", "C", "D", "E", "F"} {
+		writeTestFile(t, filepath.Join(src, name+".md"), "---\nscope: definition\nprerequisites: [Base]\n---\nBody.\n")
+	}
+
+	build := func() map[string]string {
+		out := t.TempDir()
+		mustBuildForRecord(t, src, out)
+		pages, err := filepath.Glob(filepath.Join(out, "*.html"))
+		if err != nil || len(pages) != 8 {
+			t.Fatalf("expected 8 pages, got %v, %v", pages, err)
+		}
+		contents := make(map[string]string)
+		for _, page := range pages {
+			data, err := os.ReadFile(page)
+			if err != nil {
+				t.Fatal(err)
+			}
+			contents[filepath.Base(page)] = string(data)
+		}
+		return contents
+	}
+
+	first := build()
+	for range 5 {
+		for name, content := range build() {
+			if content != first[name] {
+				t.Fatalf("%s differs between builds of the same graph", name)
+			}
+		}
+	}
+}
