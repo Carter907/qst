@@ -13,10 +13,10 @@ qst new Calculus
 cd Calculus
 ```
 
-This creates a new project directory populated with a starter guide and a `manifest.yaml` configuration file.
+This creates a new project directory with a `manifest.yaml` configuration file. Add `--starter` to include a starter guide, `starter.md`.
 
 ### Manifest Configuration
-The `manifest.yaml` file defines the rules and taxonomy of your knowledge graph:
+The `manifest.yaml` file defines the rules and taxonomy of your knowledge graph. Here is one with the title, description and tours filled in. The other values are the ones `qst new` sets:
 
 ```yaml
 format: 1
@@ -28,7 +28,7 @@ scopes:
   - explanation
   - lesson
 relaxed_subguides: false
-require_subguides: false
+require_subguides: true
 strict_coverage: false
 tours:
   - name: Core Foundations
@@ -40,9 +40,9 @@ tours:
 - **`format`**: Version of the file format. `qst` refuses to open a graph that needs a newer version.
 - **`authors`** and **`license`**: Optional credit, shown on the home page of the built site. They need `format: 2`. See [File Format](format.md#authors).
 - **`scopes`**: Ordered list of conceptual depth levels, from smallest (`definition`) to largest (`lesson`).
-- **`relaxed_subguides`**: When `false`, subguides must strictly sit one scope rung below their parent.
+- **`relaxed_subguides`**: When `false`, subguides must sit exactly one scope rung below their parent.
 - **`require_subguides`**: When `true`, guides above the base scope must define at least one subguide.
-- **`strict_coverage`**: When `true`, every line of a guide's body must map to at least one subguide segment.
+- **`strict_coverage`**: When `true`, every line of a guide that has subguides must be covered by a subguide segment. Use `qst new --strict-coverage` to start with it on.
 - **`tours`**: Curated, linear reading paths for learners following a sequential trajectory.
 
 *(Note: `quest.yaml` is also supported as an alternate configuration filename. `qst` reads and updates it only if there is no `manifest.yaml`.)*
@@ -58,7 +58,7 @@ Guides are individual Markdown files containing frontmatter and instructional co
 qst add "Limits" --scope definition --tags math,calculus
 ```
 
-This creates `Limits.md` with structured YAML frontmatter:
+This creates `Limits.md` with structured YAML frontmatter and placeholder text to replace with your own:
 
 ```markdown
 ---
@@ -66,12 +66,13 @@ prerequisites: []
 sub_guides: []
 scope: definition
 tags:
-  - math
-  - calculus
+    - math
+    - calculus
 ---
-# Limits
 
-A limit is the value that a function approaches as the input approaches some value.
+## Limits
+
+This is a guide for Limits.
 ```
 
 ### Subdirectory Support
@@ -84,7 +85,7 @@ Calculus/
     ├── Derivatives.md
     └── Power Rule.md
 ```
-`qst` parses directory trees recursively, ignoring `public/`, hidden directories, and `.kng` archives.
+`qst` parses directory trees recursively, ignoring hidden directories and any named `public`, `vendor` or `assets`.
 
 ### Rich Content: Mathematics & Diagrams
 Guides support standard GitHub Flavored Markdown (GFM) along with academic enhancements:
@@ -108,15 +109,15 @@ qst link "Continuity" --prereq "Limits"
 ### Linking Subguides
 To declare that `Derivatives` encompasses `Power Rule`:
 ```sh
-qst link "Derivatives" --guide "Power Rule" --segment 12-25
+qst link "Derivatives" --subguide "Power Rule" --segment 12-25
 ```
-- `--segment`: Line range(s) in the parent guide where the subguide is discussed. To change it, link the same subguide again with a new `--segment`. If you leave `--segment` out, the subguide keeps the segment it has.
+- `--segment`: Where the parent guide discusses the subguide: line ranges (`12-25`), a heading (`"## Power Rule"`) or a marker (`@power-rule`). `qst validate` requires one for every subguide. To change it, link the same subguide again with a new `--segment`. If you leave `--segment` out, the subguide keeps the segment it has.
 
 ### Linking Several at Once
 Pass both flags, or a comma-separated list, to link several guides together. If any link is invalid, `qst link` saves none of them. `qst unlink` also takes both flags, with one guide each.
 
 ### Interactive Linking
-Run `qst link` without flags to launch an interactive terminal prompt (powered by Huh) that guides you through selecting relationship types, guides, and segments:
+Run `qst link` with only a guide name to launch an interactive terminal prompt (powered by Huh) that guides you through selecting relationship types, guides, and segments:
 ```sh
 qst link "Derivatives"
 ```
@@ -124,8 +125,8 @@ qst link "Derivatives"
 ### Unlinking Relationships
 Remove a prerequisite or subguide without manually editing YAML:
 ```sh
-qst unlink "Derivatives" --prereq "Limits"
-qst unlink "Derivatives" --guide "Power Rule"
+qst unlink "Continuity" --prereq "Limits"
+qst unlink "Derivatives" --subguide "Power Rule"
 ```
 You can also run `qst unlink <guide> -i` for an interactive removal selector.
 
@@ -186,11 +187,11 @@ qst validate
 ```
 
 `qst validate` verifies:
-1. **Acyclicity (DAG)**: Detects cycles and prints the exact loop chain (e.g., `Cycle detected: A -> B -> C -> A`).
+1. **Acyclicity (DAG)**: Detects cycles and prints the exact loop chain (e.g., `cycle detected in graph: A -> B -> C -> A`).
 2. **Scope Hierarchy**: Ensures horizontal prerequisites share the same scope and vertical subguides descend in scope.
 3. **Reference Integrity**: Verifies that all prerequisites and subguides reference existing files.
-4. **Segments**: Validates that segment line ranges exist within file boundaries.
-5. **Config Schema**: Enforces that all required manifest properties are present.
+4. **Segments**: Checks that every subguide has a segment, that it matches the guide's text, and that segments don't overlap.
+5. **Manifest Rules**: Applies `relaxed_subguides`, `require_subguides` and `strict_coverage`, and checks that tours list existing guides. It doesn't report missing manifest properties.
 
 If any error is found, `qst validate` outputs actionable diagnostic messages and exits with code 1 for CI/CD integration.
 
@@ -209,7 +210,7 @@ The statistics dashboard reports:
 - **Scope Distribution**: Breakdown of how many guides belong to each scope level.
 - **Graph Depth**: The longest prerequisite chain in the graph (identifying conceptual bottlenecks).
 - **Tour Coverage**: Percentage of guides integrated into guided tours.
-- **Aggregate Line Coverage**: Total proportion of parent guide text mapped to subguide segments.
+- **Aggregate Line Coverage**: Percentage of all guide lines mapped to subguide segments.
 
 ---
 
