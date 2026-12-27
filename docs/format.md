@@ -26,11 +26,6 @@ An optional list of sub-guide relation objects.
 
 Each object must contain:
 - `guide`: The name of the sub-guide being referenced.
-- `adherence`: The specific constraint applied to this sub-guide reference, dictating exactly how the sub-guide must be tangibly represented and rewritten inside the body text (checked against the `adherences` list in `manifest.yaml`). Common examples:
-  - **strict**: The author must explicitly use the exact or near-exact content of the sub-guide within the text.
-  - **detailed**: The author must explicitly write closely summarized versions of the sub-guide within the text.
-  - **introductory**: The author only needs to generalize the sub-guide, pointing to the concept without exact reproduction.
-  - **vague**: The author may reference the sub-guide loosely, with the least exact reproduction of content.
 - `segment`: One or more comma-separated selectors identifying where in the current guide's body this sub-guide is covered. Three selector forms are supported and may be freely mixed:
   - **Line ranges**: Explicit 1-based line numbers or ranges (e.g., `"10-20, 25-30"` or `"4, 6"`). Ranges must end within the body; a final newline ends the last line and does not add another one.
   - **Heading selectors**: Markdown ATX headings matched by exact `#` level, case-insensitively (e.g., `"# Compilation, ## Linking"`). A heading selector spans from that heading line through all nested subheadings until the next heading of equal or higher level (or EOF). Duplicate headings at the same level fail validation as ambiguous.
@@ -79,10 +74,6 @@ A small description of whatever your knowledge graph seeks to explain.
 #### `scopes`
 
 An ordered list defining the valid "sizes" or hierarchical levels of guides, ordered strictly from smallest to largest. This establishes the vertical layers of your graph.
-
-#### `adherences`
-
-Adherence is a measure of fidelity: it defines how closely and deeply a parent guide rewrites or summarizes a sub-guide in its own body text.
 
 ### Constraints
 

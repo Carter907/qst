@@ -94,7 +94,7 @@ Any modifications to knowledge graphs in [`examples/`](file:///home/speer/Code/g
 
 1. **Manifest File**:
    - Every graph must contain a `manifest.yaml` (or fallback `quest.yaml`).
-   - Required fields: `title`, `scopes`, `adherences`, and `tours`.
+   - Required fields: `title`, `scopes`, and `tours`.
 2. **Guide Frontmatter**:
    - Markdown files must have valid frontmatter (`scope`, `prerequisites`, `sub_guides`, `tags`).
    - Horizontal dependencies (`prerequisites`) must have identical scopes.

@@ -26,11 +26,6 @@ scopes:
   - description
   - explanation
   - lesson
-adherences:
-  - strict
-  - detailed
-  - introductory
-  - vague
 relaxed_subguides: false
 require_subguides: false
 strict_coverage: false
@@ -42,7 +37,6 @@ tours:
 ```
 
 - **`scopes`**: Ordered list of conceptual depth levels, from smallest (`definition`) to largest (`lesson`).
-- **`adherences`**: Valid levels of fidelity for how deeply a parent guide rewrites or covers a subguide.
 - **`relaxed_subguides`**: When `false`, subguides must strictly sit one scope rung below their parent.
 - **`require_subguides`**: When `true`, guides above the base scope must define at least one subguide.
 - **`strict_coverage`**: When `true`, every line of a guide's body must map to at least one subguide segment.
@@ -111,13 +105,12 @@ qst link "Continuity" --prereq "Limits"
 ### Linking Subguides
 To declare that `Derivatives` encompasses `Power Rule`:
 ```sh
-qst link "Derivatives" --guide "Power Rule" --adherence detailed --segment 12-25
+qst link "Derivatives" --guide "Power Rule" --segment 12-25
 ```
-- `--adherence`: How faithfully the subguide is summarized in the parent body.
 - `--segment`: Line range(s) in the parent guide where the subguide is discussed.
 
 ### Interactive Linking
-Run `qst link` without flags to launch an interactive terminal prompt (powered by Huh) that guides you through selecting relationship types, adherences, and line ranges:
+Run `qst link` without flags to launch an interactive terminal prompt (powered by Huh) that guides you through selecting relationship types, guides, and segments:
 ```sh
 qst link "Derivatives"
 ```
@@ -152,7 +145,7 @@ qst list -l
 ```
 
 ### Inspecting Guide Details
-View complete metadata, prerequisites, subguides, adherence levels, and line coverage for an individual guide:
+View complete metadata, prerequisites, subguides, and line coverage for an individual guide:
 ```sh
 qst inspect "Derivatives"
 ```
@@ -190,7 +183,7 @@ qst validate
 1. **Acyclicity (DAG)**: Detects cycles and prints the exact loop chain (e.g., `Cycle detected: A -> B -> C -> A`).
 2. **Scope Hierarchy**: Ensures horizontal prerequisites share the same scope and vertical subguides descend in scope.
 3. **Reference Integrity**: Verifies that all prerequisites and subguides reference existing files.
-4. **Adherence & Segments**: Validates that adherence levels match `manifest.yaml` and segment line ranges exist within file boundaries.
+4. **Segments**: Validates that segment line ranges exist within file boundaries.
 5. **Config Schema**: Enforces that all required manifest properties are present.
 
 If any error is found, `qst validate` outputs actionable diagnostic messages and exits with code 1 for CI/CD integration.

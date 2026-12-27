@@ -96,7 +96,7 @@ qst form
 ## Documentation
 
 - **[Usage Guide](docs/usage.md)**: End-to-end tutorial covering graph authoring, validation, inspection, and compilation.
-- **[File Format & Schema](docs/format.md)**: Manifest configuration, frontmatter schemas, adherence levels, and scopes.
+- **[File Format & Schema](docs/format.md)**: Manifest configuration, frontmatter schemas, and scopes.
 - **[Concepts & Theory](docs/concepts.md)**: Theoretical foundations of curriculum graphs, normalization, and pedagogical tours.
 - **[Installation](docs/installation.md)**: Installation methods, building from source, and shell configuration.
 - **[CLI Reference](docs/cli/)**: Full documentation for each Cobra command and flag.
