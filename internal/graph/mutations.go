@@ -326,7 +326,7 @@ func DeleteGuide(dirPath string, guideID string) (int, error) {
 		}
 		if configUpdated {
 			if err := UpdateConfig(dirPath, config); err != nil {
-				return prunedCount, fmt.Errorf("failed to update manifest.yaml: %w", err)
+				return prunedCount, fmt.Errorf("failed to update manifest: %w", err)
 			}
 		}
 	}
@@ -409,7 +409,7 @@ func RenameGuide(dirPath string, oldID string, newID string) (int, error) {
 		}
 		if configUpdated {
 			if err := UpdateConfig(dirPath, config); err != nil {
-				return updatedCount, fmt.Errorf("failed to update manifest.yaml: %w", err)
+				return updatedCount, fmt.Errorf("failed to update manifest: %w", err)
 			}
 		}
 	}

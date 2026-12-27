@@ -123,7 +123,7 @@ qst path "Chapter 2 C Fundamentals" -d examples/C_programming --save-tour "Chapt
 			if err != nil {
 				return fmt.Errorf("failed to save tour '%s': %w", pathSaveTour, err)
 			}
-			cmd.Printf("Successfully created tour '%s' with %d guides in manifest.yaml\n\n", pathSaveTour, len(tourGuides))
+			cmd.Printf("Successfully created tour '%s' with %d guides\n\n", pathSaveTour, len(tourGuides))
 		}
 
 		switch strings.ToLower(pathFormat) {

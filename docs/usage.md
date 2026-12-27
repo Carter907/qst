@@ -45,7 +45,7 @@ tours:
 - **`strict_coverage`**: When `true`, every line of a guide's body must map to at least one subguide segment.
 - **`tours`**: Curated, linear reading paths for learners following a sequential trajectory.
 
-*(Note: `quest.yaml` is also supported as an alternate configuration filename).*
+*(Note: `quest.yaml` is also supported as an alternate configuration filename. `qst` reads and updates it only if there is no `manifest.yaml`.)*
 
 ---
 

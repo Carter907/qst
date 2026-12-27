@@ -242,27 +242,44 @@ func ParseConfig(dirPath string) (Manifest, error) {
 	return config, nil
 }
 
-// readManifest returns the contents of manifest.yaml, or quest.yaml if there isn't one.
-func readManifest(dirPath string) ([]byte, error) {
-	content, err := os.ReadFile(filepath.Join(dirPath, "manifest.yaml"))
-	if err == nil {
-		return content, nil
+// FindManifest returns the path of the manifest that dirPath uses: manifest.yaml, or quest.yaml
+// if there isn't one. It reports false if dirPath has neither.
+func FindManifest(dirPath string) (string, bool) {
+	for _, name := range []string{"manifest.yaml", "quest.yaml"} {
+		path := filepath.Join(dirPath, name)
+		if info, err := os.Stat(path); err == nil && !info.IsDir() {
+			return path, true
+		}
 	}
-	if alt, altErr := os.ReadFile(filepath.Join(dirPath, "quest.yaml")); altErr == nil {
-		return alt, nil
-	}
-	return nil, fmt.Errorf("failed to read manifest.yaml: %w", err)
+	return "", false
 }
 
-// UpdateConfig writes the manifest.yaml configuration file back to the specified directory.
+// readManifest returns the contents of the manifest that dirPath uses.
+func readManifest(dirPath string) ([]byte, error) {
+	path, ok := FindManifest(dirPath)
+	if !ok {
+		path = filepath.Join(dirPath, "manifest.yaml") // for the error message
+	}
+	content, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("failed to read %s: %w", filepath.Base(path), err)
+	}
+	return content, nil
+}
+
+// UpdateConfig writes the configuration to the manifest that dirPath uses, or to a new
+// manifest.yaml if it has none.
 func UpdateConfig(dirPath string, config Manifest) error {
-	configPath := filepath.Join(dirPath, "manifest.yaml")
+	path, ok := FindManifest(dirPath)
+	if !ok {
+		path = filepath.Join(dirPath, "manifest.yaml")
+	}
 	content, err := yaml.Marshal(&config)
 	if err != nil {
-		return fmt.Errorf("failed to marshal manifest.yaml: %w", err)
+		return fmt.Errorf("failed to marshal %s: %w", filepath.Base(path), err)
 	}
 
-	return os.WriteFile(configPath, content, 0644)
+	return os.WriteFile(path, content, 0644)
 }
 
 // UpdateGuideMetadata replaces the YAML frontmatter in the given file while preserving the rest of its content.

@@ -48,13 +48,12 @@ qst new --starter`,
 			}
 		}
 
-		metaFilePath := filepath.Join(dir, "manifest.yaml")
-		if _, err := os.Stat(metaFilePath); os.IsNotExist(err) {
+		if path, ok := graph.FindManifest(dir); !ok {
 			if err := graph.UpdateConfig(dir, graph.DefaultManifest(newStrictCoverage)); err != nil {
 				return fmt.Errorf("Failed to write metafile: %w", err)
 			}
 		} else {
-			cmd.Println("Metafile already exists, skipping write...")
+			cmd.Printf("%s already exists, skipping write...\n", filepath.Base(path))
 		}
 		cmd.Printf("Initialized knowledge graph in %s\n", dir)
 		return nil

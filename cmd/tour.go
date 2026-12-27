@@ -33,7 +33,7 @@ qst tour list -d examples/C_programming`,
 		}
 
 		if len(config.Tours) == 0 {
-			cmd.Println("No tours defined in manifest.yaml.")
+			cmd.Println("No tours defined.")
 			return nil
 		}
 

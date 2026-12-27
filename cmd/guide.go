@@ -24,16 +24,6 @@ func cleanGuideName(raw string) string {
 	return base
 }
 
-// hasManifest reports whether dir contains a manifest.yaml or quest.yaml file.
-func hasManifest(dir string) bool {
-	for _, name := range []string{"manifest.yaml", "quest.yaml"} {
-		if info, err := os.Stat(filepath.Join(dir, name)); err == nil && !info.IsDir() {
-			return true
-		}
-	}
-	return false
-}
-
 // findGraphRoot walks upward from startDir looking for a directory containing
 // manifest.yaml or quest.yaml. If the discovered root matches the current working
 // directory, it returns "." to keep relative output paths clean.
@@ -46,7 +36,7 @@ func findGraphRoot(startDir string) (string, bool) {
 
 	cur := absStart
 	for {
-		if hasManifest(cur) {
+		if _, ok := graph.FindManifest(cur); ok {
 			if cwdErr == nil && cur == cwd {
 				return ".", true
 			}
