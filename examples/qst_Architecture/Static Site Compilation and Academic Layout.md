@@ -23,6 +23,6 @@ At the start of a build, `BuildSiteWithOptions` ensures `outDir` exists, provisi
 
 ## Relative Path Resolution and Page Rendering
 
-During its walk of `dirPath`, `BuildSiteWithOptions` copies static media files (`.png`, `.jpg`, `.jpeg`, `.svg`, `.gif`, `.webp`, `.mmd`, `.mermaid`) directly to their relative paths in `outDir` and computes each guide's `relRoot` (`filepath.Rel(outRelDir, ".")`).
+During its walk of `dirPath`, `BuildSiteWithOptions` collects static media files (`.png`, `.jpg`, `.jpeg`, `.svg`, `.gif`, `.webp`, `.mmd`, `.mermaid`) to copy to their relative paths in `outDir` and computes each guide's `relRoot` (`filepath.Rel(outRelDir, ".")`). Before writing them, `startBuildOutput` (`record.go`) reads `.qst-build.json`, the list of files the last build created, and removes the ones this build won't create.
 
 Using `relURL(fromOutRelPath, toOutRelPath)`, every link in the sidebar (`buildSidebar`), tour step bar (`buildTourSteps`), syllabus (`buildSyllabusScopes`), and relationship cards (`Prerequisites`, `Dependents`, `SubGuides`, `ParentGuides`) is emitted as a relative URL. This guarantees that compiled sites work seamlessly whether hosted at a domain root (`https://example.com/`), inside a subpath (`https://example.com/courses/c/`), or opened directly from the local filesystem.

@@ -8,6 +8,8 @@ Compile the knowledge graph into a static HTML website.
 
 The graph must pass 'qst validate'. If it doesn't, nothing is written. Use 'qst serve' to preview a graph that isn't valid yet.
 
+Pages and media that an earlier build created and the graph no longer contains are removed from the output folder. Files you added there yourself are kept. The build lists what it created in .qst-build.json in that folder, so keep that file between builds.
+
 By default, the compiler fetches KaTeX and Mermaid vendor assets over HTTP and caches them in your local user cache directory (~/.cache/qst/vendor).
 Use --offline to skip all network requests and compile using local assets.
 Use --vendor-dir or the QST_VENDOR_DIR environment variable to provide custom pre-downloaded vendor assets.

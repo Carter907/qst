@@ -153,6 +153,7 @@ func BuildSiteWithOptions(opts BuildOptions) error {
 
 	// 5. Discover and Index Markdown Files
 	var guideFiles []*guideFile
+	var mediaFiles []string
 	filesByID := make(map[string]*guideFile)
 
 	err = graph.WalkDir(dirPath, func(path string, info os.FileInfo, walkErr error) error {
@@ -228,12 +229,31 @@ func BuildSiteWithOptions(opts BuildOptions) error {
 			if err != nil {
 				return err
 			}
-			return copyFile(path, filepath.Join(outDir, relPath))
+			mediaFiles = append(mediaFiles, relPath)
 		}
 		return nil
 	})
 	if err != nil {
 		return err
+	}
+
+	// Remove pages and media left from earlier builds, then copy the current media
+	created := []string{"index.html"}
+	for _, gf := range guideFiles {
+		created = append(created, filepath.ToSlash(gf.outRelPath))
+	}
+	for _, relPath := range mediaFiles {
+		created = append(created, filepath.ToSlash(relPath))
+	}
+	output, err := startBuildOutput(outDir, created, opts.WarnFunc)
+	if err != nil {
+		return err
+	}
+	defer output.close()
+	for _, relPath := range mediaFiles {
+		if copyErr := copyFile(filepath.Join(dirPath, relPath), filepath.Join(outDir, relPath)); copyErr != nil {
+			return copyErr
+		}
 	}
 
 	// 6. Build Inverted Reference Index
@@ -616,7 +636,7 @@ func BuildSiteWithOptions(opts BuildOptions) error {
 		return fmt.Errorf("failed to execute template for index.html: %w", tmplErr)
 	}
 
-	return nil
+	return output.finish()
 }
 
 // joinNames lists names as prose, such as "Ada, Ben and Cy". Blank names are left out.

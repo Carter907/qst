@@ -220,6 +220,8 @@ qst build . --out ./public
 
 The graph must pass `qst validate`. If it doesn't, `qst build` prints the errors, exits with code 1 and leaves the output folder unchanged. To preview a graph that isn't valid yet, use `qst serve`.
 
+When you delete or rename a guide or image, the next build removes its old file from the output folder. Files you added there yourself, such as `CNAME`, are kept. To tell them apart, `qst build` lists what it created in `.qst-build.json` in the output folder, so keep that file between builds. A site built before `qst` kept this list may still hold old pages. The first build warns about HTML files it didn't create, and you can delete the ones you don't need.
+
 ### Static Site Features
 - **Academic Typography**: Clean serif typography, booktabs-style tables, and hairline gutter line numbering matching academic publications.
 - **Local KaTeX Math**: LaTeX equations (`$math$` and `$$math$$`) rendered locally without external CDN dependencies.
