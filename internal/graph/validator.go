@@ -115,6 +115,9 @@ func getScopeValue(scope string, config Manifest) int {
 
 // ValidateGraph checks structural constraints of the knowledge graph
 func ValidateGraph(guides map[string]Guide, config Manifest) error {
+	if err := validateCredits(config); err != nil {
+		return err
+	}
 	if err := validateTours(guides, config); err != nil {
 		return err
 	}

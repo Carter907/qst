@@ -54,6 +54,8 @@ type PageData struct {
 type IndexPageData struct {
 	Title        string
 	Description  string
+	Authors      string
+	License      graph.License
 	RelativeRoot string
 	Sidebar      SidebarData
 	Scopes       []SyllabusScopeSection
@@ -596,6 +598,8 @@ func BuildSiteWithOptions(opts BuildOptions) error {
 	indexData := IndexPageData{
 		Title:        config.Title,
 		Description:  config.Description,
+		Authors:      joinNames(config.Authors),
+		License:      graph.ResolveLicense(config.License),
 		RelativeRoot: "",
 		Sidebar:      indexSidebar,
 		Scopes:       syllabusScopes,
@@ -613,4 +617,19 @@ func BuildSiteWithOptions(opts BuildOptions) error {
 	}
 
 	return nil
+}
+
+// joinNames lists names as prose, such as "Ada, Ben and Cy". Blank names are left out.
+func joinNames(names []string) string {
+	var clean []string
+	for _, name := range names {
+		if name = strings.TrimSpace(name); name != "" {
+			clean = append(clean, name)
+		}
+	}
+	if len(clean) < 2 {
+		return strings.Join(clean, "")
+	}
+	last := len(clean) - 1
+	return strings.Join(clean[:last], ", ") + " and " + clean[last]
 }

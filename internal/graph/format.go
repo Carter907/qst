@@ -10,7 +10,11 @@ import (
 
 // SupportedFormat is the newest manifest format this version can read. Raise it when an
 // older version would reject, misread or erase something in a graph that uses the new format.
-const SupportedFormat = 1
+const SupportedFormat = 2
+
+// newGraphFormat is the format written to new graphs. It is the oldest one that covers what a
+// new manifest contains, so that older versions can still open the graph.
+const newGraphFormat = 1
 
 // checkFormat returns an error if a manifest declares an invalid format or one that is too new.
 // It looks at nothing else, because a newer format may have changed the other fields. A manifest

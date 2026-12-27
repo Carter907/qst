@@ -23,7 +23,7 @@ func CreateGuide(path string, meta GuideMetadata, body string) error {
 // DefaultManifest returns a starter Manifest configuration.
 func DefaultManifest(strictCoverage bool) Manifest {
 	return Manifest{
-		Format:           SupportedFormat,
+		Format:           newGraphFormat,
 		Title:            "Your New Knowledge",
 		Description:      "What can you say about this knowledge?",
 		Scopes:           []string{"definition", "description", "explanation", "lesson"},

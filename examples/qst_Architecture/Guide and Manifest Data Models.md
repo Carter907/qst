@@ -50,6 +50,8 @@ type Manifest struct {
 	Format           int          `yaml:"format,omitempty"`
 	Title            string       `yaml:"title"`
 	Description      string       `yaml:"description"`
+	Authors          []string     `yaml:"authors,omitempty,flow"`
+	License          string       `yaml:"license,omitempty"`
 	Scopes           []string     `yaml:"scopes"`
 	RelaxedSubguides bool         `yaml:"relaxed_subguides"`
 	StrictCoverage   bool         `yaml:"strict_coverage"`

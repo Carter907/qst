@@ -654,6 +654,12 @@ tr:nth-child(even) td {
   margin-top: 8px;
 }
 
+.home-credits {
+  font-size: 0.875em;
+  color: #4b5563;
+  margin-top: 8px;
+}
+
 .syllabus-section {
   margin-top: 24px;
 }

@@ -1,6 +1,7 @@
 package graph
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -23,7 +24,8 @@ func writeFormatGraph(t *testing.T, filename, manifest string) string {
 }
 
 func TestManifestFormat(t *testing.T) {
-	const newer = "uses format 2, but this version of qst supports up to format 1"
+	tooNew := fmt.Sprintf("format: %d\n", SupportedFormat+1)
+	newer := fmt.Sprintf("uses format %d, but this version of qst supports up to format %d", SupportedFormat+1, SupportedFormat)
 	const invalid = "invalid format in manifest"
 
 	tests := []struct {
@@ -34,8 +36,9 @@ func TestManifestFormat(t *testing.T) {
 	}{
 		{"missing", "", 0, ""},
 		{"current", "format: 1\n", 1, ""},
-		{"newer", "format: 2\n", 0, newer},
-		{"newer with a field that changed type", "format: 2\nstrict_coverage: {level: high}\n", 0, newer},
+		{"credits", "format: 2\n", 2, ""},
+		{"newer", tooNew, 0, newer},
+		{"newer with a field that changed type", tooNew + "strict_coverage: {level: high}\n", 0, newer},
 		{"zero", "format: 0\n", 0, invalid},
 		{"negative", "format: -1\n", 0, invalid},
 		{"text", "format: latest\n", 0, invalid},

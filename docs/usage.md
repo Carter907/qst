@@ -38,6 +38,7 @@ tours:
 ```
 
 - **`format`**: Version of the file format. `qst` refuses to open a graph that needs a newer version.
+- **`authors`** and **`license`**: Optional credit, shown on the home page of the built site. They need `format: 2`. See [File Format](format.md#authors).
 - **`scopes`**: Ordered list of conceptual depth levels, from smallest (`definition`) to largest (`lesson`).
 - **`relaxed_subguides`**: When `false`, subguides must strictly sit one scope rung below their parent.
 - **`require_subguides`**: When `true`, guides above the base scope must define at least one subguide.

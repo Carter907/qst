@@ -1,12 +1,15 @@
 package cmd
 
 import (
+	"fmt"
 	"io/fs"
 	"maps"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/Carter907/qst/internal/graph"
 )
 
 func readTree(t *testing.T, dir string) map[string]string {
@@ -38,12 +41,13 @@ func TestCommandsRefuseNewerFormat(t *testing.T) {
 			t.Fatalf("%v failed: %v\n%s", args, err, out)
 		}
 	}
+	newer := fmt.Sprintf("format: %d", graph.SupportedFormat+1)
 	manifestPath := filepath.Join(dir, "manifest.yaml")
 	manifest, err := os.ReadFile(manifestPath)
 	if err != nil {
 		t.Fatalf("failed to read manifest: %v", err)
 	}
-	if err := os.WriteFile(manifestPath, append([]byte("format: 2\n"), manifest...), 0o644); err != nil {
+	if err := os.WriteFile(manifestPath, append([]byte(newer+"\n"), manifest...), 0o644); err != nil {
 		t.Fatalf("failed to write manifest: %v", err)
 	}
 	before := readTree(t, dir)
@@ -78,7 +82,7 @@ func TestCommandsRefuseNewerFormat(t *testing.T) {
 	} {
 		t.Run(strings.Join(args[:2], " "), func(t *testing.T) {
 			out, code, _ := executeCommandWithExit(args...)
-			if code == 0 || !strings.Contains(out, "this graph uses format 2") {
+			if code == 0 || !strings.Contains(out, "this graph uses "+strings.Replace(newer, ":", "", 1)) {
 				t.Errorf("%v: expected a format error, got code %d:\n%s", args, code, out)
 			}
 			if !maps.Equal(before, readTree(t, dir)) {

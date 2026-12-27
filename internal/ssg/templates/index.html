@@ -6,6 +6,13 @@
   {{ else }}
   <p class="home-description">Welcome to the generated static site for this knowledge graph.</p>
   {{ end }}
+  {{ if or .Authors .License.Name }}
+  <p class="home-credits">
+    {{- if .Authors }}By {{ .Authors }}{{ end }}
+    {{- if and .Authors .License.Name }} · {{ end }}
+    {{- if .License.URL }}<a href="{{ .License.URL }}" rel="license noopener noreferrer">{{ .License.Name }}</a>{{ else }}{{ .License.Name }}{{ end -}}
+  </p>
+  {{ end }}
 </header>
 
 {{ if .Scopes }}

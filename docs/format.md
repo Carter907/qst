@@ -61,7 +61,14 @@ At the root of all knowledge graphs is a `manifest.yaml` file (or fallback `ques
 
 #### `format`
 
-The version of this file format that the graph uses, as a whole number. The current version is `1`, and a manifest without `format` is read as version 1.
+The version of this file format that the graph uses, as a whole number. A manifest without `format` is read as version 1.
+
+| Version | Adds |
+|---|---|
+| `1` | The original format |
+| `2` | `authors` and `license` |
+
+Use the lowest version that covers the fields in the manifest, so that older versions of `qst` can still open the graph. `qst new` starts at version 1. Using a field from a later version is a validation error.
 
 `qst` refuses to open a graph with a higher version than it supports, and changes nothing in it. Update `qst` to open the graph.
 
@@ -78,6 +85,24 @@ The name given to the entire knowledge graph.
 #### `description`
 
 A small description of whatever your knowledge graph seeks to explain.
+
+#### `authors`
+
+An optional list of the people who made the graph, by name. Names can't be blank or repeated. Requires `format: 2`.
+
+#### `license`
+
+Optional. How others may reuse the graph. Requires `format: 2`.
+
+These SPDX IDs, in upper or lower case, are shown by name with a link to the license: `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `CC-BY-ND-4.0`, `CC-BY-NC-4.0`, `CC-BY-NC-SA-4.0` and `CC-BY-NC-ND-4.0`. Any other text, such as `All rights reserved`, is shown as written.
+
+```yaml
+format: 2
+authors: [Ada Park, Ben Ruiz]
+license: CC-BY-4.0
+```
+
+Sites made with `qst build` show both on the home page. They become public when you share the graph or its site.
 
 ### Categories
 
