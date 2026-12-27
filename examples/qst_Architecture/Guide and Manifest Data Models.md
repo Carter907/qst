@@ -47,6 +47,7 @@ Graph-wide invariants and curriculum tours are governed by `Manifest`:
 
 ```go
 type Manifest struct {
+	Format           int          `yaml:"format,omitempty"`
 	Title            string       `yaml:"title"`
 	Description      string       `yaml:"description"`
 	Scopes           []string     `yaml:"scopes"`

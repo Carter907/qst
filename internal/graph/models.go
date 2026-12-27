@@ -22,6 +22,7 @@ type Guide struct {
 }
 
 type Manifest struct {
+	Format           int          `yaml:"format,omitempty"`
 	Title            string       `yaml:"title"`
 	Description      string       `yaml:"description"`
 	Scopes           []string     `yaml:"scopes"`

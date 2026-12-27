@@ -57,6 +57,16 @@ The body of a guide supports standard GitHub Flavored Markdown (GFM) as well as 
 
 At the root of all knowledge graphs is a `manifest.yaml` file (or fallback `quest.yaml`), which includes all constraint configuration and metadata of the knowledge graph.
 
+### Format Version
+
+#### `format`
+
+The version of this file format that the graph uses, as a whole number. The current version is `1`, and a manifest without `format` is read as version 1.
+
+`qst` refuses to open a graph with a higher version than it supports, and changes nothing in it. Update `qst` to open the graph.
+
+The version goes up when an older `qst` would reject, misread or erase something in the graph. That includes every new manifest field, because saving a manifest drops the fields that `qst` doesn't know.
+
 ### Descriptive Properties
 
 These properties describe the knowledge graph as a whole.

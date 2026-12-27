@@ -19,6 +19,7 @@ This creates a new project directory populated with a starter guide and a `manif
 The `manifest.yaml` file defines the rules and taxonomy of your knowledge graph:
 
 ```yaml
+format: 1
 title: Calculus Knowledge Graph
 description: A structured curriculum of single-variable and multivariable calculus.
 scopes:
@@ -36,6 +37,7 @@ tours:
       - Derivatives
 ```
 
+- **`format`**: Version of the file format. `qst` refuses to open a graph that needs a newer version.
 - **`scopes`**: Ordered list of conceptual depth levels, from smallest (`definition`) to largest (`lesson`).
 - **`relaxed_subguides`**: When `false`, subguides must strictly sit one scope rung below their parent.
 - **`require_subguides`**: When `true`, guides above the base scope must define at least one subguide.

@@ -102,8 +102,13 @@ func normalizeMetadataSlices(meta *GuideMetadata) {
 
 // ParseGraphLenient reads all markdown files in the specified directory recursively,
 // collecting per-file parse errors and duplicate guide ID conflicts into ParseResult.Errors
-// instead of aborting on the first invalid file. Only directory/filesystem walk errors are fatal.
+// instead of aborting on the first invalid file. Only filesystem errors and an unsupported
+// manifest format are fatal.
 func ParseGraphLenient(dirPath string) (ParseResult, error) {
+	if err := checkGraphFormat(dirPath); err != nil {
+		return ParseResult{}, err
+	}
+
 	files, err := WalkMarkdownFiles(dirPath)
 	if err != nil {
 		return ParseResult{}, err
@@ -221,15 +226,12 @@ func ParseGuidePermissive(path string) (Guide, error) {
 
 // ParseConfig reads the manifest.yaml (or quest.yaml fallback) configuration file in the specified directory.
 func ParseConfig(dirPath string) (Manifest, error) {
-	configPath := filepath.Join(dirPath, "manifest.yaml")
-	content, err := os.ReadFile(configPath)
+	content, err := readManifest(dirPath)
 	if err != nil {
-		altPath := filepath.Join(dirPath, "quest.yaml")
-		altContent, altErr := os.ReadFile(altPath)
-		if altErr != nil {
-			return Manifest{}, fmt.Errorf("failed to read manifest.yaml: %w", err)
-		}
-		content = altContent
+		return Manifest{}, err
+	}
+	if err := checkFormat(content); err != nil {
+		return Manifest{}, err
 	}
 
 	var config Manifest
@@ -238,6 +240,18 @@ func ParseConfig(dirPath string) (Manifest, error) {
 	}
 
 	return config, nil
+}
+
+// readManifest returns the contents of manifest.yaml, or quest.yaml if there isn't one.
+func readManifest(dirPath string) ([]byte, error) {
+	content, err := os.ReadFile(filepath.Join(dirPath, "manifest.yaml"))
+	if err == nil {
+		return content, nil
+	}
+	if alt, altErr := os.ReadFile(filepath.Join(dirPath, "quest.yaml")); altErr == nil {
+		return alt, nil
+	}
+	return nil, fmt.Errorf("failed to read manifest.yaml: %w", err)
 }
 
 // UpdateConfig writes the manifest.yaml configuration file back to the specified directory.
