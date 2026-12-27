@@ -32,8 +32,60 @@ func TestBuildCommand(t *testing.T) {
 	if exitCode != 1 {
 		t.Errorf("expected exitCode 1 for nonexistent build dir, got %d", exitCode)
 	}
-	if !strings.Contains(out, "Error building site:") {
-		t.Errorf("expected 'Error building site:' in output, got: %s", out)
+	if !strings.Contains(out, "Error parsing graph:") {
+		t.Errorf("expected 'Error parsing graph:' in output, got: %s", out)
+	}
+}
+
+func TestBuildCommand_RefusesInvalidGraph(t *testing.T) {
+	guide := func(scope, prereqs string) string {
+		return "---\nscope: " + scope + "\nprerequisites: [" + prereqs + "]\n---\nBody.\n"
+	}
+	tests := []struct {
+		name    string
+		path    string
+		content string
+		wantErr string
+	}{
+		{"missing frontmatter", "Draft.md", "# Draft\n", "invalid or missing YAML frontmatter"},
+		{"duplicate ID", "sub/Def 1.md", guide("definition", ""), "duplicate guide ID 'Def 1'"},
+		{"broken graph rule", "Bad.md", guide("definition", "Missing"), "unknown prerequisite: 'Missing'"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := setupTestGraph(t)
+			outDir := filepath.Join(t.TempDir(), "public")
+			if out, exitCode, _ := executeCommandWithExit("build", dir, "--out", outDir, "--offline"); exitCode != 0 {
+				t.Fatalf("build of valid graph failed: %s", out)
+			}
+			page := filepath.Join(outDir, "Def 1.html")
+			if err := os.WriteFile(page, []byte("last good build"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+
+			path := filepath.Join(dir, tt.path)
+			if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(path, []byte(tt.content), 0o644); err != nil {
+				t.Fatal(err)
+			}
+
+			out, exitCode, _ := executeCommandWithExit("build", dir, "--out", outDir, "--offline")
+			if exitCode != 1 {
+				t.Errorf("expected exitCode 1, got %d", exitCode)
+			}
+			if !strings.Contains(out, tt.wantErr) {
+				t.Errorf("expected %q in output, got: %s", tt.wantErr, out)
+			}
+			if strings.Contains(out, "Build complete!") {
+				t.Errorf("reported success for an invalid graph: %s", out)
+			}
+			if got, err := os.ReadFile(page); err != nil || string(got) != "last good build" {
+				t.Errorf("existing site changed: %q, %v", got, err)
+			}
+		})
 	}
 }
 

@@ -19,6 +19,8 @@ var buildCmd = &cobra.Command{
 	Short: "Compile the knowledge graph into a static HTML website",
 	Long: `Compile the knowledge graph into a static HTML website.
 
+The graph must pass 'qst validate'. If it doesn't, nothing is written. Use 'qst serve' to preview a graph that isn't valid yet.
+
 By default, the compiler fetches KaTeX and Mermaid vendor assets over HTTP and caches them in your local user cache directory (~/.cache/qst/vendor).
 Use --offline to skip all network requests and compile using local assets.
 Use --vendor-dir or the QST_VENDOR_DIR environment variable to provide custom pre-downloaded vendor assets.`,
@@ -35,6 +37,10 @@ qst build . --out ./public --offline --vendor-dir /path/to/vendor`,
 		dir := "."
 		if len(args) > 0 {
 			dir = args[0]
+		}
+
+		if _, err := loadValidGraph(dir); err != nil {
+			return err
 		}
 
 		vendorDir := buildVendorDir

@@ -218,6 +218,8 @@ Compile your knowledge graph into a publication-ready, standalone HTML website:
 qst build . --out ./public
 ```
 
+The graph must pass `qst validate`. If it doesn't, `qst build` prints the errors, exits with code 1 and leaves the output folder unchanged. To preview a graph that isn't valid yet, use `qst serve`.
+
 ### Static Site Features
 - **Academic Typography**: Clean serif typography, booktabs-style tables, and hairline gutter line numbering matching academic publications.
 - **Local KaTeX Math**: LaTeX equations (`$math$` and `$$math$$`) rendered locally without external CDN dependencies.

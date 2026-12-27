@@ -105,6 +105,27 @@ func loadGraphLenient(cmd *cobra.Command, dir string) (graph.ParseResult, error)
 	return res, nil
 }
 
+// loadValidGraph parses the knowledge graph and checks it against every graph rule,
+// returning its guides or an error that describes what is wrong.
+func loadValidGraph(dir string) (map[string]graph.Guide, error) {
+	res, err := graph.ParseGraphLenient(dir)
+	if err != nil {
+		return nil, fmt.Errorf("Error parsing graph: %w", err)
+	}
+	if len(res.Errors) > 0 {
+		return nil, fmt.Errorf("Error parsing graph (%d error(s)):\n%w", len(res.Errors), res.CombinedError())
+	}
+
+	config, err := graph.ParseConfig(dir)
+	if err != nil {
+		return nil, fmt.Errorf("Error loading config: %w", err)
+	}
+	if err := graph.ValidateGraph(res.Guides, config); err != nil {
+		return nil, fmt.Errorf("Validation failed:\n%w", err)
+	}
+	return res.Guides, nil
+}
+
 // lookupGuide resolves a guide ID from a ParseResult, returning the file's specific parse or
 // duplicate error if that ID failed to parse instead of a generic "not found" error.
 func lookupGuide(res graph.ParseResult, guideID string) (graph.Guide, error) {
