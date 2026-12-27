@@ -399,3 +399,45 @@ func TestLinkAndUnlinkSaveNothingOnError(t *testing.T) {
 		})
 	}
 }
+
+func TestLinkKeepsSavedSegment(t *testing.T) {
+	dir := setupTestGraph(t)
+	path := filepath.Join(dir, "Desc 1.md")
+	link := func(args ...string) string {
+		t.Helper()
+		out, exitCode, _ := executeCommandWithExit(append([]string{"link", "Desc 1", "-d", dir}, args...)...)
+		if exitCode != 0 {
+			t.Fatalf("link %v failed: %s", args, out)
+		}
+		return out
+	}
+	wantSegments := func(want ...graph.SubGuideRelation) {
+		t.Helper()
+		guide, err := graph.ParseGuide(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !slices.Equal(guide.Metadata.SubGuides, want) {
+			t.Errorf("subguides = %v, want %v", guide.Metadata.SubGuides, want)
+		}
+	}
+	saved := graph.SubGuideRelation{Guide: "Def 1", Segment: "## Desc 1"}
+	link("--subguide", "Def 1", "--segment", saved.Segment)
+
+	if out := link("--subguide", "Def 1"); !strings.Contains(out, "kept segment '## Desc 1'") {
+		t.Errorf("expected the kept segment in output, got: %s", out)
+	}
+	wantSegments(saved)
+
+	link("--subguide", "Def 1", "--segment", "")
+	wantSegments(saved)
+
+	// A new subguide in the same request doesn't take the saved segment.
+	link("--subguide", "Def 1,Def 2")
+	wantSegments(saved, graph.SubGuideRelation{Guide: "Def 2"})
+
+	if out := link("--subguide", "Def 1", "--segment", "4"); strings.Contains(out, "kept") {
+		t.Errorf("reported a kept segment after changing it: %s", out)
+	}
+	wantSegments(graph.SubGuideRelation{Guide: "Def 1", Segment: "4"}, graph.SubGuideRelation{Guide: "Def 2"})
+}

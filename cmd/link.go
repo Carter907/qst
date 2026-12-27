@@ -22,7 +22,7 @@ var linkCmd = &cobra.Command{
 	Short: "Link a subguide or prerequisite to an existing guide.",
 	Long: `Link allows you to connect guides together in the knowledge graph.
 - Use --subguide (or --sub, -s) to link one or more hierarchical subguides (with optional --segment).
-  If a subguide is already linked, its segment will be updated in place.
+  If a subguide is already linked, its segment will be updated in place. Without --segment, it keeps the one it has.
 - Use --prereq to link one or more horizontal prerequisites of the exact same scope.
 - Use both flags, or list several guides, to link them together. If any link is invalid, none are saved.
 - Use --preview (-p) to preview numbered body lines for accurate segment range selection.
@@ -126,10 +126,18 @@ qst link "Variables and Assignment" -i`,
 			if pe := res.ErrorForID(sub); pe != nil {
 				return fmt.Errorf("Error: %w", pe.Err)
 			}
-			if err := graph.ValidateSubGuideLink(guides, config, guideName, sub, segment); err != nil {
+			relation := graph.SubGuideRelation{Guide: sub, Segment: segment}
+			if segment == "" {
+				// A blank segment is never valid, so don't replace a saved one with it.
+				for _, s := range currentGuide.Metadata.SubGuides {
+					if s.Guide == sub {
+						relation.Segment = s.Segment
+					}
+				}
+			}
+			if err := graph.ValidateSubGuideLink(guides, config, guideName, sub, relation.Segment); err != nil {
 				return fmt.Errorf("Error: %w", err)
 			}
-			relation := graph.SubGuideRelation{Guide: sub, Segment: segment}
 			newSubguides = append(newSubguides, relation)
 			g := guides[guideName]
 			g.Metadata.SubGuides = append(g.Metadata.SubGuides, relation)
@@ -142,8 +150,12 @@ qst link "Variables and Assignment" -i`,
 		for _, prereq := range parsedPrereqs {
 			cmd.Printf("Successfully linked prerequisite '%s' to '%s'\n", prereq, guideName)
 		}
-		for _, sub := range parsedSubguides {
-			cmd.Printf("Successfully linked subguide '%s' to '%s'\n", sub, guideName)
+		for _, relation := range newSubguides {
+			note := ""
+			if segment == "" && relation.Segment != "" {
+				note = fmt.Sprintf(" (kept segment '%s')", relation.Segment)
+			}
+			cmd.Printf("Successfully linked subguide '%s' to '%s'%s\n", relation.Guide, guideName, note)
 		}
 		return nil
 	}),

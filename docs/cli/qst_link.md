@@ -6,7 +6,7 @@ Link a subguide or prerequisite to an existing guide.
 
 Link allows you to connect guides together in the knowledge graph.
 - Use --subguide (or --sub, -s) to link one or more hierarchical subguides (with optional --segment).
-  If a subguide is already linked, its segment will be updated in place.
+  If a subguide is already linked, its segment will be updated in place. Without --segment, it keeps the one it has.
 - Use --prereq to link one or more horizontal prerequisites of the exact same scope.
 - Use both flags, or list several guides, to link them together. If any link is invalid, none are saved.
 - Use --preview (-p) to preview numbered body lines for accurate segment range selection.

@@ -110,7 +110,7 @@ To declare that `Derivatives` encompasses `Power Rule`:
 ```sh
 qst link "Derivatives" --guide "Power Rule" --segment 12-25
 ```
-- `--segment`: Line range(s) in the parent guide where the subguide is discussed.
+- `--segment`: Line range(s) in the parent guide where the subguide is discussed. To change it, link the same subguide again with a new `--segment`. If you leave `--segment` out, the subguide keeps the segment it has.
 
 ### Linking Several at Once
 Pass both flags, or a comma-separated list, to link several guides together. If any link is invalid, `qst link` saves none of them. `qst unlink` also takes both flags, with one guide each.
