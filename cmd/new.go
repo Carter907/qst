@@ -49,7 +49,7 @@ qst new --starter`,
 		}
 
 		if path, ok := graph.FindManifest(dir); !ok {
-			if err := graph.UpdateConfig(dir, graph.DefaultManifest(newStrictCoverage)); err != nil {
+			if err := graph.CreateManifest(dir, graph.DefaultManifest(newStrictCoverage)); err != nil {
 				return fmt.Errorf("Failed to write metafile: %w", err)
 			}
 		} else {

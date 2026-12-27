@@ -142,7 +142,7 @@ func CreateTour(dirPath string, tour TourConfig) error {
 		tour.Guides = []string{}
 	}
 	config.Tours = append(config.Tours, tour)
-	return UpdateConfig(dirPath, config)
+	return updateTours(dirPath, config.Tours)
 }
 
 // DeleteTour removes a tour from manifest.yaml.
@@ -164,7 +164,7 @@ func DeleteTour(dirPath string, tourName string) error {
 		return fmt.Errorf("tour '%s' not found", tourName)
 	}
 	config.Tours = updated
-	return UpdateConfig(dirPath, config)
+	return updateTours(dirPath, config.Tours)
 }
 
 // AddGuideToTour appends a guide to a tour in manifest.yaml if not already present.
@@ -187,7 +187,7 @@ func AddGuideToTour(dirPath string, tourName string, guideID string) error {
 		return nil
 	}
 	config.Tours[tourIdx].Guides = append(config.Tours[tourIdx].Guides, guideID)
-	return UpdateConfig(dirPath, config)
+	return updateTours(dirPath, config.Tours)
 }
 
 // RemoveGuideFromTour removes a guide from a tour in manifest.yaml.
@@ -219,7 +219,7 @@ func RemoveGuideFromTour(dirPath string, tourName string, guideID string) error 
 		return fmt.Errorf("guide '%s' not found in tour '%s'", guideID, tourName)
 	}
 	config.Tours[tourIdx].Guides = updated
-	return UpdateConfig(dirPath, config)
+	return updateTours(dirPath, config.Tours)
 }
 
 // collectAffectedGuides returns a deduplicated slice of guide IDs that reference targetID
@@ -325,7 +325,7 @@ func DeleteGuide(dirPath string, guideID string) (int, error) {
 			config.Tours[i].Guides = updatedTourGuides
 		}
 		if configUpdated {
-			if err := UpdateConfig(dirPath, config); err != nil {
+			if err := updateTours(dirPath, config.Tours); err != nil {
 				return prunedCount, fmt.Errorf("failed to update manifest: %w", err)
 			}
 		}
@@ -408,7 +408,7 @@ func RenameGuide(dirPath string, oldID string, newID string) (int, error) {
 			}
 		}
 		if configUpdated {
-			if err := UpdateConfig(dirPath, config); err != nil {
+			if err := updateTours(dirPath, config.Tours); err != nil {
 				return updatedCount, fmt.Errorf("failed to update manifest: %w", err)
 			}
 		}

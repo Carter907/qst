@@ -1,10 +1,12 @@
 package graph
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 
 	yaml "gopkg.in/yaml.v3"
@@ -267,20 +269,99 @@ func readManifest(dirPath string) ([]byte, error) {
 	return content, nil
 }
 
-// UpdateConfig writes the configuration to the manifest that dirPath uses, or to a new
-// manifest.yaml if it has none.
-func UpdateConfig(dirPath string, config Manifest) error {
-	path, ok := FindManifest(dirPath)
-	if !ok {
-		path = filepath.Join(dirPath, "manifest.yaml")
-	}
+// CreateManifest writes a new manifest.yaml to dirPath.
+func CreateManifest(dirPath string, config Manifest) error {
 	content, err := yaml.Marshal(&config)
 	if err != nil {
-		return fmt.Errorf("failed to marshal %s: %w", filepath.Base(path), err)
+		return fmt.Errorf("failed to marshal manifest.yaml: %w", err)
+	}
+	return os.WriteFile(filepath.Join(dirPath, "manifest.yaml"), content, 0o644)
+}
+
+// updateTours replaces the tours in the manifest that dirPath uses. It keeps the other fields as
+// they are written, with their comments, but drops any that qst doesn't know.
+func updateTours(dirPath string, tours []TourConfig) error {
+	path, ok := FindManifest(dirPath)
+	if !ok {
+		return fmt.Errorf("no manifest found in %s", dirPath)
+	}
+	content, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	updated, err := replaceTours(content, tours)
+	if err != nil {
+		return fmt.Errorf("failed to update %s: %w", filepath.Base(path), err)
+	}
+	return os.WriteFile(path, updated, 0o644)
+}
+
+func replaceTours(content []byte, tours []TourConfig) ([]byte, error) {
+	var config Manifest
+	if err := yaml.Unmarshal(content, &config); err != nil {
+		return nil, err
+	}
+	config.Tours = tours
+	plain, err := yaml.Marshal(&config)
+	if err != nil {
+		return nil, err
 	}
 
-	return os.WriteFile(path, content, 0644)
+	var doc yaml.Node
+	if err := yaml.Unmarshal(content, &doc); err != nil {
+		return nil, err
+	}
+	if len(doc.Content) != 1 || doc.Content[0].Kind != yaml.MappingNode {
+		return plain, nil
+	}
+	var newTours yaml.Node
+	if err := newTours.Encode(tours); err != nil {
+		return nil, err
+	}
+
+	root := doc.Content[0]
+	var fields []*yaml.Node // alternating keys and values
+	found := false
+	for i := 0; i+1 < len(root.Content); i += 2 {
+		key, value := root.Content[i], root.Content[i+1]
+		if !manifestFields[key.Value] {
+			continue
+		}
+		if key.Value == "tours" {
+			value, found = &newTours, true
+		}
+		fields = append(fields, key, value)
+	}
+	if !found {
+		fields = append(fields, &yaml.Node{Kind: yaml.ScalarNode, Value: "tours"}, &newTours)
+	}
+	root.Content = fields
+
+	// Anchors and merge keys can tie a kept field to one that was dropped. If the result no
+	// longer says the same thing, write the manifest without its comments instead.
+	updated, err := yaml.Marshal(&doc)
+	if err != nil {
+		return plain, nil
+	}
+	var check Manifest
+	if err := yaml.Unmarshal(updated, &check); err != nil {
+		return plain, nil
+	}
+	if again, err := yaml.Marshal(&check); err != nil || !bytes.Equal(again, plain) {
+		return plain, nil
+	}
+	return updated, nil
 }
+
+// manifestFields holds the YAML name of every Manifest field.
+var manifestFields = func() map[string]bool {
+	names := make(map[string]bool)
+	for field := range reflect.TypeFor[Manifest]().Fields() {
+		name, _, _ := strings.Cut(field.Tag.Get("yaml"), ",")
+		names[name] = true
+	}
+	return names
+}()
 
 // UpdateGuideMetadata replaces the YAML frontmatter in the given file while preserving the rest of its content.
 func UpdateGuideMetadata(path string, meta GuideMetadata) error {
