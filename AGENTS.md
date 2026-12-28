@@ -23,7 +23,7 @@ For any non-trivial change—including new CLI commands or flags, manifest/front
 
 ## 1. Pre-Push Verification Pipeline
 
-The repository uses GitHub Actions CI ([`.github/workflows/go.yml`](file:///home/speer/Code/golang/qst/.github/workflows/go.yml)) which enforces static analysis, linting, documentation parity, and test coverage.
+The repository uses GitHub Actions CI ([`.github/workflows/go.yml`](.github/workflows/go.yml)) which enforces static analysis, linting, documentation parity, and test coverage.
 
 ### One-Shot Verification Command
 Run this command in the repository root prior to pushing:
@@ -31,7 +31,9 @@ Run this command in the repository root prior to pushing:
 ```bash
 golangci-lint run ./... && \
 go build -v ./... && \
+rm -f docs/cli/*.md && \
 go run ./internal/tools/docgen -out ./docs/cli -format markdown && \
+git add -N --ignore-removal docs/cli/ && \
 git diff --exit-code docs/cli/ && \
 go test -count=1 ./...
 ```
@@ -42,7 +44,7 @@ go test -count=1 ./...
    ```bash
    golangci-lint run ./...
    ```
-   *Crucial for CI*: Mirrors the `golangci-lint` step in [`.github/workflows/go.yml`](file:///home/speer/Code/golang/qst/.github/workflows/go.yml) using [`.golangci.yml`](file:///home/speer/Code/golang/qst/.golangci.yml) (which enforces the standard linter suite including `errcheck`, `govet`, and `staticcheck`). All functions returning errors (especially `fmt.Fprintf` writing to `io.Writer` or `util.BufWriter`) must have their errors checked or handled.
+   *Crucial for CI*: Mirrors the `golangci-lint` step in [`.github/workflows/go.yml`](.github/workflows/go.yml) using [`.golangci.yml`](.golangci.yml) (which enforces the standard linter suite including `errcheck`, `govet`, and `staticcheck`). All functions returning errors (especially `fmt.Fprintf` writing to `io.Writer` or `util.BufWriter`) must have their errors checked or handled.
 
 2. **Compilation Check**:
    ```bash
@@ -52,10 +54,12 @@ go test -count=1 ./...
 
 3. **CLI Documentation Parity**:
    ```bash
+   rm -f docs/cli/*.md
    go run ./internal/tools/docgen -out ./docs/cli -format markdown
+   git add -N --ignore-removal docs/cli/
    git diff --exit-code docs/cli/
    ```
-   *Mandatory when modifying `cmd/`*: Whenever commands, flags, aliases, or descriptions are added or altered, the CLI documentation in `docs/cli/` must be regenerated and committed. If `git diff --exit-code docs/cli/` produces any output, CI will fail.
+   *Mandatory when modifying `cmd/`*: Whenever commands, flags, aliases, or descriptions are added or altered, the CLI documentation in `docs/cli/` must be regenerated and committed. If `git diff --exit-code docs/cli/` produces any output, CI will fail. Deleting the old pages first catches removed commands, and `git add -N` makes `git diff` show new pages. Without `--ignore-removal`, it would hide the removed ones.
 
 4. **Full Test Suite Execution**:
    ```bash
@@ -90,7 +94,7 @@ go test -count=1 ./...
 
 ## 3. Knowledge Graph Constraints & Examples
 
-Any modifications to knowledge graphs in [`examples/`](file:///home/speer/Code/golang/qst/examples/) must satisfy the following:
+Any modifications to knowledge graphs in [`examples/`](examples/) must satisfy the following:
 
 1. **Manifest File**:
    - Every graph must contain a `manifest.yaml` (or fallback `quest.yaml`).
@@ -110,7 +114,7 @@ Any modifications to knowledge graphs in [`examples/`](file:///home/speer/Code/g
 
 ## 4. CLI Architecture Best Practices
 
-When adding or modifying Cobra commands in [`cmd/`](file:///home/speer/Code/golang/qst/cmd/):
+When adding or modifying Cobra commands in [`cmd/`](cmd/):
 
 1. **Standardized Output Channels**:
    - Use `cmd.Printf` / `cmd.Println` for standard user output.
@@ -118,8 +122,8 @@ When adding or modifying Cobra commands in [`cmd/`](file:///home/speer/Code/gola
    - Avoid uncaptured `fmt.Printf` so command outputs can be validated in unit tests via `cmd.SetOut()` and `cmd.SetErr()`.
 
 2. **Exit Handling in Tests**:
-   - Use `exitFunc(1)` (defined via `var exitFunc = os.Exit` in [`cmd/root.go`](file:///home/speer/Code/golang/qst/cmd/root.go)) instead of raw `os.Exit(1)`.
-   - This allows unit tests in [`cmd/commands_test.go`](file:///home/speer/Code/golang/qst/cmd/commands_test.go) to intercept exit codes using `executeCommandWithExit` without killing the test runner process.
+   - Use `exitFunc(1)` (defined via `var exitFunc = os.Exit` in [`cmd/root.go`](cmd/root.go)) instead of raw `os.Exit(1)`.
+   - This allows unit tests in [`cmd/commands_test.go`](cmd/commands_test.go) to intercept exit codes using `executeCommandWithExit` without killing the test runner process.
 
 3. **Flag State Resetting**:
    - Commands should check `cmd.Flags().Changed("flagname")` when determining whether optional filters or overrides were provided by the user.
@@ -128,7 +132,7 @@ When adding or modifying Cobra commands in [`cmd/`](file:///home/speer/Code/gola
 
 ## 5. Archiving & Packaging Standards (`.kng`)
 
-When working with graph archives ([`internal/graph/archive.go`](file:///home/speer/Code/golang/qst/internal/graph/archive.go)):
+When working with graph archives ([`internal/graph/archive.go`](internal/graph/archive.go)):
 - Package files losslessly using `zip.Deflate`.
 - Normalize zip entry path separators using `filepath.ToSlash(relPath)` for cross-platform compatibility.
 - Ensure `manifest.yaml`, diagrams (`.mmd`), images, and study files (`items.yaml`, `quizzes/`, `curriculums/`) are preserved while ignoring `public/`, hidden files (`.*`), and `.kng` files. `qst form` must list anything else it leaves out.

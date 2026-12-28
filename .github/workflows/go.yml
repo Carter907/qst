@@ -29,10 +29,12 @@ jobs:
         run: go build -v ./...
 
       - name: Docs
-        run: go run ./internal/tools/docgen -out ./docs/cli -format markdown
+        # Delete the old pages first, or the page of a removed command would stay.
+        run: rm -f docs/cli/*.md && go run ./internal/tools/docgen -out ./docs/cli -format markdown
 
       - name: Check for stale documentation
-        run: git diff --exit-code docs/cli/ || (echo "Documentation is stale. Please run 'go run ./internal/tools/docgen -out ./docs/cli -format markdown' or use pre-commit to generate docs." && exit 1)
+        # git diff ignores new pages without git add -N.
+        run: git add -N --ignore-removal docs/cli/ && git diff --exit-code docs/cli/ || (echo "Documentation is stale. Please run 'rm -f docs/cli/*.md && go run ./internal/tools/docgen -out ./docs/cli -format markdown' or use pre-commit to generate docs." && exit 1)
 
       - name: Test
         run: go test -v ./...
