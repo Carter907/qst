@@ -131,7 +131,7 @@ qst unlink "Derivatives" --subguide "Power Rule"
 You can also run `qst unlink <guide> -i` for an interactive removal selector.
 
 ### Renaming Guides
-When you rename a concept, manual search-and-replace across a large knowledge graph is prone to broken references. `qst rename` renames the file and cascades the update through all prerequisites, subguides, and manifest tours:
+When you rename a concept, manual search-and-replace across a large knowledge graph is prone to broken references. `qst rename` renames the file and cascades the update through all prerequisites, subguides, manifest tours, practice questions, quizzes, and curriculums. It doesn't update Quest's saved practice history, so a curriculum checkmark for that guide is lost:
 ```sh
 qst rename "Limits" "Introduction to Limits"
 ```

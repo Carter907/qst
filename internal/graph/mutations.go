@@ -340,7 +340,7 @@ func DeleteGuide(dirPath string, guideID string) (int, error) {
 }
 
 // RenameGuide renames a guide and cascades updates across all incoming prerequisites,
-// subguides, and manifest tours. It also renames the guide markdown file on disk.
+// subguides, manifest tours, and study files. It also renames the guide markdown file on disk.
 // It returns the total number of references updated, or an error.
 func RenameGuide(dirPath string, oldID string, newID string) (int, error) {
 	res, err := ParseGraphLenient(dirPath)
@@ -362,6 +362,10 @@ func RenameGuide(dirPath string, oldID string, newID string) (int, error) {
 	}
 	if _, exists := guides[newID]; exists {
 		return 0, fmt.Errorf("guide '%s' already exists in graph", newID)
+	}
+	studyChanges, studyCount, err := planStudyRename(dirPath, oldID, newID)
+	if err != nil {
+		return 0, err
 	}
 
 	config, cfgErr := ParseConfig(dirPath)
@@ -420,5 +424,8 @@ func RenameGuide(dirPath string, oldID string, newID string) (int, error) {
 		return updatedCount, fmt.Errorf("failed to rename file: %w", err)
 	}
 
-	return updatedCount, nil
+	if err := writeStudyChanges(studyChanges); err != nil {
+		return updatedCount, fmt.Errorf("renamed the guide, but failed to update study files: %w", err)
+	}
+	return updatedCount + studyCount, nil
 }

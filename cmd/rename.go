@@ -12,6 +12,9 @@ var renameDir string
 var renameCmd = &cobra.Command{
 	Use:   "rename [old_name] [new_name]",
 	Short: "Rename a guide and update all references to it",
+	Long: `Rename changes a guide's file name and updates every reference to it: prerequisites, subguides,
+manifest tours, practice questions, quizzes and curriculums. If a question, quiz or curriculum file
+can't be read, nothing is changed. Saved practice history isn't updated.`,
 	Example: `# Rename a guide in the graph
 qst rename "Old Name" "New Name" -d my_graph/
 

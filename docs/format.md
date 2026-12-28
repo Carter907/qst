@@ -131,3 +131,19 @@ When enabled, every single line of a guide's body text must be mapped to at leas
 While the knowledge graph is an interconnected network, tours define curated, step-by-step reading sequences (e.g., "Beginner Track" or "Chapter 1 Walkthrough") for learners who need a linear trajectory.
 
 When `qst` changes a tour, it rewrites only the `tours` list. Your other fields keep their comments and style, but comments inside the list, blank lines and fields that `qst` doesn't know are removed. A manifest that uses YAML anchors or merge keys may lose all its comments. Quest Studio removes comments whenever it saves a manifest.
+
+## Study Files
+
+A graph can also hold practice questions, quizzes and curriculums, which Quest uses. This format defines where they are and where they name guides. Quest defines everything else in them.
+
+| Files | Contents | Where they name a guide |
+|---|---|---|
+| `items.yaml` | Practice questions | `guide_id` in each entry of `items` |
+| `quizzes/**/*.yaml` | Quizzes | `related_guides`, and `guide_id` in each entry of `items` |
+| `curriculums/**/*.yaml` | Curriculums | `guides` in each entry of `units`, as a name or as a mapping with an `id` |
+
+Files in `quizzes/` and `curriculums/` can also end in `.yml`. Hidden files and folders are ignored.
+
+A tool that renames a guide must update all of these places. The graphs in [`internal/graph/testdata/rename`](../internal/graph/testdata/rename) show one before and after a rename, so that other tools can test against them.
+
+A learner's practice history isn't part of the graph.

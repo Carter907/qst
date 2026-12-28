@@ -35,7 +35,7 @@ func shouldArchiveEntry(relPath string, info os.FileInfo) bool {
 }
 
 // isStudyFile reports whether a file in a graph holds practice questions, quizzes or curriculums.
-// qst doesn't read these itself, but Quest does.
+// Quest defines what is in them, apart from the guide names that docs/format.md covers.
 func isStudyFile(relPath string) bool {
 	rel := filepath.ToSlash(relPath)
 	if rel == "items.yaml" {
