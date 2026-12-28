@@ -200,8 +200,9 @@ qst validate
 3. **Reference Integrity**: Verifies that all prerequisites and subguides reference existing files.
 4. **Segments**: Checks that every subguide has a segment, that it matches the guide's text, and that segments don't overlap.
 5. **Manifest Rules**: Applies `relaxed_subguides`, `require_subguides` and `strict_coverage`, and checks that tours list existing guides. It doesn't report missing manifest properties.
+6. **Study Files**: Checks that `items.yaml`, quizzes and curriculums can be read, and warns about names in them that don't match any guide.
 
-If any error is found, `qst validate` outputs actionable diagnostic messages and exits with code 1 for CI/CD integration.
+If any error is found, `qst validate` outputs actionable diagnostic messages and exits with code 1 for CI/CD integration. Warnings don't change the exit code, because a curriculum can list guides you haven't written yet, and `qst delete` keeps questions about a deleted guide.
 
 ---
 
@@ -230,7 +231,7 @@ Compile your knowledge graph into a publication-ready, standalone HTML website:
 qst build . --out ./public
 ```
 
-The graph must pass `qst validate`. If it doesn't, `qst build` prints the errors, exits with code 1 and leaves the output folder unchanged. To preview a graph that isn't valid yet, use `qst serve`.
+The graph must pass `qst validate`, apart from its check of study files, which the site doesn't use. If it doesn't, `qst build` prints the errors, exits with code 1 and leaves the output folder unchanged. To preview a graph that isn't valid yet, use `qst serve`.
 
 When you delete or rename a guide or image, the next build removes its old file from the output folder. Files you added there yourself, such as `CNAME`, are kept. To tell them apart, `qst build` lists what it created in `.qst-build.json` in the output folder, so keep that file between builds. A site built before `qst` kept this list may still hold old pages. The first build warns about HTML files it didn't create, and you can delete the ones you don't need.
 

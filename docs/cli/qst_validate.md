@@ -6,6 +6,9 @@ Validate the knowledge directory
 
 Validate is useful for checking if your knowledge directory correctly adheres to the formatting and structural constraints.
 
+It also warns about names in practice questions, quizzes and curriculums that don't match any guide.
+Warnings don't change the exit code, but a question, quiz or curriculum file that can't be read is an error.
+
 ```
 qst validate [directory] [flags]
 ```
