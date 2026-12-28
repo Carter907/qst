@@ -136,6 +136,14 @@ When you rename a concept, manual search-and-replace across a large knowledge gr
 qst rename "Limits" "Introduction to Limits"
 ```
 
+### Deleting Guides
+`qst delete` removes a guide and every reference to it from other guides, tours, quizzes, and curriculums. Use `--dry-run` to see them first:
+```sh
+qst delete "Limits" --dry-run
+qst delete "Limits"
+```
+Practice questions about the guide are kept and listed, so that you can move them to another guide. Add `--with-questions` to remove the ones in `items.yaml` too.
+
 ---
 
 ## 4. Browsing and Inspecting (`qst list`, `qst inspect`, `qst view`)

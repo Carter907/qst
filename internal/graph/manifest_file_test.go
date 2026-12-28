@@ -24,7 +24,7 @@ func TestSavingUsesTheManifestThatWasRead(t *testing.T) {
 		{"delete tour", func(dir string) error { return DeleteTour(dir, "Tour") }, nil},
 		{"rename guide", func(dir string) error { _, err := RenameGuide(dir, "Guide", "Renamed"); return err },
 			tours(TourConfig{"Tour", []string{"Renamed"}})},
-		{"delete guide", func(dir string) error { _, err := DeleteGuide(dir, "Guide"); return err },
+		{"delete guide", func(dir string) error { _, _, err := DeleteGuide(dir, "Guide", false); return err },
 			tours(TourConfig{"Tour", []string{}})},
 	}
 

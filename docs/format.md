@@ -144,6 +144,6 @@ A graph can also hold practice questions, quizzes and curriculums, which Quest u
 
 Files in `quizzes/` and `curriculums/` can also end in `.yml`. Hidden files and folders are ignored.
 
-A tool that renames a guide must update all of these places. The graphs in [`internal/graph/testdata/rename`](../internal/graph/testdata/rename) show one before and after a rename, so that other tools can test against them.
+A tool that renames a guide must update all of these places. A tool that deletes one must remove it from `related_guides` and `guides`, but can keep the questions. The graphs in [`internal/graph/testdata/rename`](../internal/graph/testdata/rename) show one before and after a rename, so that other tools can test against them.
 
 A learner's practice history isn't part of the graph.

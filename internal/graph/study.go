@@ -90,10 +90,7 @@ func (f *studyFile) guideNames() []*yaml.Node {
 	if strings.HasPrefix(f.rel, "curriculums/") {
 		for _, unit := range yamlItems(yamlField(root, "units")) {
 			for _, guide := range yamlItems(yamlField(unit, "guides")) {
-				if guide.Kind == yaml.MappingNode {
-					guide = yamlField(guide, "id")
-				}
-				add(guide)
+				add(curriculumGuide(guide))
 			}
 		}
 		return names
@@ -105,6 +102,15 @@ func (f *studyFile) guideNames() []*yaml.Node {
 		add(yamlField(item, "guide_id"))
 	}
 	return names
+}
+
+// curriculumGuide returns the node that names a guide in a curriculum unit's list, whose entries are
+// names or mappings with an id.
+func curriculumGuide(entry *yaml.Node) *yaml.Node {
+	if entry.Kind == yaml.MappingNode {
+		return yamlField(entry, "id")
+	}
+	return entry
 }
 
 // yamlField returns the value of a mapping's key, or nil if there isn't one.
@@ -199,10 +205,15 @@ func (f *studyFile) replaceValues(values map[*yaml.Node]string) ([]byte, error) 
 	}
 	updated := bytes.Join(lines, nil)
 
-	// Make sure the file now says exactly what it should.
 	for n, value := range values {
 		n.Value, n.Tag = value, "!!str"
 	}
+	return f.checked(updated)
+}
+
+// checked returns updated if it holds exactly the data in f.doc, which the caller has changed to
+// match, and an error if editing the text changed anything else.
+func (f *studyFile) checked(updated []byte) ([]byte, error) {
 	var check yaml.Node
 	if err := yaml.Unmarshal(updated, &check); err != nil || !sameYAML(&f.doc, &check) {
 		return nil, fmt.Errorf("can't update %s without changing something else in it", f.rel)

@@ -76,7 +76,7 @@ func TestEditingGraphKeepsCredits(t *testing.T) {
 	if _, err := RenameGuide(dir, "Guide", "Renamed"); err != nil {
 		t.Fatalf("RenameGuide: %v", err)
 	}
-	if _, err := DeleteGuide(dir, "Renamed"); err != nil {
+	if _, _, err := DeleteGuide(dir, "Renamed", false); err != nil {
 		t.Fatalf("DeleteGuide: %v", err)
 	}
 

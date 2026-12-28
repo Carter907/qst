@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -81,4 +82,37 @@ func TestDeleteCommand(t *testing.T) {
 	if err != nil || exitCode != 0 {
 		t.Fatalf("graph failed validation after delete: %v (code %d, out: %s)", err, exitCode, outVal)
 	}
+}
+
+func TestDeleteReportsQuestions(t *testing.T) {
+	dir := setupTestGraph(t)
+	for name, content := range map[string]string{
+		"items.yaml":       "items:\n  - {id: a, guide_id: Def 1}\n  - {id: b, guide_id: Def 2}\n",
+		"quizzes/one.yaml": "related_guides: [Def 1, Def 2]\n",
+	} {
+		path := filepath.Join(dir, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	run := func(want string, args ...string) {
+		t.Helper()
+		out, exitCode, _ := executeCommandWithExit(append([]string{"delete", "-d", dir}, args...)...)
+		if exitCode != 0 || !strings.Contains(out, want) {
+			t.Errorf("%v: exitCode=%d, expected %q in output:\n%s", args, exitCode, want, out)
+		}
+	}
+
+	before := readTree(t, dir)
+	run("Quizzes and curriculums: quizzes/one.yaml (1)\nQuestions to keep, which would still name the guide: items.yaml (1)\n", "Def 1", "--dry-run")
+	run("Practice questions to remove from items.yaml: 1\n", "Def 1", "--dry-run", "--with-questions")
+	if after := readTree(t, dir); !maps.Equal(before, after) {
+		t.Errorf("a dry run changed files: %v", after)
+	}
+
+	run("pruned 1 references.\nKept questions that still name 'Def 1': items.yaml (1)\n", "Def 1", "--with-questions=false")
+	run("pruned 1 references.\nRemoved 1 of its practice questions from items.yaml.\n", "Def 2", "--with-questions")
 }

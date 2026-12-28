@@ -242,22 +242,27 @@ func collectAffectedGuides(idx *GraphIndex, targetID string) []string {
 	return affected
 }
 
-// DeleteGuide removes a guide and prunes all incoming references across prerequisites, subguides, and manifest tours.
-// It returns the total number of references pruned from other guides and tours.
-func DeleteGuide(dirPath string, guideID string) (int, error) {
+// DeleteGuide removes a guide and prunes all incoming references across prerequisites, subguides, manifest tours,
+// quizzes and curriculums. Practice questions in items.yaml are removed only if withQuestions is set.
+// It returns the total number of references pruned, and what it found in the study files.
+func DeleteGuide(dirPath string, guideID string, withQuestions bool) (int, StudyRefs, error) {
 	res, err := ParseGraphLenient(dirPath)
 	if err != nil {
-		return 0, fmt.Errorf("error parsing graph: %w", err)
+		return 0, StudyRefs{}, fmt.Errorf("error parsing graph: %w", err)
 	}
 
 	if pe := res.ErrorForID(guideID); pe != nil {
-		return 0, pe.Err
+		return 0, StudyRefs{}, pe.Err
 	}
 
 	guides := res.Guides
 	targetGuide, exists := guides[guideID]
 	if !exists {
-		return 0, fmt.Errorf("guide '%s' does not exist in graph", guideID)
+		return 0, StudyRefs{}, fmt.Errorf("guide '%s' does not exist in graph", guideID)
+	}
+	studyChanges, study, err := planStudyDelete(dirPath, guideID, withQuestions)
+	if err != nil {
+		return 0, StudyRefs{}, err
 	}
 
 	config, cfgErr := ParseConfig(dirPath)
@@ -304,7 +309,7 @@ func DeleteGuide(dirPath string, guideID string) (int, error) {
 
 		if needsUpdate {
 			if err := UpdateGuideMetadata(g.Path, meta); err != nil {
-				return prunedCount, fmt.Errorf("failed to update guide '%s': %w", id, err)
+				return prunedCount, StudyRefs{}, fmt.Errorf("failed to update guide '%s': %w", id, err)
 			}
 		}
 	}
@@ -326,17 +331,20 @@ func DeleteGuide(dirPath string, guideID string) (int, error) {
 		}
 		if configUpdated {
 			if err := updateTours(dirPath, config.Tours); err != nil {
-				return prunedCount, fmt.Errorf("failed to update manifest: %w", err)
+				return prunedCount, StudyRefs{}, fmt.Errorf("failed to update manifest: %w", err)
 			}
 		}
 	}
 
 	// Remove file from disk
 	if err := os.Remove(targetGuide.Path); err != nil {
-		return prunedCount, fmt.Errorf("failed to remove guide file: %w", err)
+		return prunedCount, StudyRefs{}, fmt.Errorf("failed to remove guide file: %w", err)
 	}
 
-	return prunedCount, nil
+	if err := writeStudyChanges(studyChanges); err != nil {
+		return prunedCount, StudyRefs{}, fmt.Errorf("deleted the guide, but failed to update study files: %w", err)
+	}
+	return prunedCount + study.Pruned(), study, nil
 }
 
 // RenameGuide renames a guide and cascades updates across all incoming prerequisites,
