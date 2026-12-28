@@ -2,6 +2,7 @@ package graph
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"sort"
 	"strings"
@@ -122,8 +123,9 @@ func ValidateGraph(guides map[string]Guide, config Manifest) error {
 		return err
 	}
 
-	for _, guide := range guides {
-		if err := validateGuide(guide, guides, config); err != nil {
+	// Go through the guides in name order, so that a graph with several problems always reports the same one.
+	for _, id := range slices.Sorted(maps.Keys(guides)) {
+		if err := validateGuide(guides[id], guides, config); err != nil {
 			return err
 		}
 	}

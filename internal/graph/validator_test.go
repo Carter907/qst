@@ -645,3 +645,18 @@ func TestCountBodyLines(t *testing.T) {
 		}
 	}
 }
+
+func TestValidateGraphReportsTheSameErrorEveryTime(t *testing.T) {
+	guides := make(map[string]Guide)
+	for _, id := range []string{"D", "B", "A", "C", "E"} {
+		guides[id] = Guide{ID: id, HasContent: true, Metadata: GuideMetadata{Scope: "unknown"}}
+	}
+	guides["A"] = Guide{ID: "A", HasContent: true, Metadata: GuideMetadata{Scope: "definition"}}
+
+	want := "guide 'B' has invalid scope: 'unknown'"
+	for range 100 {
+		if err := ValidateGraph(guides, Manifest{Scopes: []string{"definition"}}); err == nil || err.Error() != want {
+			t.Fatalf("got: %v, want: %s", err, want)
+		}
+	}
+}
