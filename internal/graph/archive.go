@@ -30,10 +30,25 @@ func shouldArchiveEntry(relPath string, info os.FileInfo) bool {
 		return false
 	}
 
-	return ext == ".md" || IsStaticAssetExt(ext)
+	return ext == ".md" || IsStaticAssetExt(ext) || isStudyFile(relPath)
 }
 
-// ArchiveGraph packages all markdown guides, manifests, and supporting assets into a compressed .kng zip archive.
+// isStudyFile reports whether a file in a graph holds practice questions, quizzes or curriculums.
+// qst doesn't read these itself, but Quest does.
+func isStudyFile(relPath string) bool {
+	rel := filepath.ToSlash(relPath)
+	if rel == "items.yaml" {
+		return true
+	}
+	dir, _, _ := strings.Cut(rel, "/")
+	if dir != "quizzes" && dir != "curriculums" {
+		return false
+	}
+	ext := strings.ToLower(filepath.Ext(rel))
+	return ext == ".yaml" || ext == ".yml"
+}
+
+// ArchiveGraph packages all markdown guides, manifests, study files, and supporting assets into a compressed .kng zip archive.
 func ArchiveGraph(dirPath string, outputPath string) error {
 	outDir := filepath.Dir(outputPath)
 	if outDir != "." && outDir != "" {

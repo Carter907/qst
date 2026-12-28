@@ -253,6 +253,8 @@ qst form -o ./Calculus.kng
 
 A `.kng` package is a lossless zip archive housing the manifest, all markdown guides, diagrams, and assets while excluding build artifacts (`public/`) and hidden files.
 
+It also includes the study files that Quest uses: `items.yaml` and the YAML files in `quizzes/` and `curriculums/`. These can hold answers. Curriculum materials in hidden folders, such as `.materials/`, are left out.
+
 ### Extracting (`qst free`)
 To unpack a `.kng` package into an editable knowledge graph directory:
 

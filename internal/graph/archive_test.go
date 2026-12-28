@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -145,6 +146,49 @@ tags: [nested]
 	// Verify diagram.mmd exists
 	if _, err := os.Stat(filepath.Join(destDir, "diagram.mmd")); err != nil {
 		t.Errorf("unarchived diagram.mmd missing: %v", err)
+	}
+}
+
+func TestArchiveIncludesStudyFiles(t *testing.T) {
+	srcDir := writeFormatGraph(t, "manifest.yaml", "title: Test\nscopes: [definition]\n")
+	write := func(name string) {
+		t.Helper()
+		path := filepath.Join(srcDir, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte("content of "+name), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	included := []string{"items.yaml", "quizzes/one.yaml", "quizzes/unit/two.yml", "curriculums/course.yaml"}
+	excluded := []string{
+		"config.yaml", "sub/items.yaml", "sub/quizzes/one.yaml", "quizzes/notes.txt",
+		"quizzes/.draft.yaml", ".materials/sheet.pdf", ".practice_history.json",
+	}
+	for _, name := range append(slices.Clone(included), excluded...) {
+		write(name)
+	}
+
+	archivePath := filepath.Join(t.TempDir(), "graph.kng")
+	if err := ArchiveGraph(srcDir, archivePath); err != nil {
+		t.Fatal(err)
+	}
+	destDir := t.TempDir()
+	if err := UnarchiveGraph(archivePath, destDir); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, name := range included {
+		got, err := os.ReadFile(filepath.Join(destDir, filepath.FromSlash(name)))
+		if err != nil || string(got) != "content of "+name {
+			t.Errorf("%s was not restored: %q, %v", name, got, err)
+		}
+	}
+	for _, name := range excluded {
+		if _, err := os.Stat(filepath.Join(destDir, filepath.FromSlash(name))); !os.IsNotExist(err) {
+			t.Errorf("%s should not be in the package (err: %v)", name, err)
+		}
 	}
 }
 
