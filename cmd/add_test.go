@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -178,6 +179,62 @@ func TestAddRejectsIgnoredFolders(t *testing.T) {
 		}
 		if _, err := os.Stat(path + ".md"); err == nil {
 			t.Errorf("add %s wrote a file", name)
+		}
+	}
+}
+
+func TestAddAndRenameRejectExistingNames(t *testing.T) {
+	dir := setupTestGraph(t)
+	for name, content := range map[string]string{
+		"sub/Broken.md":     "---\nscope: [\n---\n",
+		"drafts/def 2.md":   "Text.\n",
+		"drafts/Fine.md":    "Text.\n",
+		"quizzes/Def 9.md":  "Notes.\n",
+		"sub/Only Notes.md": "Notes.\n",
+	} {
+		path := filepath.Join(dir, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	scope := []string{"--scope", "definition", "-d", dir}
+	draft := func(name string) []string {
+		return append([]string{"add", "--in-place", "--file", filepath.Join(dir, "drafts", name)}, scope...)
+	}
+	tests := []struct {
+		args []string
+		want string // part of the error, or empty if it should work
+	}{
+		{append([]string{"add", "other/Def 1"}, scope...), "guide 'Def 1' already exists in graph: "},
+		{append([]string{"add", "other/def 1"}, scope...), "guide 'Def 1' already exists in graph, and names can't differ only by case: "},
+		{append([]string{"add", "broken"}, scope...), "guide 'Broken' already exists"},
+		{append([]string{"add", "only notes"}, scope...), "guide 'Only Notes' already exists"},
+		{draft("def 2.md"), "guide 'Def 2' already exists"},
+		{[]string{"rename", "Def 1", "DESC 1", "-d", dir}, "guide 'Desc 1' already exists"},
+		{[]string{"rename", "Def 1", "broken", "-d", dir}, "guide 'Broken' already exists"},
+
+		{append([]string{"add", "Def 9"}, scope...), ""},
+		{draft("Fine.md"), ""},
+		{[]string{"rename", "Def 1", "DEF 1", "-d", dir}, ""},
+	}
+	for _, tt := range tests {
+		before := readTree(t, dir)
+		out, exitCode, _ := executeCommandWithExit(tt.args...)
+		if tt.want == "" {
+			if exitCode != 0 {
+				t.Errorf("%v: exit code %d, output:\n%s", tt.args, exitCode, out)
+			}
+			continue
+		}
+		if exitCode != 1 || !strings.Contains(out, tt.want) {
+			t.Errorf("%v: exit code %d, want %q in output:\n%s", tt.args, exitCode, tt.want, out)
+		}
+		if !maps.Equal(before, readTree(t, dir)) {
+			t.Errorf("%v changed files", tt.args)
 		}
 	}
 }

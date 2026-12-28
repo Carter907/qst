@@ -86,6 +86,9 @@ qst add "Memory Layout" --dir my_graph/ --scope definition --body "How a program
 		if err != nil {
 			return fmt.Errorf("Failed to load manifest.yaml config: %w", err)
 		}
+		if err := graph.CheckNewName(dir, name, filename); err != nil {
+			return fmt.Errorf("Error: %w", err)
+		}
 
 		scope := addScope
 		prereqs := parseGuideCSVOrSlice(addPrerequisites)

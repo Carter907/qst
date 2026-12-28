@@ -91,6 +91,39 @@ func IsGuidePath(relPath string) bool {
 	return !slices.ContainsFunc(folders, IsIgnoredDir) && !strings.HasPrefix(name, ".") && filepath.Ext(name) == ".md"
 }
 
+// guideFiles returns the path of every guide in a graph, sorted.
+func guideFiles(dirPath string) ([]string, error) {
+	files, err := WalkMarkdownFiles(dirPath)
+	return slices.DeleteFunc(files, func(path string) bool {
+		rel, err := filepath.Rel(dirPath, path)
+		return err != nil || !IsGuidePath(rel)
+	}), err
+}
+
+// CheckNewName returns an error if a graph already has a guide with this name, in any case. It includes guides
+// that can't be parsed, but not the file at ownPath, which is the one getting the name.
+func CheckNewName(dirPath, name, ownPath string) error {
+	files, err := guideFiles(dirPath)
+	if err != nil {
+		return err
+	}
+	own, ownErr := os.Stat(ownPath)
+	for _, path := range files {
+		existing := strings.TrimSuffix(filepath.Base(path), ".md")
+		if !strings.EqualFold(existing, name) {
+			continue
+		}
+		if info, err := os.Stat(path); err == nil && ownErr == nil && os.SameFile(info, own) {
+			continue
+		}
+		if existing == name {
+			return fmt.Errorf("guide '%s' already exists in graph: %s", name, path)
+		}
+		return fmt.Errorf("guide '%s' already exists in graph, and names can't differ only by case: %s", existing, path)
+	}
+	return nil
+}
+
 // IsStaticAssetExt returns true if the file extension is a supported diagram or media asset.
 func IsStaticAssetExt(ext string) bool {
 	switch strings.ToLower(ext) {
@@ -123,7 +156,7 @@ func ParseGraphLenient(dirPath string) (ParseResult, error) {
 		return ParseResult{}, err
 	}
 
-	files, err := WalkMarkdownFiles(dirPath)
+	files, err := guideFiles(dirPath)
 	if err != nil {
 		return ParseResult{}, err
 	}
@@ -133,9 +166,6 @@ func ParseGraphLenient(dirPath string) (ParseResult, error) {
 	var parseErrs []ParseError
 
 	for _, path := range files {
-		if rel, err := filepath.Rel(dirPath, path); err != nil || !IsGuidePath(rel) {
-			continue
-		}
 		baseName := filepath.Base(path)
 		id := strings.TrimSuffix(baseName, filepath.Ext(baseName))
 

@@ -371,6 +371,9 @@ func RenameGuide(dirPath string, oldID string, newID string) (int, error) {
 	if _, exists := guides[newID]; exists {
 		return 0, fmt.Errorf("guide '%s' already exists in graph", newID)
 	}
+	if err := CheckNewName(dirPath, newID, targetGuide.Path); err != nil {
+		return 0, err
+	}
 	studyChanges, studyCount, err := planStudyRename(dirPath, oldID, newID)
 	if err != nil {
 		return 0, err
