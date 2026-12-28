@@ -16,7 +16,7 @@ configured in manifest.yaml. Tours guide readers through sequential learning pat
 
 ### SEE ALSO
 
-* [qst](qst.md)	 - A lossless compression and formatting tool for knowledge
+* [qst](qst.md)	 - Create, check and share knowledge graphs written in Markdown
 * [qst tour add](qst_tour_add.md)	 - Add one or more guides to a tour in manifest.yaml
 * [qst tour create](qst_tour_create.md)	 - Create a new tour in manifest.yaml
 * [qst tour delete](qst_tour_delete.md)	 - Delete an entire tour from manifest.yaml

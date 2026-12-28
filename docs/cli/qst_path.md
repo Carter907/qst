@@ -55,5 +55,5 @@ qst path "Chapter 2 C Fundamentals" -d examples/C_programming --save-tour "Chapt
 
 ### SEE ALSO
 
-* [qst](qst.md)	 - A lossless compression and formatting tool for knowledge
+* [qst](qst.md)	 - Create, check and share knowledge graphs written in Markdown
 

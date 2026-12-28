@@ -35,5 +35,5 @@ qst coverage "The Compilation Process" -d examples/C_programming
 
 ### SEE ALSO
 
-* [qst](qst.md)	 - A lossless compression and formatting tool for knowledge
+* [qst](qst.md)	 - Create, check and share knowledge graphs written in Markdown
 

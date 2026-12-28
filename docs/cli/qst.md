@@ -1,6 +1,6 @@
 ## qst
 
-A lossless compression and formatting tool for knowledge
+Create, check and share knowledge graphs written in Markdown
 
 ### Synopsis
 

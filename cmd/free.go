@@ -15,7 +15,7 @@ var freeOutput string
 var freeCmd = &cobra.Command{
 	Use:   "free <archive.kng> [destination]",
 	Short: "Unzip a .kng file so you can read or edit the knowledge graph",
-	Long:  "Free is how you start learning new knowledge. Unzipped archives are placed in a directory with the same name as the file (or a specified destination). All markdown guides, manifests, and assets are losslessly decompressed.",
+	Long:  "Free is how you start learning new knowledge. Unzipped archives are placed in a directory with the same name as the file (or a specified destination). Every file in the archive is restored.",
 	Example: `# Free the Knowledge to default directory
 qst free my-graph.kng
 

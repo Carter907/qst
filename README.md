@@ -13,7 +13,7 @@ In `qst`, knowledge is written as Markdown **Guides** connected in a **Directed 
 - **Graph Health & Analytics (`qst stats`)**: Measures graph depth (longest prerequisite chains), scope distributions, tour coverage, and aggregate body line coverage metrics.
 - **Line Coverage & Auditing (`qst inspect`, `qst coverage`)**: Validates that parent guide texts accurately encompass their subguides with line-by-line coverage breakdowns.
 - **Relationship Management (`qst link`, `qst unlink`, `qst rename`)**: Effortlessly connect, disconnect, or rename guides with automated reference cascading across your entire knowledge graph.
-- **Lossless Archiving (`qst form`, `qst free`)**: Distribute and unpack knowledge graphs via `.kng` archives preserving manifests, nested directories, and media assets.
+- **Archiving (`qst form`, `qst free`)**: Distribute and unpack knowledge graphs via `.kng` archives holding manifests, guides, media, and study files. `qst form` lists any other files it leaves out.
 
 ---
 

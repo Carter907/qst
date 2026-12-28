@@ -42,5 +42,5 @@ qst add "Memory Layout" --dir my_graph/ --scope definition --body "How a program
 
 ### SEE ALSO
 
-* [qst](qst.md)	 - A lossless compression and formatting tool for knowledge
+* [qst](qst.md)	 - Create, check and share knowledge graphs written in Markdown
 

@@ -16,7 +16,7 @@ var exitFunc = os.Exit
 
 var rootCmd = &cobra.Command{
 	Use:   "qst",
-	Short: "A lossless compression and formatting tool for knowledge",
+	Short: "Create, check and share knowledge graphs written in Markdown",
 	Long:  `qst can be used to initialize knowledge graph directories, update unformatted markdown files, and zip/unzip .kng files.`,
 }
 

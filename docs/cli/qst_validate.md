@@ -28,5 +28,5 @@ qst validate my_knowledge_graph_dir/
 
 ### SEE ALSO
 
-* [qst](qst.md)	 - A lossless compression and formatting tool for knowledge
+* [qst](qst.md)	 - Create, check and share knowledge graphs written in Markdown
 

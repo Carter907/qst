@@ -251,9 +251,11 @@ When you are ready to distribute your knowledge graph, package it into a `.kng` 
 qst form -o ./Calculus.kng
 ```
 
-A `.kng` package is a lossless zip archive housing the manifest, all markdown guides, diagrams, and assets while excluding build artifacts (`public/`) and hidden files.
+A `.kng` package is a zip archive holding the manifest, all markdown guides, diagrams, and images.
 
 It also includes the study files that Quest uses: `items.yaml` and the YAML files in `quizzes/` and `curriculums/`. These can hold answers. Curriculum materials in hidden folders, such as `.materials/`, are left out.
+
+`qst form` lists any other files it leaves out, such as PDFs, code files, and anything in folders named `assets` or `vendor`. Hidden files, `public/` and other `.kng` files are left out without being listed.
 
 ### Extracting (`qst free`)
 To unpack a `.kng` package into an editable knowledge graph directory:
@@ -262,4 +264,4 @@ To unpack a `.kng` package into an editable knowledge graph directory:
 qst free ./Calculus.kng ./Calculus_Unpacked
 ```
 
-Parent directories are safely created, Zip Slip directory traversals are strictly blocked, and all nested guides and assets are restored losslessly.
+Parent directories are safely created, Zip Slip directory traversals are strictly blocked, and every file in the package is restored.

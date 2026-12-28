@@ -80,7 +80,7 @@ tags: [nested]
 
 	// 2. Archive to .kng
 	archivePath := filepath.Join(t.TempDir(), "test_graph.kng")
-	if err := ArchiveGraph(srcDir, archivePath); err != nil {
+	if _, err := ArchiveGraph(srcDir, archivePath); err != nil {
 		t.Fatalf("ArchiveGraph failed: %v", err)
 	}
 
@@ -171,8 +171,12 @@ func TestArchiveIncludesStudyFiles(t *testing.T) {
 	}
 
 	archivePath := filepath.Join(t.TempDir(), "graph.kng")
-	if err := ArchiveGraph(srcDir, archivePath); err != nil {
+	leftOut, err := ArchiveGraph(srcDir, archivePath)
+	if err != nil {
 		t.Fatal(err)
+	}
+	if want := []string{"config.yaml", "quizzes/notes.txt", "sub/items.yaml", "sub/quizzes/one.yaml"}; !slices.Equal(leftOut, want) {
+		t.Errorf("left out = %v, want %v", leftOut, want)
 	}
 	destDir := t.TempDir()
 	if err := UnarchiveGraph(archivePath, destDir); err != nil {

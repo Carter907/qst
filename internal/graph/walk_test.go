@@ -64,7 +64,7 @@ func TestWalkMarkdownFiles_DoesNotDescendIntoNestedDirSymlink(t *testing.T) {
 
 func TestArchiveGraph_SymlinkedRoot(t *testing.T) {
 	archivePath := filepath.Join(t.TempDir(), "linked.kng")
-	if err := ArchiveGraph(createLinkedGraph(t), archivePath); err != nil {
+	if _, err := ArchiveGraph(createLinkedGraph(t), archivePath); err != nil {
 		t.Fatalf("ArchiveGraph failed: %v", err)
 	}
 

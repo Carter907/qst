@@ -13,7 +13,7 @@ tags: [architecture, overview, qst, design]
 
 # qst System Architecture
 
-`qst` ("Quest") is a lossless compression, validation, and static site compilation system for structured human knowledge. It models a subject domain as a two-dimensional Directed Acyclic Graph (DAG) of Markdown guides governed by horizontal **prerequisite** chains and vertical **sub-guide** decompositions.
+`qst` ("Quest") is a packaging, validation, and static site compilation system for structured human knowledge. It models a subject domain as a two-dimensional Directed Acyclic Graph (DAG) of Markdown guides governed by horizontal **prerequisite** chains and vertical **sub-guide** decompositions.
 
 ```mermaid
 flowchart TD

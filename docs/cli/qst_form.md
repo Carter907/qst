@@ -4,7 +4,9 @@ zip a knowledge graph directory into the .kng archive file format
 
 ### Synopsis
 
-Validates the formatting constraints of the knowledge graph and packages it losslessly into a compressed .kng archive.
+Validates the knowledge graph and packages it into a compressed .kng archive.
+The archive holds the manifest, guides, images, diagrams, practice questions, quizzes and curriculums.
+Other files are left out and listed. Hidden files, public/ and other .kng files are left out without being listed.
 
 ```
 qst form [directory] [flags]
@@ -32,5 +34,5 @@ qst form my_knowledge -o dist/bundle.kng
 
 ### SEE ALSO
 
-* [qst](qst.md)	 - A lossless compression and formatting tool for knowledge
+* [qst](qst.md)	 - Create, check and share knowledge graphs written in Markdown
 

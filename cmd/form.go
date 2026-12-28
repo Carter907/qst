@@ -10,10 +10,15 @@ import (
 
 var formOutput string
 
+// maxLeftOutShown limits how many left-out files form lists by name.
+const maxLeftOutShown = 20
+
 var formCmd = &cobra.Command{
 	Use:   "form [directory]",
 	Short: "zip a knowledge graph directory into the .kng archive file format",
-	Long:  `Validates the formatting constraints of the knowledge graph and packages it losslessly into a compressed .kng archive.`,
+	Long: `Validates the knowledge graph and packages it into a compressed .kng archive.
+The archive holds the manifest, guides, images, diagrams, practice questions, quizzes and curriculums.
+Other files are left out and listed. Hidden files, public/ and other .kng files are left out without being listed.`,
 	Example: `# From a directory
 qst form my_knowledge
 
@@ -54,11 +59,26 @@ qst form my_knowledge -o dist/bundle.kng`,
 			outPath = baseName + ".kng"
 		}
 
-		if err := graph.ArchiveGraph(dir, outPath); err != nil {
+		leftOut, err := graph.ArchiveGraph(dir, outPath)
+		if err != nil {
 			return fmt.Errorf("Error archiving graph: %w", err)
 		}
 
 		cmd.Printf("Successfully packaged %d guides into %s\n", len(guides), outPath)
+		if len(leftOut) > 0 {
+			noun := "files that aren't"
+			if len(leftOut) == 1 {
+				noun = "file that isn't"
+			}
+			cmd.Printf("Left out %d %s part of the graph:\n", len(leftOut), noun)
+			shown := leftOut[:min(len(leftOut), maxLeftOutShown)]
+			for _, name := range shown {
+				cmd.Printf("  %s\n", name)
+			}
+			if more := len(leftOut) - len(shown); more > 0 {
+				cmd.Printf("  ...and %d more\n", more)
+			}
+		}
 		return nil
 	}),
 }

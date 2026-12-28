@@ -42,5 +42,5 @@ qst build . --out ./public --offline --vendor-dir /path/to/vendor
 
 ### SEE ALSO
 
-* [qst](qst.md)	 - A lossless compression and formatting tool for knowledge
+* [qst](qst.md)	 - Create, check and share knowledge graphs written in Markdown
 

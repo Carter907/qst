@@ -278,7 +278,7 @@ func TestDevServerKngArchive(t *testing.T) {
 	srcDir := createTestGraphDir(t)
 	kngPath := filepath.Join(t.TempDir(), "test.kng")
 
-	if err := graph.ArchiveGraph(srcDir, kngPath); err != nil {
+	if _, err := graph.ArchiveGraph(srcDir, kngPath); err != nil {
 		t.Fatalf("failed to create .kng archive: %v", err)
 	}
 

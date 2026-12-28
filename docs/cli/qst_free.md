@@ -4,7 +4,7 @@ Unzip a .kng file so you can read or edit the knowledge graph
 
 ### Synopsis
 
-Free is how you start learning new knowledge. Unzipped archives are placed in a directory with the same name as the file (or a specified destination). All markdown guides, manifests, and assets are losslessly decompressed.
+Free is how you start learning new knowledge. Unzipped archives are placed in a directory with the same name as the file (or a specified destination). Every file in the archive is restored.
 
 ```
 qst free <archive.kng> [destination] [flags]
@@ -30,5 +30,5 @@ qst free my-graph.kng -o custom_dir
 
 ### SEE ALSO
 
-* [qst](qst.md)	 - A lossless compression and formatting tool for knowledge
+* [qst](qst.md)	 - Create, check and share knowledge graphs written in Markdown
 

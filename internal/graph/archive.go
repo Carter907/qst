@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 )
 
@@ -49,19 +50,24 @@ func isStudyFile(relPath string) bool {
 }
 
 // ArchiveGraph packages all markdown guides, manifests, study files, and supporting assets into a compressed .kng zip archive.
-func ArchiveGraph(dirPath string, outputPath string) error {
+// It returns the files it left out, apart from hidden files, build output and other archives.
+func ArchiveGraph(dirPath string, outputPath string) (leftOut []string, err error) {
 	outDir := filepath.Dir(outputPath)
 	if outDir != "." && outDir != "" {
 		if err := os.MkdirAll(outDir, 0o755); err != nil {
-			return err
+			return nil, err
 		}
 	}
 
 	outFile, err := os.Create(outputPath)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer func() { _ = outFile.Close() }()
+	outInfo, err := outFile.Stat()
+	if err != nil {
+		return nil, err
+	}
 
 	w := zip.NewWriter(outFile)
 	defer func() { _ = w.Close() }()
@@ -84,13 +90,22 @@ func ArchiveGraph(dirPath string, outputPath string) error {
 
 		// Skip hidden directories and build outputs like public/
 		if info.IsDir() {
-			if IsIgnoredDir(info.Name()) {
+			if strings.HasPrefix(info.Name(), ".") || info.Name() == "public" {
 				return filepath.SkipDir
 			}
 			return nil
 		}
 
-		if !shouldArchiveEntry(rel, info) {
+		// The archive itself may be inside the graph
+		if os.SameFile(info, outInfo) {
+			return nil
+		}
+
+		parents := strings.Split(filepath.ToSlash(filepath.Dir(rel)), "/")
+		if slices.ContainsFunc(parents, func(d string) bool { return d != "." && IsIgnoredDir(d) }) || !shouldArchiveEntry(rel, info) {
+			if !strings.HasPrefix(info.Name(), ".") && !strings.EqualFold(filepath.Ext(rel), ".kng") {
+				leftOut = append(leftOut, filepath.ToSlash(rel))
+			}
 			return nil
 		}
 
@@ -118,7 +133,7 @@ func ArchiveGraph(dirPath string, outputPath string) error {
 		return err
 	})
 
-	return err
+	return leftOut, err
 }
 
 // UnarchiveGraph unpacks all guides, manifests, and assets from a .kng zip archive into destDir.

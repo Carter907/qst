@@ -131,5 +131,5 @@ When adding or modifying Cobra commands in [`cmd/`](file:///home/speer/Code/gola
 When working with graph archives ([`internal/graph/archive.go`](file:///home/speer/Code/golang/qst/internal/graph/archive.go)):
 - Package files losslessly using `zip.Deflate`.
 - Normalize zip entry path separators using `filepath.ToSlash(relPath)` for cross-platform compatibility.
-- Ensure `manifest.yaml`, diagrams (`.mmd`), and images are preserved while ignoring `public/`, hidden files (`.*`), and `.kng` files.
+- Ensure `manifest.yaml`, diagrams (`.mmd`), images, and study files (`items.yaml`, `quizzes/`, `curriculums/`) are preserved while ignoring `public/`, hidden files (`.*`), and `.kng` files. `qst form` must list anything else it leaves out.
 - Always enforce path validation (`strings.HasPrefix`) in `UnarchiveGraph` to prevent Zip Slip directory traversal vulnerabilities.

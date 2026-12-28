@@ -25,4 +25,4 @@ In `validator.go`, `ValidateGraph` enforces the structural grammar of a `qst` kn
 
 ## 3. Inverted Indexing, DAG Analytics, and `.kng` Archiving
 
-To support fast reverse queries and portable distribution, `BuildIndex` (`index.go`) constructs an in-memory `GraphIndex` of incoming `Dependents`, `ParentGuides`, `Tours`, and vertex degrees alongside memoized path analytics (`LongestPrerequisiteChain`, `MaxSubguideDepth` in `analytics.go`). Finally, `ArchiveGraph` and `UnarchiveGraph` (`archive.go`) losslessly package and extract `.kng` Deflate zip bundles with cross-platform path normalization and Zip Slip directory traversal protection.
+To support fast reverse queries and portable distribution, `BuildIndex` (`index.go`) constructs an in-memory `GraphIndex` of incoming `Dependents`, `ParentGuides`, `Tours`, and vertex degrees alongside memoized path analytics (`LongestPrerequisiteChain`, `MaxSubguideDepth` in `analytics.go`). Finally, `ArchiveGraph` and `UnarchiveGraph` (`archive.go`) package and extract `.kng` Deflate zip bundles with cross-platform path normalization and Zip Slip directory traversal protection.
