@@ -660,3 +660,24 @@ func TestValidateGraphReportsTheSameErrorEveryTime(t *testing.T) {
 		}
 	}
 }
+
+func TestValidateGraphRejectsNamesThatDifferByCase(t *testing.T) {
+	tests := []struct {
+		names []string
+		want  string
+	}{
+		{[]string{"Limits", "limits"}, "guide names 'Limits' and 'limits' differ only by case: found in Limits.md and limits.md"},
+		{[]string{"éclair", "Other", "Éclair"}, "guide names 'Éclair' and 'éclair' differ only by case"},
+		{[]string{"Limits", "Limits 2", "Limit"}, ""},
+	}
+	for _, tt := range tests {
+		guides := make(map[string]Guide)
+		for _, name := range tt.names {
+			guides[name] = Guide{ID: name, Path: name + ".md", HasContent: true, Metadata: GuideMetadata{Scope: "definition"}}
+		}
+		err := ValidateGraph(guides, Manifest{Scopes: []string{"definition"}})
+		if tt.want == "" && err != nil || tt.want != "" && (err == nil || !strings.Contains(err.Error(), tt.want)) {
+			t.Errorf("%v: got %v, want %q", tt.names, err, tt.want)
+		}
+	}
+}

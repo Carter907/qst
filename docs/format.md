@@ -54,7 +54,7 @@ Tags are subjects or topic descriptors that summarize the content of the entire 
 
 ### Title
 
-The title of a guide is defined by its file name (excluding the `.md` extension).
+The title of a guide is defined by its file name (excluding the `.md` extension). Each title must be unique in the graph, even across folders, and titles can't differ only by case.
 
 ### Body Formatting & Rich Content
 

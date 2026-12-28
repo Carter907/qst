@@ -119,6 +119,9 @@ func ValidateGraph(guides map[string]Guide, config Manifest) error {
 	if err := validateCredits(config); err != nil {
 		return err
 	}
+	if err := validateNames(guides); err != nil {
+		return err
+	}
 	if err := validateTours(guides, config); err != nil {
 		return err
 	}
@@ -130,6 +133,19 @@ func ValidateGraph(guides map[string]Guide, config Manifest) error {
 		}
 	}
 	return CheckAcyclic(guides)
+}
+
+// validateNames rejects names that differ only by case. macOS and Windows treat them as the same file.
+func validateNames(guides map[string]Guide) error {
+	seen := make(map[string]string, len(guides))
+	for _, id := range slices.Sorted(maps.Keys(guides)) {
+		lower := strings.ToLower(id)
+		if first, exists := seen[lower]; exists {
+			return fmt.Errorf("guide names '%s' and '%s' differ only by case: found in %s and %s", first, id, guides[first].Path, guides[id].Path)
+		}
+		seen[lower] = id
+	}
+	return nil
 }
 
 func validateTours(guides map[string]Guide, config Manifest) error {

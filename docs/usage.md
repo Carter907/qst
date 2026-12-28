@@ -200,7 +200,8 @@ qst validate
 3. **Reference Integrity**: Verifies that all prerequisites and subguides reference existing files.
 4. **Segments**: Checks that every subguide has a segment, that it matches the guide's text, and that segments don't overlap.
 5. **Manifest Rules**: Applies `relaxed_subguides`, `require_subguides` and `strict_coverage`, and checks that tours list existing guides. It doesn't report missing manifest properties.
-6. **Study Files**: Checks that `items.yaml`, quizzes and curriculums can be read, and warns about names in them that don't match any guide.
+6. **Names**: Checks that no two guides have the same name, even if the case differs.
+7. **Study Files**: Checks that `items.yaml`, quizzes and curriculums can be read, and warns about names in them that don't match any guide.
 
 If any error is found, `qst validate` outputs actionable diagnostic messages and exits with code 1 for CI/CD integration. Warnings don't change the exit code, because a curriculum can list guides you haven't written yet, and `qst delete` keeps questions about a deleted guide.
 
