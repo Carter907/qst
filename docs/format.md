@@ -2,6 +2,15 @@
 
 Knowledge graphs are archived into `.kng` files which are zip archives containing markdown files (`.md`) denoted as "Guides". These guides have a particular format that makes them ideal for housing and structuring knowledge in a Directed Acyclic Graph (DAG). Guides can be located at the root of the knowledge graph or organized cleanly into nested subdirectories (e.g. `subtopic/Guide.md`).
 
+## Guide Files
+
+A guide is any file whose name ends in `.md`, in lowercase, except:
+- hidden files, and anything in a hidden folder. Their names start with `.`
+- anything in a folder named `public`, `node_modules`, `assets` or `vendor`, at any depth
+- anything in the top-level `quizzes/` and `curriculums/`, which hold [study files](#study-files)
+
+Every tool that reads a graph should follow this rule. [`guide_files.json`](../internal/graph/testdata/guide_files.json) lists example paths, so that other tools can test against them.
+
 ## Guide Metadata
 
 These guides require a YAML frontmatter that carries their metadata. When formatting these markdown files you should make sure all fields specified below are included.

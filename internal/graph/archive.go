@@ -31,7 +31,7 @@ func shouldArchiveEntry(relPath string, info os.FileInfo) bool {
 		return false
 	}
 
-	return ext == ".md" || IsStaticAssetExt(ext) || isStudyFile(relPath)
+	return IsGuidePath(relPath) || IsStaticAssetExt(ext) || isStudyFile(relPath)
 }
 
 // isStudyFile reports whether a file in a graph holds practice questions, quizzes or curriculums.
@@ -50,7 +50,7 @@ func isStudyFile(relPath string) bool {
 }
 
 // ArchiveGraph packages all markdown guides, manifests, study files, and supporting assets into a compressed .kng zip archive.
-// It returns the files it left out, apart from hidden files, build output and other archives.
+// It returns the files it left out, apart from hidden files, build output, node_modules and other archives.
 func ArchiveGraph(dirPath string, outputPath string) (leftOut []string, err error) {
 	outDir := filepath.Dir(outputPath)
 	if outDir != "." && outDir != "" {
@@ -88,9 +88,9 @@ func ArchiveGraph(dirPath string, outputPath string) (leftOut []string, err erro
 			return nil
 		}
 
-		// Skip hidden directories and build outputs like public/
+		// Skip hidden directories, build outputs like public/ and installed packages
 		if info.IsDir() {
-			if strings.HasPrefix(info.Name(), ".") || info.Name() == "public" {
+			if strings.HasPrefix(info.Name(), ".") || info.Name() == "public" || info.Name() == "node_modules" {
 				return filepath.SkipDir
 			}
 			return nil

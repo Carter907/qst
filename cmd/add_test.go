@@ -164,3 +164,20 @@ func TestAddCommand(t *testing.T) {
 		t.Errorf("expected exit code 1 and unclosed delimiter error, got %d, out: %s", exitCode, out)
 	}
 }
+
+func TestAddRejectsIgnoredFolders(t *testing.T) {
+	dir := setupTestGraph(t)
+	for _, name := range []string{"quizzes/New", "algebra/public/New", ".hidden/New"} {
+		path := filepath.Join(dir, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		out, exitCode, _ := executeCommandWithExit("add", name, "-d", dir, "--scope", "definition")
+		if exitCode != 1 || !strings.Contains(out, "can't be a guide") {
+			t.Errorf("add %s: exit code %d, output:\n%s", name, exitCode, out)
+		}
+		if _, err := os.Stat(path + ".md"); err == nil {
+			t.Errorf("add %s wrote a file", name)
+		}
+	}
+}

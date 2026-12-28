@@ -910,3 +910,29 @@ func TestBuildSite_RepeatedBuildsMatch(t *testing.T) {
 		}
 	}
 }
+
+func TestBuildSite_SkipsNotesInStudyFolders(t *testing.T) {
+	src, out := t.TempDir(), filepath.Join(t.TempDir(), "site")
+	for name, content := range map[string]string{
+		"manifest.yaml":     "title: Test\nscopes: [definition]\n",
+		"Guide.md":          "---\nscope: definition\n---\n# Guide\n",
+		"quizzes/README.md": "# Notes\n",
+		"quizzes/shape.svg": "<svg/>",
+	} {
+		path := filepath.Join(src, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := BuildSite(src, out); err != nil {
+		t.Fatal(err)
+	}
+	for name, want := range map[string]bool{"Guide.html": true, "quizzes/shape.svg": true, "quizzes/README.html": false} {
+		if _, err := os.Stat(filepath.Join(out, filepath.FromSlash(name))); (err == nil) != want {
+			t.Errorf("%s exists = %v, want %v", name, err == nil, want)
+		}
+	}
+}

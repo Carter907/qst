@@ -78,6 +78,10 @@ qst add "Memory Layout" --dir my_graph/ --scope definition --body "How a program
 			}
 		}
 
+		if !isGuideFile(dir, filename) {
+			return fmt.Errorf("Error: %s can't be a guide, because the graph ignores hidden files and folders such as public, assets and quizzes", filename)
+		}
+
 		config, err := graph.ParseConfig(dir)
 		if err != nil {
 			return fmt.Errorf("Failed to load manifest.yaml config: %w", err)

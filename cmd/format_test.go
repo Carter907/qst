@@ -196,3 +196,24 @@ func TestFormatCommandTargetsAndErrors(t *testing.T) {
 		t.Errorf("expected GuideC scope 'description', got %q", gC.Metadata.Scope)
 	}
 }
+
+func TestFormatLeavesNotesInStudyFolders(t *testing.T) {
+	dir := setupTestGraph(t)
+	for _, name := range []string{"quizzes/README.md", "algebra/quizzes/Tests.md"} {
+		path := filepath.Join(dir, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte("# Notes\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	for _, args := range [][]string{{"-d", dir}, {filepath.Join(dir, "quizzes")}, {filepath.Join(dir, "algebra")}} {
+		out, exitCode, _ := executeCommandWithExit(append([]string{"format", "--dry-run"}, args...)...)
+		wantTests := !strings.HasSuffix(args[0], "quizzes")
+		if exitCode != 0 || strings.Contains(out, "README.md") || strings.Contains(out, "Tests.md") != wantTests {
+			t.Errorf("format %v: exit code %d, output:\n%s", args, exitCode, out)
+		}
+	}
+}

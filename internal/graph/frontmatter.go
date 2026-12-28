@@ -158,7 +158,8 @@ func PrependFrontmatterInPlace(path string, meta GuideMetadata) error {
 }
 
 // WalkMarkdownFiles recursively collects all non-hidden .md files under root,
-// skipping directories matched by IsIgnoredDir, and returns them sorted.
+// skipping directories matched by IsIgnoredDir, and returns them sorted. root can be any folder in a
+// graph, so use IsGuidePath to leave out the files that aren't guides.
 func WalkMarkdownFiles(root string) ([]string, error) {
 	cleanDir := filepath.Clean(root)
 	if _, err := os.Stat(cleanDir); err != nil {

@@ -58,7 +58,7 @@ qst format -i`,
 
 		defaultTags := parseCSVOrSlice(formatTags)
 
-		targets, err := collectFormatTargets(cmd, args)
+		targets, err := collectFormatTargets(cmd, args, graphDir)
 		if err != nil {
 			return err
 		}
@@ -158,13 +158,19 @@ func resolveFormatGraphDir(cmd *cobra.Command, args []string) string {
 
 // collectFormatTargets resolves positional file/directory arguments (or the graph/current directory
 // when no positional arguments are given) into a deduplicated, sorted list of .md files.
-func collectFormatTargets(cmd *cobra.Command, args []string) ([]string, error) {
+// Files found in a directory are left out if the graph in graphDir wouldn't count them as guides.
+func collectFormatTargets(cmd *cobra.Command, args []string, graphDir string) ([]string, error) {
+	walk := func(dir string) ([]string, error) {
+		files, err := graph.WalkMarkdownFiles(dir)
+		return slices.DeleteFunc(files, func(f string) bool { return !isGuideFile(graphDir, f) }), err
+	}
+
 	if len(args) == 0 {
 		targetDir := "."
 		if cmd.Flags().Changed("dir") {
 			targetDir = formatDir
 		}
-		return graph.WalkMarkdownFiles(targetDir)
+		return walk(targetDir)
 	}
 
 	seen := make(map[string]bool)
@@ -196,7 +202,7 @@ func collectFormatTargets(cmd *cobra.Command, args []string) ([]string, error) {
 			return nil, fmt.Errorf("Error: target path '%s' does not exist: %w", arg, err)
 		}
 		if info.IsDir() {
-			walked, walkErr := graph.WalkMarkdownFiles(resolvedArg)
+			walked, walkErr := walk(resolvedArg)
 			if walkErr != nil {
 				return nil, fmt.Errorf("Error walking %s: %w", resolvedArg, walkErr)
 			}

@@ -85,7 +85,7 @@ Calculus/
     ├── Derivatives.md
     └── Power Rule.md
 ```
-`qst` parses directory trees recursively, ignoring hidden directories and any named `public`, `vendor` or `assets`.
+`qst` parses directory trees recursively, ignoring hidden directories and any named `public`, `node_modules`, `vendor` or `assets`. Markdown files in the top-level `quizzes/` and `curriculums/` aren't guides either. See [File Format](format.md#guide-files) for the exact rule.
 
 ### Rich Content: Mathematics & Diagrams
 Guides support standard GitHub Flavored Markdown (GFM) along with academic enhancements:
@@ -264,7 +264,7 @@ A `.kng` package is a zip archive holding the manifest, all markdown guides, dia
 
 It also includes the study files that Quest uses: `items.yaml` and the YAML files in `quizzes/` and `curriculums/`. These can hold answers. Curriculum materials in hidden folders, such as `.materials/`, are left out.
 
-`qst form` lists any other files it leaves out, such as PDFs, code files, and anything in folders named `assets` or `vendor`. Hidden files, `public/` and other `.kng` files are left out without being listed.
+`qst form` lists any other files it leaves out, such as PDFs, code files, and anything in folders named `assets` or `vendor`. Hidden files, `public/`, `node_modules/` and other `.kng` files are left out without being listed.
 
 ### Extracting (`qst free`)
 To unpack a `.kng` package into an editable knowledge graph directory:

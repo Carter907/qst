@@ -6,7 +6,7 @@ zip a knowledge graph directory into the .kng archive file format
 
 Validates the knowledge graph and packages it into a compressed .kng archive.
 The archive holds the manifest, guides, images, diagrams, practice questions, quizzes and curriculums.
-Other files are left out and listed. Hidden files, public/ and other .kng files are left out without being listed.
+Other files are left out and listed. Hidden files, public/, node_modules/ and other .kng files are left out without being listed.
 
 ```
 qst form [directory] [flags]

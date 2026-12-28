@@ -183,6 +183,9 @@ func BuildSiteWithOptions(opts BuildOptions) error {
 			if err != nil {
 				return err
 			}
+			if !graph.IsGuidePath(relPath) {
+				return nil
+			}
 
 			baseName := filepath.Base(relPath)
 			adjustedRel := relPath

@@ -70,6 +70,21 @@ func resolveGuideAndDir(cmd *cobra.Command, rawGuide string, currentDir *string)
 	return cleanName
 }
 
+// isGuideFile reports whether the graph in graphDir would count a file as a guide. Files outside the graph
+// aren't its concern, so they pass.
+func isGuideFile(graphDir, path string) bool {
+	absDir, dirErr := filepath.Abs(graphDir)
+	absPath, pathErr := filepath.Abs(path)
+	if dirErr != nil || pathErr != nil {
+		return true
+	}
+	rel, err := filepath.Rel(absDir, absPath)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return true
+	}
+	return graph.IsGuidePath(rel)
+}
+
 // cleanGuideList cleans each guide name in the provided slice.
 func cleanGuideList(rawGuides []string) []string {
 	if rawGuides == nil {

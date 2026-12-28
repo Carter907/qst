@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 
 	yaml "gopkg.in/yaml.v3"
@@ -76,7 +77,18 @@ func extractFrontmatter(content []byte) (*frontmatterParts, error) {
 // IsIgnoredDir returns true if a directory name should be skipped during graph traversal,
 // archiving, static site generation, or file watching.
 func IsIgnoredDir(name string) bool {
-	return strings.HasPrefix(name, ".") || name == "public" || name == "vendor" || name == "assets"
+	return strings.HasPrefix(name, ".") || name == "public" || name == "node_modules" || name == "vendor" || name == "assets"
+}
+
+// IsGuidePath reports whether a file is a guide, given its path relative to the graph. docs/format.md
+// defines the rule, and testdata/guide_files.json has a case for each part of it.
+func IsGuidePath(relPath string) bool {
+	parts := strings.Split(filepath.ToSlash(relPath), "/")
+	folders, name := parts[:len(parts)-1], parts[len(parts)-1]
+	if len(folders) > 0 && (folders[0] == "quizzes" || folders[0] == "curriculums") {
+		return false
+	}
+	return !slices.ContainsFunc(folders, IsIgnoredDir) && !strings.HasPrefix(name, ".") && filepath.Ext(name) == ".md"
 }
 
 // IsStaticAssetExt returns true if the file extension is a supported diagram or media asset.
@@ -121,6 +133,9 @@ func ParseGraphLenient(dirPath string) (ParseResult, error) {
 	var parseErrs []ParseError
 
 	for _, path := range files {
+		if rel, err := filepath.Rel(dirPath, path); err != nil || !IsGuidePath(rel) {
+			continue
+		}
 		baseName := filepath.Base(path)
 		id := strings.TrimSuffix(baseName, filepath.Ext(baseName))
 
