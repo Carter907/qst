@@ -19,6 +19,9 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Check the tag
+        run: ./scripts/check-release-tag.sh "$GITHUB_REF_NAME"
+
       - name: Set up Go
         uses: actions/setup-go@v6
         with:
@@ -37,6 +40,8 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # A release can share its commit with its last release candidate.
+          GORELEASER_CURRENT_TAG: ${{ github.ref_name }}
 
       - name: Attest build provenance
         uses: actions/attest@v4
