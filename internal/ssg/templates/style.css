@@ -654,6 +654,7 @@ tr:nth-child(even) td {
   margin-top: 8px;
 }
 
+.home-subjects,
 .home-credits {
   font-size: 0.875em;
   color: #4b5563;

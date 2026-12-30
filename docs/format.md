@@ -109,7 +109,7 @@ title: Calculus Foundations
 subjects: [Mathematics]
 ```
 
-Subjects become public when you share the graph.
+Sites made with `qst build` show them on the home page, under the description. Subjects become public when you share the graph or its site.
 
 #### `authors`
 

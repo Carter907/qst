@@ -54,6 +54,7 @@ type PageData struct {
 type IndexPageData struct {
 	Title        string
 	Description  string
+	Subjects     []string
 	Authors      string
 	License      graph.License
 	RelativeRoot string
@@ -622,6 +623,7 @@ func BuildSiteWithOptions(opts BuildOptions) error {
 	indexData := IndexPageData{
 		Title:        config.Title,
 		Description:  config.Description,
+		Subjects:     config.Subjects,
 		Authors:      joinNames(config.Authors),
 		License:      graph.ResolveLicense(config.License),
 		RelativeRoot: "",
