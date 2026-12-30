@@ -59,6 +59,7 @@ type IndexPageData struct {
 	RelativeRoot string
 	Sidebar      SidebarData
 	Scopes       []SyllabusScopeSection
+	Sources      []graph.Source
 }
 
 type guideFile struct {
@@ -626,6 +627,7 @@ func BuildSiteWithOptions(opts BuildOptions) error {
 		RelativeRoot: "",
 		Sidebar:      indexSidebar,
 		Scopes:       syllabusScopes,
+		Sources:      config.Sources,
 	}
 
 	idxOutPath := filepath.Join(outDir, "index.html")

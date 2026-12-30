@@ -46,6 +46,6 @@ func validateSources(config Manifest) error {
 // isWebURL reports whether text is a complete web address. Sites turn it into a link, so other
 // schemes, such as javascript:, aren't safe.
 func isWebURL(text string) bool {
-	parsed, err := url.Parse(strings.TrimSpace(text))
+	parsed, err := url.Parse(text)
 	return err == nil && (parsed.Scheme == "http" || parsed.Scheme == "https") && parsed.Hostname() != ""
 }

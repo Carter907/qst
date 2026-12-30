@@ -61,4 +61,19 @@
   {{ end }}
 </section>
 {{ end }}
+
+{{ if .Sources }}
+<section class="sources-section">
+  <h2 class="syllabus-main-title">Based on</h2>
+  <ul class="sources-list">
+    {{ range .Sources }}
+    <li>
+      <div class="source-title">{{ if .URL }}<a href="{{ .URL }}" rel="noopener noreferrer">{{ .Title }}</a>{{ else }}{{ .Title }}{{ end }}</div>
+      {{ if .By }}<div class="source-detail">{{ .By }}</div>{{ end }}
+      {{ if .Note }}<div class="source-detail">{{ .Note }}</div>{{ end }}
+    </li>
+    {{ end }}
+  </ul>
+</section>
+{{ end }}
 {{ end }}

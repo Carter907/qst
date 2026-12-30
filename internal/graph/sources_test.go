@@ -39,6 +39,7 @@ func TestValidateSources(t *testing.T) {
 		{"no scheme", withURL("example.com/book"), invalidURL},
 		{"no host", withURL("https://"), invalidURL},
 		{"blank url", withURL(" "), invalidURL},
+		{"space before url", withURL(" https://example.com"), invalidURL},
 	}
 
 	for _, tt := range tests {

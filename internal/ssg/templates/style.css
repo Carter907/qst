@@ -664,6 +664,27 @@ tr:nth-child(even) td {
   margin-top: 24px;
 }
 
+.sources-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sources-list li {
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+
+.source-title {
+  font-weight: 600;
+  color: #111827;
+}
+
+.source-detail {
+  font-size: 0.92em;
+  color: #4b5563;
+}
+
 .syllabus-main-title {
   font-size: 1.35em;
   font-weight: 600;

@@ -135,7 +135,7 @@ sources:
     url: https://example.com/calculus
 ```
 
-Sources become public when you share the graph. For a private file, such as a PDF of a textbook, name the work and leave out where the file is.
+Sites made with `qst build` list them on the home page, after the guides. Sources become public when you share the graph or its site. For a private file, such as a PDF of a textbook, name the work and leave out where the file is.
 
 ### Categories
 
