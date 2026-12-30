@@ -50,7 +50,18 @@ How much content is covered in a guide; how many concepts or things were explain
 
 ### Tags
 
-Tags are subjects or topic descriptors that summarize the content of the entire guide.
+Tags name the topics that a guide is about, so that readers can find other guides on the same topic. Write them in lowercase with hyphens between words, and reuse the graph's existing tags where they fit. `qst tag list` shows them all.
+
+```yaml
+tags: [functions, rates-of-change]
+```
+
+Leave out anything that isn't a topic of the guide:
+- **The subject of the whole graph**, such as `calculus` in a calculus graph, because every guide would have it. The graph's title says it, and [`subjects`](#subjects) names the broader field.
+- **Chapters and parts**, such as `chapter-1`. Use [tours](#tours) or curriculums, which also keep the order.
+- **The kind of guide**, such as `definition` or `overview`. Use [`scope`](#scope) or the title.
+
+These are recommendations. `qst validate` accepts any tag.
 
 ### Title
 

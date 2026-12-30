@@ -57,7 +57,7 @@ Guides are individual Markdown files containing frontmatter and instructional co
 
 ### Adding a New Guide
 ```sh
-qst add "Limits" --scope definition --tags math,calculus
+qst add "Limits" --scope definition --tags functions,approximation
 ```
 
 This creates `Limits.md` with structured YAML frontmatter and placeholder text to replace with your own:
@@ -68,8 +68,8 @@ prerequisites: []
 sub_guides: []
 scope: definition
 tags:
-    - math
-    - calculus
+    - functions
+    - approximation
 ---
 
 ## Limits

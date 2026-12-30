@@ -51,10 +51,10 @@ qst new Calculus
 cd Calculus
 
 # 2. Add your first guide
-qst add "Limits" --scope definition --tags math,calculus
+qst add "Limits" --scope definition --tags functions,approximation
 
 # 3. Add a dependent guide and link prerequisites
-qst add "Derivatives" --scope definition --tags math,calculus
+qst add "Derivatives" --scope definition --tags functions,rates-of-change
 qst link "Derivatives" --prereq "Limits"
 
 # 4. Check graph structure and verify acyclicity
