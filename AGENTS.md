@@ -90,6 +90,9 @@ go test -count=1 ./...
 4. **Atomic Commits**:
    Keep commits focused by subsystem (`cmd/`, `internal/graph/`, `internal/ssg/`, `docs/cli/`). Do not bundle unrelated features together.
 
+5. **Versions & Releases**:
+   Follow [`docs/versioning.md`](docs/versioning.md) when choosing a version number, marking a breaking change or tagging a release. When adding a manifest format, also update the table in [`docs/format.md`](docs/format.md#format-version). Only tag a release when the user asks.
+
 ---
 
 ## 3. Knowledge Graph Constraints & Examples

@@ -83,12 +83,12 @@ At the root of all knowledge graphs is a `manifest.yaml` file (or fallback `ques
 
 The version of this file format that the graph uses, as a whole number. A manifest without `format` is read as version 1.
 
-| Version | Adds |
-|---|---|
-| `1` | The original format |
-| `2` | `authors` and `license` |
-| `3` | `sources` |
-| `4` | `subjects` |
+| Version | Adds | First `qst` version | First `quest` version |
+|---|---|---|---|
+| `1` | The original format | Any | Any |
+| `2` | `authors` and `license` | v0.1.0-rc5 | v0.1.0 |
+| `3` | `sources` | v0.1.0-rc6 | v0.3.0 |
+| `4` | `subjects` | v0.1.0 | v0.4.0 |
 
 Use the lowest version that covers the fields in the manifest, so that older versions of `qst` can still open the graph. `qst new` starts at version 1. Using a field from a later version is a validation error.
 
