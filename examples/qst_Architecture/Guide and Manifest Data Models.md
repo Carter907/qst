@@ -52,6 +52,7 @@ type Manifest struct {
 	Description      string       `yaml:"description"`
 	Authors          []string     `yaml:"authors,omitempty,flow"`
 	License          string       `yaml:"license,omitempty"`
+	Sources          []Source     `yaml:"sources,omitempty"`
 	Scopes           []string     `yaml:"scopes"`
 	RelaxedSubguides bool         `yaml:"relaxed_subguides"`
 	StrictCoverage   bool         `yaml:"strict_coverage"`

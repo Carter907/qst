@@ -37,6 +37,7 @@ func TestManifestFormat(t *testing.T) {
 		{"missing", "", 0, ""},
 		{"current", "format: 1\n", 1, ""},
 		{"credits", "format: 2\n", 2, ""},
+		{"sources", "format: 3\n", 3, ""},
 		{"newer", tooNew, 0, newer},
 		{"newer with a field that changed type", tooNew + "strict_coverage: {level: high}\n", 0, newer},
 		{"zero", "format: 0\n", 0, invalid},

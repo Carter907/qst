@@ -76,6 +76,7 @@ The version of this file format that the graph uses, as a whole number. A manife
 |---|---|
 | `1` | The original format |
 | `2` | `authors` and `license` |
+| `3` | `sources` |
 
 Use the lowest version that covers the fields in the manifest, so that older versions of `qst` can still open the graph. `qst new` starts at version 1. Using a field from a later version is a validation error.
 
@@ -112,6 +113,29 @@ license: CC-BY-4.0
 ```
 
 Sites made with `qst build` show both on the home page. They become public when you share the graph or its site.
+
+#### `sources`
+
+An optional list of the works the graph is based on: the ones used to choose its topics, set their order or check facts. Requires `format: 3`. Put further reading in the guides instead.
+
+| Field | Contents |
+|---|---|
+| `title` | The name of the work. Required, and can't be repeated. |
+| `by` | Who made it, as one line of text |
+| `url` | A web address that starts with `http://` or `https://` |
+| `note` | How the graph uses it |
+
+```yaml
+format: 3
+sources:
+  - title: A First Course in Limits, 2nd edition
+    by: Ada Park and Ben Ruiz
+    note: Sets the topics and their order.
+  - title: Open Calculus Notes
+    url: https://example.com/calculus
+```
+
+Sources become public when you share the graph. For a private file, such as a PDF of a textbook, name the work and leave out where the file is.
 
 ### Categories
 

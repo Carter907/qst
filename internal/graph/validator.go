@@ -119,6 +119,9 @@ func ValidateGraph(guides map[string]Guide, config Manifest) error {
 	if err := validateCredits(config); err != nil {
 		return err
 	}
+	if err := validateSources(config); err != nil {
+		return err
+	}
 	if err := validateNames(guides); err != nil {
 		return err
 	}
