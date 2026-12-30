@@ -25,6 +25,7 @@ type Manifest struct {
 	Format           int          `yaml:"format,omitempty"`
 	Title            string       `yaml:"title"`
 	Description      string       `yaml:"description"`
+	Subjects         []string     `yaml:"subjects,omitempty,flow"`
 	Authors          []string     `yaml:"authors,omitempty,flow"`
 	License          string       `yaml:"license,omitempty"`
 	Sources          []Source     `yaml:"sources,omitempty"`

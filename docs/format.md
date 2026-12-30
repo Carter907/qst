@@ -77,6 +77,7 @@ The version of this file format that the graph uses, as a whole number. A manife
 | `1` | The original format |
 | `2` | `authors` and `license` |
 | `3` | `sources` |
+| `4` | `subjects` |
 
 Use the lowest version that covers the fields in the manifest, so that older versions of `qst` can still open the graph. `qst new` starts at version 1. Using a field from a later version is a validation error.
 
@@ -95,6 +96,20 @@ The name given to the entire knowledge graph.
 #### `description`
 
 A small description of whatever your knowledge graph seeks to explain.
+
+#### `subjects`
+
+An optional list of the fields that the graph as a whole belongs to, with the main one first. Requires `format: 4`. A graph can have up to three, and names can't be blank or repeated, even in a different case.
+
+Name broad fields, like the shelves of a library. The title and description say the rest. Any name works, but these keep graphs together: `Arts`, `Business`, `Computer Science`, `Data and AI`, `Education`, `Engineering`, `Health`, `History`, `Languages`, `Law`, `Mathematics`, `Philosophy`, `Programming`, `Science` and `Social Science`.
+
+```yaml
+format: 4
+title: Calculus Foundations
+subjects: [Mathematics]
+```
+
+Subjects become public when you share the graph.
 
 #### `authors`
 
