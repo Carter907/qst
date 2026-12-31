@@ -761,7 +761,7 @@ func LoadAll(
 }
 
 // List returns static summaries for all curriculums in <dirPath>/curriculums/.
-// Live progress is hydrated client-side in TypeScript (@qst/ui).
+// Live progress is hydrated client-side in TypeScript, by packages/qst-ui in the quest repository.
 func List(dirPath string) ([]CurriculumSummaryDTO, error) {
 	all, err := loadAllParsed(dirPath)
 	if err != nil {

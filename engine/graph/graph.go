@@ -396,7 +396,7 @@ func parseGuideFileTolerant(dirPath string, filePath string) (*GuideDetailDTO, *
 }
 
 // isIgnoredFolder reports whether nothing in a folder can be a guide, given its slash-separated path in the graph.
-// qst's docs/format.md defines the rule, and testdata/guide_files.json has a case for each part of it.
+// docs/format.md defines the rule, and testdata/guide_files.json has a case for each part of it.
 func isIgnoredFolder(relPath string) bool {
 	parts := strings.Split(relPath, "/")
 	if parts[0] == "quizzes" || parts[0] == "curriculums" {

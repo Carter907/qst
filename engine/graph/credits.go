@@ -14,7 +14,7 @@ type License struct {
 	URL  string
 }
 
-// knownLicenses maps lowercase SPDX IDs to the Creative Commons licenses. The qst CLI has the
+// knownLicenses maps lowercase SPDX IDs to the Creative Commons licenses. internal/graph has the
 // same list, so change both together.
 var knownLicenses = map[string]License{
 	"cc0-1.0":         {"CC0 1.0", "https://creativecommons.org/publicdomain/zero/1.0/"},

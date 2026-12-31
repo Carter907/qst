@@ -10,12 +10,13 @@ const subjectsFormat = 4
 
 // maxSubjects keeps subjects broad enough to group graphs by. Details belong in guide tags.
 //
-// The qst CLI has the same limit. To change it, also change MAX_SUBJECTS in packages/qst-editor/src/stores/graphHelpers.ts
-// and apps/site/src/catalog.ts, and "up to three" in write.go and instructions/graphs.md in apps/local/internal/mcpserver.
+// internal/graph has the same limit. To change it, also change these in the quest repository: MAX_SUBJECTS in
+// packages/qst-editor/src/stores/graphHelpers.ts and apps/site/src/catalog.ts, and "up to three" in write.go and
+// instructions/graphs.md in apps/local/internal/mcpserver.
 const maxSubjects = 3
 
-// subjectIssues checks the optional subjects field. Any name is allowed. The qst CLI has the same rules, so change
-// both together.
+// subjectIssues checks the optional subjects field. Any name is allowed. internal/graph has the same rules, so
+// change both together.
 func subjectIssues(m *GraphDTO) []ValidationIssueDTO {
 	if len(m.Subjects) == 0 {
 		return nil

@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// TestResolveSegmentDetailsSharedCases runs the cases shared with qst-ui's segments.test.ts.
+// TestResolveSegmentDetailsSharedCases runs the cases shared with segments.test.ts in the quest repository.
 func TestResolveSegmentDetailsSharedCases(t *testing.T) {
 	data, err := os.ReadFile("testdata/segments.json")
 	if err != nil {
