@@ -726,6 +726,10 @@ func ExecuteRename(dirPath string, snap *GraphSnapshot, plan *RenamePlan, newID 
 	if err != nil {
 		return nil, fmt.Errorf("failed to update manifest tours: %w", err)
 	}
+	guideFiles, err := editedGuides(plan.UpdatedGuides, plan.DirtyGuideIDs)
+	if err != nil {
+		return nil, err
+	}
 
 	// Rename file (handle case-only rename on case-insensitive filesystems cleanly via temp path).
 	if strings.EqualFold(plan.OldPath, plan.NewPath) && plan.OldPath != plan.NewPath {
@@ -743,15 +747,8 @@ func ExecuteRename(dirPath string, snap *GraphSnapshot, plan *RenamePlan, newID 
 		}
 	}
 
-	for _, id := range plan.DirtyGuideIDs {
-		g := plan.UpdatedGuides[id]
-		raw, err := SerializeGuide(g.Scope, g.Prerequisites, g.SubGuides, g.Tags, g.Body)
-		if err != nil {
-			return nil, fmt.Errorf("failed to serialize referencing guide %q: %w", id, err)
-		}
-		if err := atomicfile.Write(g.Path, []byte(raw)); err != nil {
-			return nil, fmt.Errorf("failed to write referencing guide %q: %w", id, err)
-		}
+	if err := atomicfile.WriteAll(guideFiles); err != nil {
+		return nil, err
 	}
 
 	if plan.ManifestDirty {
@@ -876,16 +873,13 @@ func ExecuteDelete(dirPath string, snap *GraphSnapshot, plan *DeletePlan) (*Grap
 	if err != nil {
 		return nil, fmt.Errorf("failed to update manifest tours: %w", err)
 	}
+	guideFiles, err := editedGuides(plan.UpdatedGuides, plan.DirtyGuideIDs)
+	if err != nil {
+		return nil, err
+	}
 
-	for _, id := range plan.DirtyGuideIDs {
-		g := plan.UpdatedGuides[id]
-		raw, err := SerializeGuide(g.Scope, g.Prerequisites, g.SubGuides, g.Tags, g.Body)
-		if err != nil {
-			return nil, fmt.Errorf("failed to serialize updated guide %q: %w", id, err)
-		}
-		if err := atomicfile.Write(g.Path, []byte(raw)); err != nil {
-			return nil, fmt.Errorf("failed to write updated guide %q: %w", id, err)
-		}
+	if err := atomicfile.WriteAll(guideFiles); err != nil {
+		return nil, err
 	}
 
 	if plan.ManifestDirty {

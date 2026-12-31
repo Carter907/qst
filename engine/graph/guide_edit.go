@@ -143,16 +143,38 @@ func editGuide(dirPath string, guideID string, change func(e *guideEdit) (bool, 
 	}
 
 	guide := e.guides[guideID]
-	data, err := replaceFrontmatter([]byte(guide.RawContent), GuideMetadata{
-		Prerequisites: guide.Prerequisites, SubGuides: guide.SubGuides, Scope: guide.Scope, Tags: guide.Tags,
-	})
+	data, err := editedGuide(guide)
 	if err != nil {
-		return fmt.Errorf("failed to edit %s: %w", guide.Path, err)
+		return err
 	}
 	if err := atomicfile.Write(guide.Path, data); err != nil {
 		return fmt.Errorf("failed to save guide file: %w", err)
 	}
 	return nil
+}
+
+// editedGuide returns the file of a guide with its current metadata. Everything but the frontmatter keeps its bytes.
+func editedGuide(guide GuideDetailDTO) ([]byte, error) {
+	data, err := replaceFrontmatter([]byte(guide.RawContent), GuideMetadata{
+		Prerequisites: guide.Prerequisites, SubGuides: guide.SubGuides, Scope: guide.Scope, Tags: guide.Tags,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("failed to edit %s: %w", guide.Path, err)
+	}
+	return data, nil
+}
+
+// editedGuides returns the new contents, by path, of the guides with these IDs. It writes nothing.
+func editedGuides(guides map[string]GuideDetailDTO, ids []string) (map[string][]byte, error) {
+	files := make(map[string][]byte, len(ids))
+	for _, id := range ids {
+		data, err := editedGuide(guides[id])
+		if err != nil {
+			return nil, err
+		}
+		files[guides[id].Path] = data
+	}
+	return files, nil
 }
 
 // requireGuide returns an error if the graph has no guide with this ID, or it has a problem.
