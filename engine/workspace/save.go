@@ -132,7 +132,7 @@ func allowSavedMaterials(dirPath string, curriculumID string, issues []graph.Val
 		}
 	}
 	for i, issue := range issues {
-		if issue.Code != "curriculum_invalid_material" {
+		if issue.Code != "curriculum_invalid_material" && issue.Code != "curriculum_missing_material" {
 			continue
 		}
 		for path := range paths {

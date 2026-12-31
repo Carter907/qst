@@ -171,7 +171,11 @@ func (c *checker) checkUnit(label string, unit rawUnit) {
 		if strings.TrimSpace(m.Path) == "" {
 			c.add("error", "curriculum_missing_field", "%s material %d: missing path", label, i+1)
 		} else if _, err := ValidateMaterialPath(c.dirPath, m.Path); err != nil {
-			c.add("error", "curriculum_invalid_material", "%s: material %q %s", label, m.Path, pathProblem(err))
+			code := "curriculum_invalid_material"
+			if errors.Is(err, fs.ErrNotExist) {
+				code = "curriculum_missing_material"
+			}
+			c.add("error", code, "%s: material %q %s", label, m.Path, pathProblem(err))
 		}
 	}
 }
