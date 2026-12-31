@@ -136,8 +136,8 @@ When adding or modifying Cobra commands in [`cmd/`](cmd/):
 
 ## 5. Archiving & Packaging Standards (`.kng`)
 
-When working with graph archives ([`internal/graph/archive.go`](internal/graph/archive.go)):
+When working with graph archives ([`engine/archive`](engine/archive/archive.go), and [`internal/graph/archive.go`](internal/graph/archive.go) for the commands that still use it):
 - Package files losslessly using `zip.Deflate`.
 - Normalize zip entry path separators using `filepath.ToSlash(relPath)` for cross-platform compatibility.
 - Ensure `manifest.yaml`, diagrams (`.mmd`), images, and study files (`items.yaml`, `quizzes/`, `curriculums/`) are preserved while ignoring `public/`, hidden files (`.*`), and `.kng` files. `qst form` must list anything else it leaves out.
-- Always enforce path validation (`strings.HasPrefix`) in `UnarchiveGraph` to prevent Zip Slip directory traversal vulnerabilities.
+- Always enforce path validation (`strings.HasPrefix`) when unpacking to prevent Zip Slip directory traversal vulnerabilities.

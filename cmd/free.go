@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Carter907/qst/internal/graph"
+	"github.com/Carter907/qst/engine/archive"
 	"github.com/spf13/cobra"
 )
 
@@ -43,7 +43,7 @@ qst free my-graph.kng -o custom_dir`,
 			return fmt.Errorf("Error creating directory: %w", err)
 		}
 
-		if err := graph.UnarchiveGraph(inputKng, destDir); err != nil {
+		if err := archive.Unpack(inputKng, destDir); err != nil {
 			return fmt.Errorf("Error unarchiving graph: %w", err)
 		}
 

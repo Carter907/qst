@@ -3,6 +3,7 @@ package graph
 import (
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"sort"
@@ -402,15 +403,27 @@ func isIgnoredFolder(relPath string) bool {
 	if parts[0] == "quizzes" || parts[0] == "curriculums" {
 		return true
 	}
-	return slices.ContainsFunc(parts, func(name string) bool {
-		return strings.HasPrefix(name, ".") || name == "public" || name == "node_modules" || name == "assets" || name == "vendor"
-	})
+	return slices.ContainsFunc(parts, IsIgnoredDir)
 }
 
-// walkWorkspace is filepath.Walk for a workspace directory that may itself be a symlink.
+// IsIgnoredDir reports whether nothing in a folder with this name can be a guide, wherever the folder is.
+func IsIgnoredDir(name string) bool {
+	return strings.HasPrefix(name, ".") || name == "public" || name == "node_modules" || name == "assets" || name == "vendor"
+}
+
+// IsGuidePath reports whether a file is a guide, given its slash-separated path in the graph.
+func IsGuidePath(relPath string) bool {
+	folder, name := path.Split(relPath)
+	if folder != "" && isIgnoredFolder(strings.TrimSuffix(folder, "/")) {
+		return false
+	}
+	return path.Ext(name) == ".md" && !strings.HasPrefix(name, ".")
+}
+
+// WalkDir is filepath.Walk for a graph directory that may itself be a symlink.
 // filepath.Walk does not descend into a symlinked root, so the root is resolved first.
 // Paths passed to fn stay under root as given. Symlinks below the root behave as in filepath.Walk.
-func walkWorkspace(root string, fn filepath.WalkFunc) error {
+func WalkDir(root string, fn filepath.WalkFunc) error {
 	realRoot, err := filepath.EvalSymlinks(root)
 	if err != nil {
 		// Let filepath.Walk report the unreadable root to fn.
@@ -441,7 +454,7 @@ func scanGraphDir(dirPath string) (*graphScanResult, error) {
 	folderSet := make(map[string]bool)
 
 	cleanRoot := filepath.Clean(dirPath)
-	err := walkWorkspace(cleanRoot, func(path string, info os.FileInfo, err error) error {
+	err := WalkDir(cleanRoot, func(path string, info os.FileInfo, err error) error {
 		if err != nil {
 			return err
 		}
@@ -461,9 +474,11 @@ func scanGraphDir(dirPath string) (*graphScanResult, error) {
 			return nil
 		}
 
-		if filepath.Ext(path) == ".md" && !strings.HasPrefix(info.Name(), ".") {
-			relPath, _ := filepath.Rel(cleanRoot, path)
-			slashRel := filepath.ToSlash(relPath)
+		relPath, err := filepath.Rel(cleanRoot, path)
+		if err != nil {
+			return err
+		}
+		if slashRel := filepath.ToSlash(relPath); IsGuidePath(slashRel) {
 			id := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
 			lowerID := strings.ToLower(id)
 
