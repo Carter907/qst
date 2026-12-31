@@ -215,18 +215,20 @@ func IsGraph(dirPath string) bool {
 	return false
 }
 
-// readManifest returns the settings of a graph and the contents of the file they come from.
-func readManifest(dirPath string) (*GraphDTO, []byte, error) {
-	var data []byte
-	var foundName string
-	var err error
-	for _, cand := range manifestCandidates {
-		data, err = os.ReadFile(filepath.Join(dirPath, cand))
+// findManifest returns the name and contents of the manifest in a folder.
+func findManifest(dirPath string) (name string, data []byte, err error) {
+	for _, name = range manifestCandidates {
+		data, err = os.ReadFile(filepath.Join(dirPath, name))
 		if err == nil {
-			foundName = cand
-			break
+			return name, data, nil
 		}
 	}
+	return "", nil, err
+}
+
+// readManifest returns the settings of a graph and the contents of the file they come from.
+func readManifest(dirPath string) (*GraphDTO, []byte, error) {
+	foundName, data, err := findManifest(dirPath)
 	if err != nil {
 		if _, statErr := os.Stat(filepath.Join(dirPath, oldManifestFilename)); statErr == nil {
 			return nil, nil, fmt.Errorf("%s is no longer read, so rename it to %s", oldManifestFilename, DefaultManifestFilename)
