@@ -33,6 +33,9 @@ type ImpactPreviewDTO struct {
 type DeleteGuideOptions struct {
 	UnlinkReferences bool   `json:"unlink_references"`
 	ItemAction       string `json:"item_action"` // "delete" | "orphan"
+	// AllowNewErrors deletes the guide even if that adds errors to the graph, such as a parent without sub-guides.
+	// It isn't read from JSON, so a web request can't set it.
+	AllowNewErrors bool `json:"-"`
 }
 
 // filePlan works out the new contents, by path, of the files of one kind that a rename or delete changes.
@@ -54,7 +57,9 @@ func planFiles(plans ...filePlan) (map[string][]byte, error) {
 	return files, nil
 }
 
-func collectCrossWorkspaceImpact(dirPath string, snap *graph.GraphSnapshot, guideID string) (*ImpactPreviewDTO, error) {
+// collectReferences finds what names a guide in the graph and its study files. It leaves out the reader's own notes and
+// practice history.
+func collectReferences(dirPath string, snap *graph.GraphSnapshot, guideID string) (*ImpactPreviewDTO, error) {
 	graphImpact := graph.InspectGraphImpact(snap, guideID)
 
 	quizCount, err := quiz.CountItemsForGuide(dirPath, guideID)
@@ -72,14 +77,6 @@ func collectCrossWorkspaceImpact(dirPath string, snap *graph.GraphSnapshot, guid
 	if err != nil {
 		return nil, err
 	}
-	practiceCount, err := practice.CountRecordsForGuide(dirPath, guideID)
-	if err != nil {
-		return nil, err
-	}
-	noteCounts, err := journal.CountByGuide(dirPath)
-	if err != nil {
-		return nil, err
-	}
 
 	return &ImpactPreviewDTO{
 		GuideID:                    guideID,
@@ -89,11 +86,27 @@ func collectCrossWorkspaceImpact(dirPath string, snap *graph.GraphSnapshot, guid
 		QuizItemCount:              quizCount,
 		CurriculumRefs:             currRefs,
 		QuizRefs:                   quizRefs,
-		PracticeRecordCount:        practiceCount,
-		NoteCount:                  noteCounts[guideID],
 		BlockingErrors:             []graph.ValidationIssueDTO{},
 		CanProceed:                 true,
 	}, nil
+}
+
+// collectCrossWorkspaceImpact is collectReferences with the reader's notes and practice records.
+func collectCrossWorkspaceImpact(dirPath string, snap *graph.GraphSnapshot, guideID string) (*ImpactPreviewDTO, error) {
+	preview, err := collectReferences(dirPath, snap, guideID)
+	if err != nil {
+		return nil, err
+	}
+	preview.PracticeRecordCount, err = practice.CountRecordsForGuide(dirPath, guideID)
+	if err != nil {
+		return nil, err
+	}
+	noteCounts, err := journal.CountByGuide(dirPath)
+	if err != nil {
+		return nil, err
+	}
+	preview.NoteCount = noteCounts[guideID]
+	return preview, nil
 }
 
 // PreviewRenameGuide computes all workspace references and validation errors for renaming oldID -> newID.
@@ -177,6 +190,16 @@ func RenameGuide(dirPath string, oldID string, newID string) (*graph.GraphMutati
 
 // PreviewDeleteGuide computes all workspace references and blocking errors for deleting guideID.
 func PreviewDeleteGuide(dirPath string, guideID string, unlinkReferences bool) (*ImpactPreviewDTO, error) {
+	return previewDelete(dirPath, guideID, unlinkReferences, collectCrossWorkspaceImpact)
+}
+
+// PreviewDeleteReferences is PreviewDeleteGuide with unlinking, but it doesn't read the reader's notes and practice
+// history, and leaves their counts at 0. It works when those files are damaged, as deleting only the guide does.
+func PreviewDeleteReferences(dirPath string, guideID string) (*ImpactPreviewDTO, error) {
+	return previewDelete(dirPath, guideID, true, collectReferences)
+}
+
+func previewDelete(dirPath string, guideID string, unlinkReferences bool, collect func(string, *graph.GraphSnapshot, string) (*ImpactPreviewDTO, error)) (*ImpactPreviewDTO, error) {
 	snap, err := graph.LoadSnapshot(dirPath)
 	if err != nil {
 		return nil, err
@@ -185,7 +208,7 @@ func PreviewDeleteGuide(dirPath string, guideID string, unlinkReferences bool) (
 		return nil, fmt.Errorf("guide %q not found", guideID)
 	}
 
-	preview, err := collectCrossWorkspaceImpact(dirPath, snap, guideID)
+	preview, err := collect(dirPath, snap, guideID)
 	if err != nil {
 		return nil, err
 	}
@@ -226,6 +249,9 @@ func DeleteGuide(dirPath string, guideID string, opts DeleteGuideOptions) (*grap
 	plan, err := graph.PlanDelete(snap, guideID, opts.UnlinkReferences)
 	if err != nil {
 		return nil, err
+	}
+	if opts.AllowNewErrors {
+		plan.CanProceed = true
 	}
 	if !plan.CanProceed {
 		return &graph.GraphMutationResultDTO{
