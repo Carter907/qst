@@ -74,6 +74,7 @@ go test -count=1 ./...
 1. **Conventional Commits**:
    Prefix commit messages with standard conventional types and scopes:
    - `feat(cmd): ...` (New commands, flags, user-facing behavior)
+   - `feat(engine): ...` (The engine in `engine/`, which `quest` also imports)
    - `feat(graph): ...` (Graph parser, validator, mutations)
    - `feat(ssg): ...` (Static site generator logic, templates, assets)
    - `fix(ssg): ...` (Bug fixes, linter resolutions)
