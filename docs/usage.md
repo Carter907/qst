@@ -133,7 +133,7 @@ qst unlink "Derivatives" --subguide "Power Rule"
 You can also run `qst unlink <guide> -i` for an interactive removal selector.
 
 ### Renaming Guides
-When you rename a concept, manual search-and-replace across a large knowledge graph is prone to broken references. `qst rename` renames the file and cascades the update through all prerequisites, subguides, manifest tours, practice questions, quizzes, and curriculums. It doesn't update Quest's saved practice history, so a curriculum checkmark for that guide is lost:
+When you rename a concept, manual search-and-replace across a large knowledge graph is prone to broken references. `qst rename` renames the file and cascades the update through all prerequisites, subguides, manifest tours, practice questions, quizzes, and curriculums. Your notes, practice history and curriculum checkmarks from Quest move to the new name too:
 ```sh
 qst rename "Limits" "Introduction to Limits"
 ```
@@ -144,7 +144,9 @@ qst rename "Limits" "Introduction to Limits"
 qst delete "Limits" --dry-run
 qst delete "Limits"
 ```
-Practice questions about the guide are kept and listed, so that you can move them to another guide. Until you do, `qst validate` reports the ones in `items.yaml` as errors and the ones in quizzes as warnings. Add `--with-questions` to remove the ones in `items.yaml` too.
+Practice questions about the guide are kept and listed, so that you can move them to another guide. Until you do, `qst validate` reports the ones in `items.yaml` as errors and the ones in quizzes as warnings. Add `--with-questions` to remove the ones in `items.yaml` and the guide's practice records too.
+
+The guide is deleted even if that breaks one of the graph's rules, such as `require_subguides` for a parent guide that has no other subguides. `qst delete` lists these problems, also with `--dry-run`.
 
 ---
 

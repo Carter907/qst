@@ -8,8 +8,12 @@ Delete removes a guide file from the knowledge graph and automatically prunes
 all incoming references to it from other guides' prerequisites, subguides, manifest tours, quizzes and curriculums.
 
 Practice questions about the guide are kept and listed, so that you can move them to another guide.
-Use --with-questions to remove the ones in items.yaml too. Questions inside a quiz always stay.
-If a question, quiz or curriculum file can't be read, nothing is changed.
+Until you do, 'qst validate' reports the ones in items.yaml as errors and the ones in quizzes as warnings.
+Use --with-questions to remove the ones in items.yaml and the guide's practice records too. Questions
+inside a quiz always stay. If a file that would change can't be read, nothing is changed.
+
+The guide is deleted even if that breaks a rule of the graph, such as a parent guide left without
+subguides. These problems are listed.
 
 ```
 qst delete [guide] [flags]

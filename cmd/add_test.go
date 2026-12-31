@@ -214,8 +214,8 @@ func TestAddAndRenameRejectExistingNames(t *testing.T) {
 		{append([]string{"add", "broken"}, scope...), "guide 'Broken' already exists"},
 		{append([]string{"add", "only notes"}, scope...), "guide 'Only Notes' already exists"},
 		{draft("def 2.md"), "guide 'Def 2' already exists"},
-		{[]string{"rename", "Def 1", "DESC 1", "-d", dir}, "guide 'Desc 1' already exists"},
-		{[]string{"rename", "Def 1", "broken", "-d", dir}, "guide 'Broken' already exists"},
+		{[]string{"rename", "Def 1", "DESC 1", "-d", dir}, `Guide ID "DESC 1" conflicts with existing guide "Desc 1"`},
+		{[]string{"rename", "Def 1", "broken", "-d", dir}, `Guide ID "broken" conflicts with existing guide "Broken"`},
 
 		{append([]string{"add", "Def 9"}, scope...), ""},
 		{draft("Fine.md"), ""},

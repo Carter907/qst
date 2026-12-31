@@ -249,7 +249,7 @@ func TestRenameCommand(t *testing.T) {
 
 	// Non-existent guide rename should fail
 	out, exitCode, _ := executeCommandWithExit("rename", "DoesNotExist", "NewName", "-d", dir)
-	if exitCode != 1 || !strings.Contains(out, "does not exist") {
+	if exitCode != 1 || !strings.Contains(out, "guide 'DoesNotExist' not found in graph") {
 		t.Errorf("expected code 1 for renaming non-existent guide, got %d, out: %s", exitCode, out)
 	}
 

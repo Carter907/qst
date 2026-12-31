@@ -194,3 +194,17 @@ func executeCommand(args ...string) (string, error) {
 }
 
 var _ io.Writer = (*syncCaptureWriter)(nil)
+
+// writeGraphFiles writes files into a graph, by path with "/".
+func writeGraphFiles(t *testing.T, dir string, files map[string]string) {
+	t.Helper()
+	for name, content := range files {
+		path := filepath.Join(dir, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

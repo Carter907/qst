@@ -99,19 +99,6 @@ func cleanGuideList(rawGuides []string) []string {
 	return result
 }
 
-// loadGraphLenient parses the knowledge graph leniently, printing a concise warning to stderr
-// if any guide files were skipped due to parse errors or duplicate IDs.
-func loadGraphLenient(cmd *cobra.Command, dir string) (graph.ParseResult, error) {
-	res, err := graph.ParseGraphLenient(dir)
-	if err != nil {
-		return graph.ParseResult{}, err
-	}
-	if len(res.Errors) > 0 && cmd != nil {
-		cmd.PrintErrf("warning: skipped %d invalid guide(s); run 'qst validate' for details\n", len(res.Errors))
-	}
-	return res, nil
-}
-
 // loadValidGraph parses the knowledge graph and checks it against every graph rule,
 // returning its guides or an error that describes what is wrong.
 func loadValidGraph(dir string) (map[string]graph.Guide, error) {
@@ -131,19 +118,6 @@ func loadValidGraph(dir string) (map[string]graph.Guide, error) {
 		return nil, fmt.Errorf("Validation failed:\n%w", err)
 	}
 	return res.Guides, nil
-}
-
-// lookupGuide resolves a guide ID from a ParseResult, returning the file's specific parse or
-// duplicate error if that ID failed to parse instead of a generic "not found" error.
-func lookupGuide(res graph.ParseResult, guideID string) (graph.Guide, error) {
-	if pe := res.ErrorForID(guideID); pe != nil {
-		return graph.Guide{}, pe.Err
-	}
-	g, exists := res.Guides[guideID]
-	if !exists {
-		return graph.Guide{}, fmt.Errorf("guide '%s' not found in graph", guideID)
-	}
-	return g, nil
 }
 
 // loadReadable reads the guides of a graph that can be read, and prints a warning to stderr if it skips any.
@@ -168,6 +142,15 @@ func findGuide(res *engine.ReadableGuides, id string) (engine.GuideDetailDTO, er
 		return engine.GuideDetailDTO{}, fmt.Errorf("guide '%s' not found in graph", id)
 	}
 	return guide, nil
+}
+
+// issuesError describes why the engine refused an edit.
+func issuesError(issues []engine.ValidationIssueDTO) error {
+	messages := make([]string, 0, len(issues))
+	for _, issue := range issues {
+		messages = append(messages, issue.Message)
+	}
+	return errors.New(strings.Join(messages, "\n"))
 }
 
 // loadGuide reads one guide of a graph.
