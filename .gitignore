@@ -24,6 +24,7 @@ skills/
 *.out
 coverage.*
 !cmd/coverage.go
+!engine/graph/coverage.go
 *.coverprofile
 profile.cov
 
