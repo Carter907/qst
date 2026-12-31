@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Carter907/qst/internal/graph"
+	"github.com/Carter907/qst/engine/graph"
 )
 
 func TestFormatCommand(t *testing.T) {
@@ -59,21 +59,21 @@ func TestFormatCommand(t *testing.T) {
 		t.Errorf("unexpected format summary:\n%s", out)
 	}
 
-	g, err := graph.ParseGuide(plainPath)
+	g, err := parseGuide(plainPath)
 	if err != nil {
 		t.Fatalf("ParseGuide failed on formatted plainPath: %v", err)
 	}
-	if g.Metadata.Scope != "definition" {
-		t.Errorf("expected default lowest scope 'definition', got %q", g.Metadata.Scope)
+	if g.Scope != "definition" {
+		t.Errorf("expected default lowest scope 'definition', got %q", g.Scope)
 	}
-	if len(g.Metadata.Tags) != 2 || g.Metadata.Tags[0] != "js" || g.Metadata.Tags[1] != "core" {
-		t.Errorf("expected tags [js core], got %v", g.Metadata.Tags)
+	if len(g.Tags) != 2 || g.Tags[0] != "js" || g.Tags[1] != "core" {
+		t.Errorf("expected tags [js core], got %v", g.Tags)
 	}
 	if !strings.Contains(g.Body, "Plain body content.") {
 		t.Errorf("expected body preserved, got %q", g.Body)
 	}
 
-	if _, err := graph.ParseGuide(emptyPath); err != nil {
+	if _, err := parseGuide(emptyPath); err != nil {
 		t.Fatalf("ParseGuide failed on formatted emptyPath: %v", err)
 	}
 
@@ -151,12 +151,12 @@ func TestFormatCommandTargetsAndErrors(t *testing.T) {
 	if err != nil || exitCode != 0 {
 		t.Fatalf("format SubA failed: err=%v code=%d out=%s", err, exitCode, out)
 	}
-	gA, err := graph.ParseGuide(fileA)
+	gA, err := parseGuide(fileA)
 	if err != nil {
 		t.Fatalf("ParseGuide failed on GuideA: %v", err)
 	}
-	if gA.Metadata.Scope != "description" {
-		t.Errorf("expected scope 'description', got %q", gA.Metadata.Scope)
+	if gA.Scope != "description" {
+		t.Errorf("expected scope 'description', got %q", gA.Scope)
 	}
 	rawB, _ := os.ReadFile(fileB)
 	if graph.DetectFrontmatter(rawB) != graph.FrontmatterNone {
@@ -171,7 +171,7 @@ func TestFormatCommandTargetsAndErrors(t *testing.T) {
 	if !strings.Contains(out, "unclosed frontmatter delimiter") || !strings.Contains(out, "Summary: 1 formatted, 0 skipped, 1 error(s)") {
 		t.Errorf("unexpected output for malformed batch:\n%s", out)
 	}
-	if _, err := graph.ParseGuide(fileB); err != nil {
+	if _, err := parseGuide(fileB); err != nil {
 		t.Errorf("expected valid sibling GuideB to still be formatted: %v", err)
 	}
 
@@ -188,12 +188,12 @@ func TestFormatCommandTargetsAndErrors(t *testing.T) {
 	if err != nil || exitCode != 0 {
 		t.Fatalf("format -d <dir> SubC failed: err=%v code=%d out=%s", err, exitCode, out)
 	}
-	gC, err := graph.ParseGuide(fileC)
+	gC, err := parseGuide(fileC)
 	if err != nil {
 		t.Fatalf("ParseGuide failed on GuideC: %v", err)
 	}
-	if gC.Metadata.Scope != "description" {
-		t.Errorf("expected GuideC scope 'description', got %q", gC.Metadata.Scope)
+	if gC.Scope != "description" {
+		t.Errorf("expected GuideC scope 'description', got %q", gC.Scope)
 	}
 }
 

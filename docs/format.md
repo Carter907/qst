@@ -70,8 +70,8 @@ The title of a guide is defined by its file name (excluding the `.md` extension)
 ### Body Formatting & Rich Content
 
 The body of a guide supports standard GitHub Flavored Markdown (GFM) as well as rich academic notation:
-- **LaTeX Mathematics**: Inline formulas using `$formula$` and block display equations using `$$equation$$` (rendered via local KaTeX in static site builds).
-- **Mermaid Diagrams**: Code blocks marked with ` ```mermaid ` are rendered as interactive vector diagrams in the static site generator.
+- **LaTeX Mathematics**: Inline formulas using `$formula$` and block display equations using `$$equation$$` (rendered with KaTeX in Quest).
+- **Mermaid Diagrams**: Code blocks marked with ` ```mermaid ` are rendered as interactive vector diagrams in Quest.
 
 ## Knowledge Graph Metadata and Configuration
 
@@ -120,7 +120,7 @@ title: Calculus Foundations
 subjects: [Mathematics]
 ```
 
-Sites made with `qst build` show them on the home page, under the description. Subjects become public when you share the graph or its site.
+Sites made with `quest build` show them on the home page, under the description. Subjects become public when you share the graph or its site.
 
 #### `authors`
 
@@ -138,7 +138,7 @@ authors: [Ada Park, Ben Ruiz]
 license: CC-BY-4.0
 ```
 
-Sites made with `qst build` show both on the home page. They become public when you share the graph or its site.
+Sites made with `quest build` show both on the home page. They become public when you share the graph or its site.
 
 #### `sources`
 
@@ -161,7 +161,7 @@ sources:
     url: https://example.com/calculus
 ```
 
-Sites made with `qst build` list them on the home page, after the guides. Sources become public when you share the graph or its site. For a private file, such as a PDF of a textbook, name the work and leave out where the file is.
+Sites made with `quest build` list them on the home page, after the guides. Sources become public when you share the graph or its site. For a private file, such as a PDF of a textbook, name the work and leave out where the file is.
 
 ### Categories
 

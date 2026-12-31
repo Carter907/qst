@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Carter907/qst/internal/graph"
+	"github.com/Carter907/qst/engine/graph"
 )
 
 func readTree(t *testing.T, dir string) map[string]string {
@@ -55,7 +55,6 @@ func TestCommandsRefuseNewerFormat(t *testing.T) {
 
 	for _, args := range [][]string{
 		{"add", "New Guide", "--scope", "definition", "-d", dir},
-		{"build", dir, "-o", filepath.Join(outside, "site")},
 		{"coverage", "Desc 1", "-d", dir},
 		{"delete", "Def 1", "-d", dir},
 		{"delete", "Def 1", "--dry-run", "-d", dir},

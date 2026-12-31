@@ -17,7 +17,7 @@ type SourceDTO struct {
 	Note  string `json:"note,omitempty" yaml:"note,omitempty"`
 }
 
-// sourceIssues checks the optional sources field. internal/graph has the same rules, so change both together.
+// sourceIssues checks the optional sources field.
 func sourceIssues(m *GraphDTO) []ValidationIssueDTO {
 	if len(m.Sources) == 0 {
 		return nil

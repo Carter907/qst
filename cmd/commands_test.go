@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Carter907/qst/internal/graph"
+	"github.com/Carter907/qst/engine/graph"
 )
 
 func TestCoverageCommand(t *testing.T) {
@@ -153,20 +153,20 @@ func TestFormAndFreeCommands(t *testing.T) {
 	}
 
 	// Verify unarchived manifest and guides
-	cfg, err := graph.ParseConfig(unpackedDir)
+	cfg, err := graph.LoadManifest(unpackedDir)
 	if err != nil {
-		t.Fatalf("unarchived graph failed ParseConfig: %v", err)
+		t.Fatalf("unarchived graph failed LoadManifest: %v", err)
 	}
 	if cfg.Title != "Test Graph" {
 		t.Errorf("expected Title 'Test Graph', got %q", cfg.Title)
 	}
 
-	guides, err := graph.ParseGraph(unpackedDir)
+	unpacked, err := graph.LoadFullStrict(unpackedDir)
 	if err != nil {
-		t.Fatalf("unarchived graph failed ParseGraph: %v", err)
+		t.Fatalf("unarchived graph failed LoadFullStrict: %v", err)
 	}
-	if len(guides) != 3 {
-		t.Errorf("expected 3 guides in unarchived graph, got %d", len(guides))
+	if len(unpacked.Guides) != 3 {
+		t.Errorf("expected 3 guides in unarchived graph, got %d", len(unpacked.Guides))
 	}
 
 	// 3. qst free with invalid extension
@@ -196,9 +196,9 @@ func TestTagCommands(t *testing.T) {
 	if err != nil {
 		t.Fatalf("tag add failed: %v, out: %s", err, outAdd)
 	}
-	def1, _ := graph.ParseGuide(filepath.Join(dir, "Def 1.md"))
-	if len(def1.Metadata.Tags) != 3 || def1.Metadata.Tags[1] != "fresh" || def1.Metadata.Tags[2] != "tested" {
-		t.Errorf("expected tags to include fresh and tested, got: %v", def1.Metadata.Tags)
+	def1, _ := parseGuide(filepath.Join(dir, "Def 1.md"))
+	if len(def1.Tags) != 3 || def1.Tags[1] != "fresh" || def1.Tags[2] != "tested" {
+		t.Errorf("expected tags to include fresh and tested, got: %v", def1.Tags)
 	}
 
 	// 3. Tag remove
@@ -206,9 +206,9 @@ func TestTagCommands(t *testing.T) {
 	if err != nil {
 		t.Fatalf("tag remove failed: %v, out: %s", err, outRem)
 	}
-	def1After, _ := graph.ParseGuide(filepath.Join(dir, "Def 1.md"))
-	if len(def1After.Metadata.Tags) != 2 || strings.Contains(strings.Join(def1After.Metadata.Tags, ","), "fresh") {
-		t.Errorf("expected tag fresh to be removed, got: %v", def1After.Metadata.Tags)
+	def1After, _ := parseGuide(filepath.Join(dir, "Def 1.md"))
+	if len(def1After.Tags) != 2 || strings.Contains(strings.Join(def1After.Tags, ","), "fresh") {
+		t.Errorf("expected tag fresh to be removed, got: %v", def1After.Tags)
 	}
 }
 
@@ -221,7 +221,7 @@ func TestNewCommand(t *testing.T) {
 	if err != nil || exitCode != 0 {
 		t.Fatalf("new failed: %v (code %d, out: %s)", err, exitCode, out)
 	}
-	cfg, err := graph.ParseConfig(graphDir)
+	cfg, err := graph.LoadManifest(graphDir)
 	if err != nil {
 		t.Fatalf("failed to parse manifest from new: %v", err)
 	}
@@ -235,7 +235,7 @@ func TestNewCommand(t *testing.T) {
 	if err != nil || exitCode != 0 {
 		t.Fatalf("new --strict-coverage failed: %v (code %d, out: %s)", err, exitCode, outStrict)
 	}
-	cfgStrict, err := graph.ParseConfig(strictDir)
+	cfgStrict, err := graph.LoadManifest(strictDir)
 	if err != nil {
 		t.Fatalf("failed to parse manifest from new --strict-coverage: %v", err)
 	}

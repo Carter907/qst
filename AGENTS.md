@@ -6,7 +6,7 @@ This guide defines the version control procedures, CI requirements, and architec
 
 ## 0. Human-in-the-Loop Policy (Larger Features & Schema Changes)
 
-For any non-trivial change—including new CLI commands or flags, manifest/frontmatter schema changes, new syntax/parsers, or work spanning multiple subsystems (`internal/graph/`, `internal/ssg/`, `cmd/`)—**do not edit code until the user approves the design**:
+For any non-trivial change—including new CLI commands or flags, manifest/frontmatter schema changes, new syntax/parsers, or work spanning multiple subsystems (`engine/`, `cmd/`)—**do not edit code until the user approves the design**:
 
 1. **Explore First, Then Propose**:
    - Inspect the relevant code before asking questions that can be answered from the repository.
@@ -75,9 +75,7 @@ go test -count=1 ./...
    Prefix commit messages with standard conventional types and scopes:
    - `feat(cmd): ...` (New commands, flags, user-facing behavior)
    - `feat(engine): ...` (The engine in `engine/`, which `quest` also imports)
-   - `feat(graph): ...` (Graph parser, validator, mutations)
-   - `feat(ssg): ...` (Static site generator logic, templates, assets)
-   - `fix(ssg): ...` (Bug fixes, linter resolutions)
+   - `fix(engine): ...` (Bug fixes, linter resolutions)
    - `refactor(examples): ...` (Manifest updates, example corrections)
    - `docs: ...` (Documentation and docgen output updates)
    - `chore: ...` (Build configs, `.gitignore`, dependency updates)
@@ -89,7 +87,7 @@ go test -count=1 ./...
    Keep commit bodies **minimal or empty** (subject line + sign-off line is standard). Avoid lengthy changelogs in commit bodies unless strictly required for breaking changes.
 
 4. **Atomic Commits**:
-   Keep commits focused by subsystem (`cmd/`, `internal/graph/`, `internal/ssg/`, `docs/cli/`). Do not bundle unrelated features together.
+   Keep commits focused by subsystem (`cmd/`, `engine/`, `docs/cli/`). Do not bundle unrelated features together.
 
 5. **Versions & Releases**:
    Follow [`docs/versioning.md`](docs/versioning.md) when choosing a version number, marking a breaking change or tagging a release. When adding a manifest format, also update the table in [`docs/format.md`](docs/format.md#format-version). Only tag a release when the user asks.
@@ -109,7 +107,7 @@ Any modifications to knowledge graphs in [`examples/`](examples/) must satisfy t
    - Vertical dependencies (`sub_guides`) must adhere to scope hierarchy rules (child scope strictly smaller than parent scope).
    - If `segment` line ranges are defined, they must fit within the parent guide's body line count.
 3. **Acyclic Graphs**:
-   - Graphs must remain strictly acyclic (checked via `graph.CheckAcyclic`).
+   - Graphs must remain strictly acyclic (checked via `graph.Validate`).
 4. **Asset Exclusions**:
    - Do **not** commit generated directories (`public/`, `examples/*/public/`).
    - Do **not** commit large reference PDFs (`*.pdf`) or packaged archives (`*.kng`).
@@ -136,7 +134,7 @@ When adding or modifying Cobra commands in [`cmd/`](cmd/):
 
 ## 5. Archiving & Packaging Standards (`.kng`)
 
-When working with graph archives ([`engine/archive`](engine/archive/archive.go), and [`internal/graph/archive.go`](internal/graph/archive.go) for the commands that still use it):
+When working with graph archives ([`engine/archive`](engine/archive/archive.go)):
 - Package files losslessly using `zip.Deflate`.
 - Normalize zip entry path separators using `filepath.ToSlash(relPath)` for cross-platform compatibility.
 - Ensure `manifest.yaml`, diagrams (`.mmd`), images, and study files (`items.yaml`, `quizzes/`, `curriculums/`) are preserved while ignoring `public/`, hidden files (`.*`), and `.kng` files. `qst form` must list anything else it leaves out.

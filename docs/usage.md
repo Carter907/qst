@@ -38,9 +38,9 @@ tours:
 ```
 
 - **`format`**: Version of the file format. `qst` refuses to open a graph that needs a newer version.
-- **`authors`** and **`license`**: Optional credit, shown on the home page of the built site. They need `format: 2`. See [File Format](format.md#authors).
-- **`sources`**: Optional list of the works the graph is based on, shown on the home page of the built site. It needs `format: 3`. See [File Format](format.md#sources).
-- **`subjects`**: Optional list of up to three broad fields the graph belongs to, such as `Mathematics`, shown on the home page of the built site. It needs `format: 4`. See [File Format](format.md#subjects).
+- **`authors`** and **`license`**: Optional credit, shown on the home page in Quest. They need `format: 2`. See [File Format](format.md#authors).
+- **`sources`**: Optional list of the works the graph is based on, shown on the home page in Quest. It needs `format: 3`. See [File Format](format.md#sources).
+- **`subjects`**: Optional list of up to three broad fields the graph belongs to, such as `Mathematics`, shown on the home page in Quest. It needs `format: 4`. See [File Format](format.md#subjects).
 - **`scopes`**: Ordered list of conceptual depth levels, from smallest (`definition`) to largest (`lesson`).
 - **`relaxed_subguides`**: When `false`, subguides must sit exactly one scope rung below their parent.
 - **`require_subguides`**: When `true`, guides above the base scope must define at least one subguide.
@@ -92,7 +92,7 @@ Calculus/
 ### Rich Content: Mathematics & Diagrams
 Guides support standard GitHub Flavored Markdown (GFM) along with academic enhancements:
 - **LaTeX Math**: Inline formulas using `$f'(x)$` and block equations using `$$\lim_{x \to 0} \frac{\sin x}{x} = 1$$`.
-- **Mermaid Diagrams**: Fenced code blocks with ` ```mermaid ` are converted into interactive SVG diagrams in the static site compiler.
+- **Mermaid Diagrams**: Fenced code blocks with ` ```mermaid ` are converted into interactive SVG diagrams in Quest.
 
 ---
 
@@ -230,35 +230,7 @@ The statistics dashboard reports:
 
 ---
 
-## 8. Compiling the Static Site (`qst build`)
-
-Compile your knowledge graph into a publication-ready, standalone HTML website:
-
-```sh
-qst build . --out ./public
-```
-
-The graph must pass `qst validate`, apart from its check of study files, which the site doesn't use. If it doesn't, `qst build` prints the errors, exits with code 1 and leaves the output folder unchanged. To preview a graph that isn't valid yet, use `qst serve`.
-
-When you delete or rename a guide or image, the next build removes its old file from the output folder. Files you added there yourself, such as `CNAME`, are kept. To tell them apart, `qst build` lists what it created in `.qst-build.json` in the output folder, so keep that file between builds. A site built before `qst` kept this list may still hold old pages. The first build warns about HTML files it didn't create, and you can delete the ones you don't need.
-
-### Static Site Features
-- **Academic Typography**: Clean serif typography, booktabs-style tables, and hairline gutter line numbering matching academic publications.
-- **Local KaTeX Math**: LaTeX equations (`$math$` and `$$math$$`) rendered locally without external CDN dependencies.
-- **Interactive Knowledge Graph Diagram**:
-  - Embedded Mermaid.js DAG overview organized by horizontal scope layers.
-  - Interactive pan, zoom, reset, and fullscreen controls.
-  - Clickable nodes that navigate directly to guide pages.
-- **Collapsible Sidebar with Session Persistence**:
-  - Organized into distinct Tours and Scopes sections with color-coded accent indicators.
-  - Dropdowns start collapsed by default.
-  - Smooth rotating SVG disclosure chevrons.
-  - Remembers open/closed states across page navigation using `sessionStorage`.
-- **References & Relations Appendix**: Every guide page ends with an appendix detailing immediate prerequisites, dependents, subguides, and parent guides.
-
----
-
-## 9. Packaging & Distributing (`qst form`, `qst free`)
+## 8. Packaging & Distributing (`qst form`, `qst free`)
 
 ### Packaging (`qst form`)
 When you are ready to distribute your knowledge graph, package it into a `.kng` file:
@@ -283,3 +255,16 @@ qst free ./Calculus.kng ./Calculus_Unpacked
 ```
 
 Parent directories are safely created, Zip Slip directory traversals are strictly blocked, and every file in the package is restored.
+
+---
+
+## 9. Reading and Publishing with Quest
+
+`qst` doesn't display graphs itself. [Quest](https://github.com/Carter907/quest) opens them in the browser and turns them into websites:
+
+```sh
+quest serve .
+quest build . --out ./public
+```
+
+`quest serve` prints a link to open. `quest build` writes a website to the output folder, and makes nothing if the graph has errors. Quest reads folders, so unpack a `.kng` package with `qst free` first.

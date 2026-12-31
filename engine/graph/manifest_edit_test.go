@@ -43,7 +43,6 @@ func TestSavingSettingsKeepsTheRestOfTheManifest(t *testing.T) {
 		edit           func(in *ManifestInputDTO)
 		want           string
 	}{
-		// The first five are the cases of tour_save_test.go in internal/graph.
 		{
 			"comments and style",
 			"# Agreed with Sam\ntitle: \"A: demo\" # shown on the site\nscopes: [definition, description]\n# Reading orders\ntours:\n    # for newcomers\n    - name: Old\n      guides: [Guide]\n# The end\n",

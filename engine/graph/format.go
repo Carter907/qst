@@ -7,7 +7,7 @@ import (
 )
 
 // SupportedFormat is the newest manifest format this version can read. docs/format.md defines
-// the formats, and internal/graph has the same number, so change them together.
+// the formats, so change them together.
 const SupportedFormat = 4
 
 // newGraphFormat is the format written to new graphs, unless their fields need a later one.

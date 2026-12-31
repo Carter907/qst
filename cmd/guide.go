@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	engine "github.com/Carter907/qst/engine/graph"
-	"github.com/Carter907/qst/internal/graph"
 	"github.com/spf13/cobra"
 )
 
@@ -97,27 +96,6 @@ func cleanGuideList(rawGuides []string) []string {
 		result[i] = cleanGuideName(g)
 	}
 	return result
-}
-
-// loadValidGraph parses the knowledge graph and checks it against every graph rule,
-// returning its guides or an error that describes what is wrong.
-func loadValidGraph(dir string) (map[string]graph.Guide, error) {
-	res, err := graph.ParseGraphLenient(dir)
-	if err != nil {
-		return nil, fmt.Errorf("Error parsing graph: %w", err)
-	}
-	if len(res.Errors) > 0 {
-		return nil, fmt.Errorf("Error parsing graph (%d error(s)):\n%w", len(res.Errors), res.CombinedError())
-	}
-
-	config, err := graph.ParseConfig(dir)
-	if err != nil {
-		return nil, fmt.Errorf("Error loading config: %w", err)
-	}
-	if err := graph.ValidateGraph(res.Guides, config); err != nil {
-		return nil, fmt.Errorf("Validation failed:\n%w", err)
-	}
-	return res.Guides, nil
 }
 
 // loadReadable reads the guides of a graph that can be read, and prints a warning to stderr if it skips any.

@@ -10,8 +10,7 @@ import (
 	"github.com/Carter907/qst/engine/quiz"
 )
 
-// testdata/rename is a copy of the one in internal/graph/testdata, whose rename passes the same test. It names
-// one guide in every place that docs/format.md defines. Change both copies together.
+// testdata/rename names one guide in every place that docs/format.md defines.
 func TestRenameSampleGraph(t *testing.T) {
 	dir, want := t.TempDir(), filepath.Join("testdata", "rename", "after")
 	if err := os.CopyFS(dir, os.DirFS(filepath.Join("testdata", "rename", "before"))); err != nil {

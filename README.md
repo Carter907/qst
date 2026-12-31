@@ -1,15 +1,14 @@
 # `qst`: A Command-line Knowledge System
 
-`qst` (Quest) is a command-line tool, graph validator, and static site generator for curating, structuring, and distributing knowledge graphs. 
+`qst` (Quest) is a command-line tool and graph validator for curating, structuring, and distributing knowledge graphs. 
 
-In `qst`, knowledge is written as Markdown **Guides** connected in a **Directed Acyclic Graph (DAG)**. Concepts connect horizontally through prerequisite dependencies and vertically through hierarchical subguide decompositions. `qst` provides tools to author, validate, analyze, package, and publish these resource graphs as standalone static learning sites.
+In `qst`, knowledge is written as Markdown **Guides** connected in a **Directed Acyclic Graph (DAG)**. Concepts connect horizontally through prerequisite dependencies and vertically through hierarchical subguide decompositions. `qst` provides tools to author, validate, analyze, and package these resource graphs. To read a graph in the browser or publish it as a website, use [Quest](https://github.com/Carter907/quest).
 
 ---
 
 ## Key Capabilities
 
 - **DAG Knowledge Modeling**: Enforces acyclic graphs, strict scope hierarchies, and horizontal/vertical relationship constraints with deterministic cycle logging.
-- **Academic Static Site Generator (`qst build`)**: Generates responsive, standalone documentation sites that can be shared or deployed as pedagogical resources for learners.
 - **Graph Health & Analytics (`qst stats`)**: Measures graph depth (longest prerequisite chains), scope distributions, tour coverage, and aggregate body line coverage metrics.
 - **Line Coverage & Auditing (`qst inspect`, `qst coverage`)**: Validates that parent guide texts accurately encompass their subguides with line-by-line coverage breakdowns.
 - **Relationship Management (`qst link`, `qst unlink`, `qst rename`)**: Effortlessly connect, disconnect, or rename guides with automated reference cascading across your entire knowledge graph.
@@ -60,10 +59,7 @@ qst link "Derivatives" --prereq "Limits"
 # 4. Check graph structure and verify acyclicity
 qst validate
 
-# 5. Compile to a static site
-qst build . --out ./public
-
-# 6. Package for distribution as a .kng archive
+# 5. Package for distribution as a .kng archive
 qst form
 ```
 
@@ -87,7 +83,6 @@ qst form
 | `qst view` | Export the knowledge graph to a Mermaid.js diagram in terminal | [docs/cli/qst_view.md](docs/cli/qst_view.md) |
 | `qst stats` | Display graph metrics, depth, tour coverage, and scope distributions | [docs/cli/qst_stats.md](docs/cli/qst_stats.md) |
 | `qst validate` | Validate the knowledge directory for cycles and constraint errors | [docs/cli/qst_validate.md](docs/cli/qst_validate.md) |
-| `qst build <dir>` | Compile the knowledge graph into a static HTML documentation site | [docs/cli/qst_build.md](docs/cli/qst_build.md) |
 | `qst form` | Package a knowledge graph directory into a `.kng` archive | [docs/cli/qst_form.md](docs/cli/qst_form.md) |
 | `qst free <archive.kng>` | Extract a `.kng` archive into an editable knowledge graph folder | [docs/cli/qst_free.md](docs/cli/qst_free.md) |
 
@@ -95,13 +90,13 @@ qst form
 
 ## Documentation
 
-- **[Usage Guide](docs/usage.md)**: End-to-end tutorial covering graph authoring, validation, inspection, and compilation.
+- **[Usage Guide](docs/usage.md)**: End-to-end tutorial covering graph authoring, validation, inspection, and packaging.
 - **[File Format & Schema](docs/format.md)**: Manifest configuration, frontmatter schemas, and scopes.
 - **[Concepts & Theory](docs/concepts.md)**: Theoretical foundations of curriculum graphs, normalization, and pedagogical tours.
 - **[Installation](docs/installation.md)**: Installation methods, building from source, and shell configuration.
 - **[Versioning](docs/versioning.md)**: What version numbers mean, and how releases are tagged.
 - **[CLI Reference](docs/cli/)**: Full documentation for each Cobra command and flag.
-- **[Architecture & Developer Onboarding](examples/qst_Architecture/)**: `qst` documents its own codebase as a self-hosted knowledge graph. Run `qst serve examples/qst_Architecture --open` to explore the interactive system architecture and onboarding tour.
+- **[Architecture & Developer Onboarding](examples/qst_Architecture/)**: `qst` documents its own codebase as a self-hosted knowledge graph. With [Quest](https://github.com/Carter907/quest) installed, run `quest serve examples/qst_Architecture` to explore the interactive system architecture and onboarding tour.
 
 ---
 

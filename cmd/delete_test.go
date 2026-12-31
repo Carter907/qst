@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/Carter907/qst/engine/graph"
 	"github.com/Carter907/qst/engine/practice"
-	"github.com/Carter907/qst/internal/graph"
 	"gopkg.in/yaml.v3"
 )
 
@@ -63,19 +63,19 @@ func TestDeleteCommand(t *testing.T) {
 	}
 
 	// Verify references pruned in Def 2
-	def2, _ := graph.ParseGuide(filepath.Join(dir, "Def 2.md"))
-	if len(def2.Metadata.Prerequisites) != 0 {
-		t.Errorf("expected Def 1 pruned from Def 2 prereqs, got: %v", def2.Metadata.Prerequisites)
+	def2, _ := parseGuide(filepath.Join(dir, "Def 2.md"))
+	if len(def2.Prerequisites) != 0 {
+		t.Errorf("expected Def 1 pruned from Def 2 prereqs, got: %v", def2.Prerequisites)
 	}
 
 	// Verify references pruned in Desc 1
-	desc1, _ := graph.ParseGuide(filepath.Join(dir, "Desc 1.md"))
-	if len(desc1.Metadata.SubGuides) != 0 {
-		t.Errorf("expected Def 1 pruned from Desc 1 subguides, got: %v", desc1.Metadata.SubGuides)
+	desc1, _ := parseGuide(filepath.Join(dir, "Desc 1.md"))
+	if len(desc1.SubGuides) != 0 {
+		t.Errorf("expected Def 1 pruned from Desc 1 subguides, got: %v", desc1.SubGuides)
 	}
 
 	// Verify references pruned in manifest tour
-	cfg, _ := graph.ParseConfig(dir)
+	cfg, _ := graph.LoadManifest(dir)
 	if len(cfg.Tours[0].Guides) != 1 || cfg.Tours[0].Guides[0] != "Def 2" {
 		t.Errorf("expected Def 1 pruned from tour, got: %v", cfg.Tours[0].Guides)
 	}

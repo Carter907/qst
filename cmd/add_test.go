@@ -6,8 +6,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/Carter907/qst/internal/graph"
 )
 
 func TestAddCommand(t *testing.T) {
@@ -43,18 +41,18 @@ func TestAddCommand(t *testing.T) {
 		t.Fatalf("failed to add guide: %v (code %d, out: %s)", err, exitCode, out)
 	}
 
-	guide, err := graph.ParseGuide(filepath.Join(dir, "Def 3.md"))
+	guide, err := parseGuide(filepath.Join(dir, "Def 3.md"))
 	if err != nil {
 		t.Fatalf("failed to parse added guide: %v", err)
 	}
-	if guide.Metadata.Scope != "definition" {
-		t.Errorf("expected scope definition, got %s", guide.Metadata.Scope)
+	if guide.Scope != "definition" {
+		t.Errorf("expected scope definition, got %s", guide.Scope)
 	}
-	if len(guide.Metadata.Prerequisites) != 1 || guide.Metadata.Prerequisites[0] != "Def 1" {
-		t.Errorf("expected prerequisite Def 1, got %v", guide.Metadata.Prerequisites)
+	if len(guide.Prerequisites) != 1 || guide.Prerequisites[0] != "Def 1" {
+		t.Errorf("expected prerequisite Def 1, got %v", guide.Prerequisites)
 	}
-	if len(guide.Metadata.Tags) != 2 || guide.Metadata.Tags[0] != "test" {
-		t.Errorf("expected tags [test, added], got %v", guide.Metadata.Tags)
+	if len(guide.Tags) != 2 || guide.Tags[0] != "test" {
+		t.Errorf("expected tags [test, added], got %v", guide.Tags)
 	}
 	if !strings.Contains(guide.Body, "Custom content here.") {
 		t.Errorf("expected custom body, got:\n%s", guide.Body)
@@ -65,12 +63,12 @@ func TestAddCommand(t *testing.T) {
 	if err != nil || exitCode != 0 {
 		t.Fatalf("failed to add guide with subguides: %v (code %d, out: %s)", err, exitCode, out)
 	}
-	desc2, err := graph.ParseGuide(filepath.Join(dir, "Desc 2.md"))
+	desc2, err := parseGuide(filepath.Join(dir, "Desc 2.md"))
 	if err != nil {
 		t.Fatalf("failed to parse Desc 2: %v", err)
 	}
-	if len(desc2.Metadata.SubGuides) != 2 {
-		t.Fatalf("expected 2 subguides in Desc 2, got %d", len(desc2.Metadata.SubGuides))
+	if len(desc2.SubGuides) != 2 {
+		t.Fatalf("expected 2 subguides in Desc 2, got %d", len(desc2.SubGuides))
 	}
 
 	// 7. --in-place without --file should fail
@@ -94,15 +92,15 @@ func TestAddCommand(t *testing.T) {
 		t.Errorf("unexpected output for in-place add: %s", out)
 	}
 
-	transformedGuide, err := graph.ParseGuide(draftPath)
+	transformedGuide, err := parseGuide(draftPath)
 	if err != nil {
 		t.Fatalf("failed to parse transformed guide: %v", err)
 	}
-	if transformedGuide.Metadata.Scope != "definition" {
-		t.Errorf("expected scope definition, got %s", transformedGuide.Metadata.Scope)
+	if transformedGuide.Scope != "definition" {
+		t.Errorf("expected scope definition, got %s", transformedGuide.Scope)
 	}
-	if len(transformedGuide.Metadata.Tags) != 2 || transformedGuide.Metadata.Tags[0] != "draft" || transformedGuide.Metadata.Tags[1] != "imported" {
-		t.Errorf("expected tags [draft, imported], got %v", transformedGuide.Metadata.Tags)
+	if len(transformedGuide.Tags) != 2 || transformedGuide.Tags[0] != "draft" || transformedGuide.Tags[1] != "imported" {
+		t.Errorf("expected tags [draft, imported], got %v", transformedGuide.Tags)
 	}
 	if !strings.Contains(transformedGuide.Body, "This is existing body text from draft.") {
 		t.Errorf("expected original draft content preserved in body, got:\n%s", transformedGuide.Body)
@@ -123,12 +121,12 @@ func TestAddCommand(t *testing.T) {
 	if err != nil || exitCode != 0 {
 		t.Fatalf("failed to add guide in place without name: %v (code %d, out: %s)", err, exitCode, out)
 	}
-	noNameGuide, err := graph.ParseGuide(draftNoNamePath)
+	noNameGuide, err := parseGuide(draftNoNamePath)
 	if err != nil {
 		t.Fatalf("failed to parse in-place guide without name: %v", err)
 	}
-	if noNameGuide.Metadata.Scope != "definition" {
-		t.Errorf("expected scope definition, got %s", noNameGuide.Metadata.Scope)
+	if noNameGuide.Scope != "definition" {
+		t.Errorf("expected scope definition, got %s", noNameGuide.Scope)
 	}
 
 	// 11. --in-place with a mismatched [name] should fail

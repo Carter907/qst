@@ -3,6 +3,7 @@ package cmd
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -11,6 +12,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/Carter907/qst/engine/graph"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 )
@@ -91,22 +93,13 @@ type syncCaptureWriter struct {
 	mu       *sync.Mutex
 	stream   *bytes.Buffer
 	combined *bytes.Buffer
-	onWrite  func(streamContent string)
 }
 
 func (w *syncCaptureWriter) Write(p []byte) (int, error) {
 	w.mu.Lock()
+	defer w.mu.Unlock()
 	w.stream.Write(p)
 	w.combined.Write(p)
-	var snapshot string
-	if w.onWrite != nil {
-		snapshot = w.stream.String()
-	}
-	w.mu.Unlock()
-
-	if w.onWrite != nil {
-		w.onWrite(snapshot)
-	}
 	return len(p), nil
 }
 
@@ -130,7 +123,7 @@ func resetCommandTree(c *cobra.Command, ctx context.Context) {
 	}
 }
 
-func executeCommandWithHook(ctx context.Context, onStdout func(string), args ...string) (res commandResult) {
+func executeCommandContext(ctx context.Context, args ...string) (res commandResult) {
 	if ctx == nil {
 		ctx = context.Background()
 	}
@@ -149,7 +142,7 @@ func executeCommandWithHook(ctx context.Context, onStdout func(string), args ...
 
 	var mu sync.Mutex
 	var stdoutBuf, stderrBuf, combinedBuf bytes.Buffer
-	outW := &syncCaptureWriter{mu: &mu, stream: &stdoutBuf, combined: &combinedBuf, onWrite: onStdout}
+	outW := &syncCaptureWriter{mu: &mu, stream: &stdoutBuf, combined: &combinedBuf}
 	errW := &syncCaptureWriter{mu: &mu, stream: &stderrBuf, combined: &combinedBuf}
 
 	rootCmd.SetOut(outW)
@@ -174,10 +167,6 @@ func executeCommandWithHook(ctx context.Context, onStdout func(string), args ...
 
 	res.Err = rootCmd.ExecuteContext(ctx)
 	return res
-}
-
-func executeCommandContext(ctx context.Context, args ...string) commandResult {
-	return executeCommandWithHook(ctx, nil, args...)
 }
 
 func executeCommandWithExit(args ...string) (string, int, error) {
@@ -207,4 +196,19 @@ func writeGraphFiles(t *testing.T, dir string, files map[string]string) {
 			t.Fatal(err)
 		}
 	}
+}
+
+// parseGuide reads one guide file. Unlike the engine, it returns an error if the frontmatter is missing or can't be read.
+func parseGuide(path string) (*graph.GuideDetailDTO, error) {
+	guide, err := graph.GetGuide(filepath.Dir(path), strings.TrimSuffix(filepath.Base(path), ".md"))
+	if err != nil {
+		return nil, err
+	}
+	if guide.ParseError != "" {
+		return nil, errors.New(guide.ParseError)
+	}
+	if !guide.HasFrontmatter {
+		return nil, fmt.Errorf("%s has no frontmatter", path)
+	}
+	return guide, nil
 }

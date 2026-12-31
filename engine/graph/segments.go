@@ -2,7 +2,7 @@ package graph
 
 // This file is the source of truth for the segment syntax. The quest repository has a TypeScript twin,
 // packages/qst-ui/src/stores/segments.ts, and a copy of testdata/segments.json, which runs against both.
-// internal/graph/segments.go has the same rules, so change them all together.
+// Change them all together.
 
 import (
 	"fmt"
@@ -461,7 +461,7 @@ func (g GuideDetailDTO) ResolveSegment(segment string) ([]ResolvedSegment, error
 }
 
 // segmentBody restores the final newline that parsing strips from Body, so that a blank last line
-// counts as content exactly as it does in internal/graph.
+// counts as content.
 func (g GuideDetailDTO) segmentBody() string {
 	if g.Body == "" {
 		return ""

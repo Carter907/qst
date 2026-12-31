@@ -10,8 +10,7 @@ import (
 	"testing"
 )
 
-// testdata/guide_files.json is a copy of the one in internal/graph/testdata. docs/format.md defines which files are
-// guides. Change both copies together.
+// docs/format.md defines which files are guides.
 func TestGuideFiles(t *testing.T) {
 	data, err := os.ReadFile("testdata/guide_files.json")
 	if err != nil {

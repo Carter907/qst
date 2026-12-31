@@ -2,10 +2,10 @@ Contributing to this project is greatly appreciated as you help make learning mo
 
 ## Exploring the Codebase Architecture
 
-`qst` models its own internal architecture as a self-hosted knowledge graph in [`examples/qst_Architecture/`](examples/qst_Architecture/). New contributors can launch the live development server to browse the system architecture and follow the **Onboarding & Architecture Overview** tour:
+`qst` models its own internal architecture as a self-hosted knowledge graph in [`examples/qst_Architecture/`](examples/qst_Architecture/). New contributors can open it in [Quest](https://github.com/Carter907/quest) to browse the system architecture and follow the **Full Architecture Tour**:
 
 ```sh
-go run . serve examples/qst_Architecture --open
+quest serve examples/qst_Architecture
 ```
 
 ## Example Procedure

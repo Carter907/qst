@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Carter907/qst/internal/graph"
+	"github.com/Carter907/qst/engine/graph"
 )
 
 func TestTourCommands(t *testing.T) {
@@ -57,7 +57,7 @@ func TestTourCommands(t *testing.T) {
 	if err != nil {
 		t.Fatalf("tour remove failed: %v, out: %s", err, outRem)
 	}
-	cfg, _ := graph.ParseConfig(dir)
+	cfg, _ := graph.LoadManifest(dir)
 	if len(cfg.Tours[0].Guides) != 1 || cfg.Tours[0].Guides[0] != "Def 2" {
 		t.Errorf("expected only Def 2 in tour after remove, got: %v", cfg.Tours[0].Guides)
 	}
@@ -67,7 +67,7 @@ func TestTourCommands(t *testing.T) {
 	if err != nil {
 		t.Fatalf("tour delete failed: %v, out: %s", err, outDel)
 	}
-	cfgAfterDel, _ := graph.ParseConfig(dir)
+	cfgAfterDel, _ := graph.LoadManifest(dir)
 	if len(cfgAfterDel.Tours) != 0 {
 		t.Errorf("expected 0 tours after delete, got: %d", len(cfgAfterDel.Tours))
 	}

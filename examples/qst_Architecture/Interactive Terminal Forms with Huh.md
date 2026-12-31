@@ -8,19 +8,20 @@ tags: [cli, tui, huh, interactive]
 
 # Interactive Terminal Forms with Huh
 
-Authoring commands in `cmd/` (`new`, `add`, `link`, `unlink`, `tour`) support a dual-mode user experience: they can be driven non-interactively via CLI flags in scripts, or interactively via terminal UI (TUI) forms powered by `charm.land/huh/v2` when flags are omitted.
+Some authoring commands in `cmd/` (`add`, `link`, `unlink`, `format`) support a dual-mode user experience: they can be driven non-interactively via CLI flags in scripts, or interactively (`-i`) via terminal UI (TUI) forms powered by `charm.land/huh/v2`.
 
 ## Dynamic Form Construction from Graph State
 
-Rather than presenting static text prompts, commands first parse the target knowledge graph (`graph.ParseGraph` and `graph.ParseConfig`) and dynamically populate `huh.NewSelect` and `huh.NewMultiSelect` options from live graph entities:
+Rather than presenting static text prompts, commands first load the target knowledge graph and dynamically populate `huh.NewSelect` options from live graph entities. The forms are in `cmd/forms.go`:
 
-* **`qst add` (`cmd/add.go`)**:
-  * Populates the **Scope** selector directly from `config.Scopes`.
-  * Dynamically filters the **Prerequisites** multi-select so only existing guides matching the chosen scope are offered.
-  * Multi-step **Sub-Guides** loop prompts for target child guide and line segment range (`e.g. 10-20`).
-* **`qst link` / `qst unlink` (`cmd/link.go`, `cmd/unlink.go`)**:
-  * Lets the user choose between horizontal (`prerequisite`) and vertical (`subguide`) edge operations and pre-populates only valid candidate guides.
+* **`qst add` (`promptAddGuide`)**:
+  * Populates the **Scope** selector directly from the manifest's `Scopes`.
+  * Takes prerequisites and tags as comma-separated text.
+* **`qst link` / `qst unlink` (`promptLinkGuide`, `promptUnlinkGuide`)**:
+  * Lets the user choose between horizontal (`prereq`) and vertical (`subguide`) links and offers only candidate guides whose scope fits, or only the links that exist.
+* **`qst format` (`promptFormatGuide`)**:
+  * Asks for the scope and tags of each file that has no frontmatter, with an option to skip it.
 
-## Inline Pre-Submission Validation
+## Validation Before Writing
 
-Interactive fields attach `Validate(func(string) error)` closures that invoke `graph.ParseSegments` or check for duplicate guide/tour names in real time before the form submits, preventing invalid frontmatter from ever being written to disk.
+The forms only collect answers. The command then passes them to the same engine functions as the flags, which check the scopes, segments, and cycles before anything is written to disk, so both modes follow the same rules.

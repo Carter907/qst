@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Carter907/qst/internal/graph"
+	"github.com/Carter907/qst/engine/graph"
 )
 
 func TestLinkAndUnlinkPrerequisite(t *testing.T) {
@@ -64,15 +64,15 @@ func TestLinkAndUnlinkSubguide(t *testing.T) {
 		t.Fatalf("link update error: %v, out: %s", err, out)
 	}
 
-	guide, err := graph.ParseGuide(filepath.Join(dir, "Desc 1.md"))
+	guide, err := parseGuide(filepath.Join(dir, "Desc 1.md"))
 	if err != nil {
 		t.Fatalf("failed to parse Desc 1: %v", err)
 	}
-	if len(guide.Metadata.SubGuides) != 1 {
-		t.Fatalf("expected exactly 1 subguide after in-place update, got: %d", len(guide.Metadata.SubGuides))
+	if len(guide.SubGuides) != 1 {
+		t.Fatalf("expected exactly 1 subguide after in-place update, got: %d", len(guide.SubGuides))
 	}
-	if guide.Metadata.SubGuides[0].Segment != "2-3" {
-		t.Fatalf("expected updated segment 2-3, got: %v", guide.Metadata.SubGuides[0])
+	if guide.SubGuides[0].Segment != "2-3" {
+		t.Fatalf("expected updated segment 2-3, got: %v", guide.SubGuides[0])
 	}
 
 	// 3. Unlink subguide
@@ -81,9 +81,9 @@ func TestLinkAndUnlinkSubguide(t *testing.T) {
 		t.Fatalf("unlink subguide error: %v, out: %s", err, out)
 	}
 
-	guide, _ = graph.ParseGuide(filepath.Join(dir, "Desc 1.md"))
-	if len(guide.Metadata.SubGuides) != 0 {
-		t.Fatalf("expected Def 1 removed from subguides, got: %v", guide.Metadata.SubGuides)
+	guide, _ = parseGuide(filepath.Join(dir, "Desc 1.md"))
+	if len(guide.SubGuides) != 0 {
+		t.Fatalf("expected Def 1 removed from subguides, got: %v", guide.SubGuides)
 	}
 }
 
@@ -104,9 +104,9 @@ func TestBatchLinkAndPreview(t *testing.T) {
 	if err != nil {
 		t.Fatalf("batch link subguide failed: %v (out: %s)", err, outLink)
 	}
-	desc1, _ := graph.ParseGuide(filepath.Join(dir, "Desc 1.md"))
-	if len(desc1.Metadata.SubGuides) != 2 {
-		t.Fatalf("expected 2 subguides after batch link, got %d", len(desc1.Metadata.SubGuides))
+	desc1, _ := parseGuide(filepath.Join(dir, "Desc 1.md"))
+	if len(desc1.SubGuides) != 2 {
+		t.Fatalf("expected 2 subguides after batch link, got %d", len(desc1.SubGuides))
 	}
 }
 
@@ -329,14 +329,14 @@ func TestLinkAndUnlinkBothKinds(t *testing.T) {
 	if exitCode != 0 || !strings.Contains(out, "linked prerequisite 'Desc 2'") || !strings.Contains(out, "linked subguide 'Def 1'") {
 		t.Fatalf("link failed: exitCode=%d, out=%s", exitCode, out)
 	}
-	guide, err := graph.ParseGuide(path)
+	guide, err := parseGuide(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := guide.Metadata.Prerequisites; !slices.Equal(got, []string{"Desc 2"}) {
+	if got := guide.Prerequisites; !slices.Equal(got, []string{"Desc 2"}) {
 		t.Errorf("prerequisites = %v", got)
 	}
-	if got := guide.Metadata.SubGuides; !slices.Equal(got, []graph.SubGuideRelation{{Guide: "Def 1", Segment: "## Desc 1"}}) {
+	if got := guide.SubGuides; !slices.Equal(got, []graph.SubGuideDTO{{Guide: "Def 1", Segment: "## Desc 1"}}) {
 		t.Errorf("subguides = %v", got)
 	}
 
@@ -344,12 +344,12 @@ func TestLinkAndUnlinkBothKinds(t *testing.T) {
 	if exitCode != 0 || !strings.Contains(out, "unlinked prerequisite 'Desc 2'") || !strings.Contains(out, "unlinked subguide 'Def 1'") {
 		t.Fatalf("unlink failed: exitCode=%d, out=%s", exitCode, out)
 	}
-	guide, err = graph.ParseGuide(path)
+	guide, err = parseGuide(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(guide.Metadata.Prerequisites) != 0 || len(guide.Metadata.SubGuides) != 0 {
-		t.Errorf("links remain: %+v", guide.Metadata)
+	if len(guide.Prerequisites) != 0 || len(guide.SubGuides) != 0 {
+		t.Errorf("links remain: %+v", guide)
 	}
 }
 
@@ -411,17 +411,17 @@ func TestLinkKeepsSavedSegment(t *testing.T) {
 		}
 		return out
 	}
-	wantSegments := func(want ...graph.SubGuideRelation) {
+	wantSegments := func(want ...graph.SubGuideDTO) {
 		t.Helper()
-		guide, err := graph.ParseGuide(path)
+		guide, err := parseGuide(path)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !slices.Equal(guide.Metadata.SubGuides, want) {
-			t.Errorf("subguides = %v, want %v", guide.Metadata.SubGuides, want)
+		if !slices.Equal(guide.SubGuides, want) {
+			t.Errorf("subguides = %v, want %v", guide.SubGuides, want)
 		}
 	}
-	saved := graph.SubGuideRelation{Guide: "Def 1", Segment: "## Desc 1"}
+	saved := graph.SubGuideDTO{Guide: "Def 1", Segment: "## Desc 1"}
 	link("--subguide", "Def 1", "--segment", saved.Segment)
 
 	if out := link("--subguide", "Def 1"); !strings.Contains(out, "kept segment '## Desc 1'") {
@@ -434,12 +434,12 @@ func TestLinkKeepsSavedSegment(t *testing.T) {
 
 	// A new subguide in the same request doesn't take the saved segment.
 	link("--subguide", "Def 1,Def 2")
-	wantSegments(saved, graph.SubGuideRelation{Guide: "Def 2"})
+	wantSegments(saved, graph.SubGuideDTO{Guide: "Def 2"})
 
 	if out := link("--subguide", "Def 1", "--segment", "4"); strings.Contains(out, "kept") {
 		t.Errorf("reported a kept segment after changing it: %s", out)
 	}
-	wantSegments(graph.SubGuideRelation{Guide: "Def 1", Segment: "4"}, graph.SubGuideRelation{Guide: "Def 2"})
+	wantSegments(graph.SubGuideDTO{Guide: "Def 1", Segment: "4"}, graph.SubGuideDTO{Guide: "Def 2"})
 }
 
 func TestLinkPreviewShowsOnlyRealLines(t *testing.T) {

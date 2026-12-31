@@ -14,8 +14,7 @@ type License struct {
 	URL  string
 }
 
-// knownLicenses maps lowercase SPDX IDs to the Creative Commons licenses. internal/graph has the
-// same list, so change both together.
+// knownLicenses maps lowercase SPDX IDs to the Creative Commons licenses.
 var knownLicenses = map[string]License{
 	"cc0-1.0":         {"CC0 1.0", "https://creativecommons.org/publicdomain/zero/1.0/"},
 	"cc-by-4.0":       {"CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"},
