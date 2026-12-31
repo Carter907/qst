@@ -1,6 +1,7 @@
 package graph
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
@@ -47,5 +48,43 @@ func TestLoadFullSymlinkedRoot(t *testing.T) {
 	}
 	if !slices.Equal(scan.Folders, []string{"sub"}) {
 		t.Errorf("expected folders [sub], got %v", scan.Folders)
+	}
+}
+
+// Another command's temporary file can disappear while a graph is being listed.
+func TestWalkDirSkipsFilesThatDisappear(t *testing.T) {
+	dir := t.TempDir()
+	for _, name := range []string{"a.md", "b.md", "c/d.md", "e.md"} {
+		path := filepath.Join(dir, name)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, nil, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	var visited []string
+	err := WalkDir(dir, func(path string, info os.FileInfo, err error) error {
+		if err != nil {
+			return err
+		}
+		visited = append(visited, info.Name())
+		if info.Name() == "a.md" {
+			return errors.Join(os.Remove(filepath.Join(dir, "b.md")), os.RemoveAll(filepath.Join(dir, "c")))
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{filepath.Base(dir), "a.md", "e.md"}; !slices.Equal(visited, want) {
+		t.Errorf("visited %v, want %v", visited, want)
+	}
+
+	missing := filepath.Join(dir, "missing")
+	err = WalkDir(missing, func(_ string, _ os.FileInfo, err error) error { return err })
+	if !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("a missing root gave %v", err)
 	}
 }

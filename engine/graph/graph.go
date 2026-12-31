@@ -1,7 +1,9 @@
 package graph
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path"
 	"path/filepath"
@@ -436,6 +438,7 @@ func IsGuidePath(relPath string) bool {
 // WalkDir is filepath.Walk for a graph directory that may itself be a symlink.
 // filepath.Walk does not descend into a symlinked root, so the root is resolved first.
 // Paths passed to fn stay under root as given. Symlinks below the root behave as in filepath.Walk.
+// Files and folders that disappear during the walk, such as another command's temporary files, are skipped.
 func WalkDir(root string, fn filepath.WalkFunc) error {
 	realRoot, err := filepath.EvalSymlinks(root)
 	if err != nil {
@@ -450,6 +453,9 @@ func WalkDir(root string, fn filepath.WalkFunc) error {
 		}
 		if rel == "." {
 			return fn(root, info, walkErr)
+		}
+		if errors.Is(walkErr, fs.ErrNotExist) {
+			return nil
 		}
 		return fn(filepath.Join(root, rel), info, walkErr)
 	})
