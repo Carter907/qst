@@ -25,7 +25,7 @@ var listCmd = &cobra.Command{
 		if len(args) > 0 {
 			targetDir = args[0]
 		}
-		res, err := loadGraphLenient(cmd, targetDir)
+		res, err := loadReadable(cmd, targetDir)
 		if err != nil {
 			return fmt.Errorf("Error parsing graph: %w", err)
 		}
@@ -36,13 +36,13 @@ var listCmd = &cobra.Command{
 
 		var matchedIDs []string
 		for id, guide := range guides {
-			if hasScopeFilter && guide.Metadata.Scope != listScope {
+			if hasScopeFilter && guide.Scope != listScope {
 				continue
 			}
 			if hasTagsFilter {
 				hasAllTags := true
 				guideTags := make(map[string]bool)
-				for _, t := range guide.Metadata.Tags {
+				for _, t := range guide.Tags {
 					guideTags[t] = true
 				}
 				for _, t := range listTags {
@@ -75,15 +75,15 @@ var listCmd = &cobra.Command{
 		for _, id := range matchedIDs {
 			g := guides[id]
 			tagsStr := "-"
-			if len(g.Metadata.Tags) > 0 {
-				tagsStr = strings.Join(g.Metadata.Tags, ",")
+			if len(g.Tags) > 0 {
+				tagsStr = strings.Join(g.Tags, ",")
 			}
 			if _, err := fmt.Fprintf(w, "%s\t%s\t%s\t%d\t%d\n",
 				id,
-				g.Metadata.Scope,
+				g.Scope,
 				tagsStr,
-				len(g.Metadata.Prerequisites),
-				len(g.Metadata.SubGuides),
+				len(g.Prerequisites),
+				len(g.SubGuides),
 			); err != nil {
 				return fmt.Errorf("Error writing output: %w", err)
 			}

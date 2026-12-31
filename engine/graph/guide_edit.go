@@ -124,7 +124,7 @@ func editGuide(dirPath string, guideID string, change func(e *guideEdit) (bool, 
 	}
 	defer unlock()
 
-	manifest, err := parseManifest(dirPath)
+	manifest, err := LoadManifest(dirPath)
 	if err != nil {
 		return err
 	}

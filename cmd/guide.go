@@ -1,11 +1,13 @@
 package cmd
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 
+	engine "github.com/Carter907/qst/engine/graph"
 	"github.com/Carter907/qst/internal/graph"
 	"github.com/spf13/cobra"
 )
@@ -163,6 +165,42 @@ func resolveGuide(cmd *cobra.Command, dir string, rawGuide string) (graph.Guide,
 	}
 
 	return targetGuide, res.Guides, nil
+}
+
+// loadReadable reads the guides of a graph that can be read, and prints a warning to stderr if it skips any.
+func loadReadable(cmd *cobra.Command, dir string) (*engine.ReadableGuides, error) {
+	res, err := engine.LoadReadable(dir)
+	if err != nil {
+		return nil, err
+	}
+	if len(res.Skipped) > 0 {
+		cmd.PrintErrf("warning: skipped %d invalid guide(s); run 'qst validate' for details\n", len(res.Skipped))
+	}
+	return res, nil
+}
+
+// findGuide returns a guide by ID. If its file was skipped, the error says why.
+func findGuide(res *engine.ReadableGuides, id string) (engine.GuideDetailDTO, error) {
+	if err := res.SkipReason(id); err != nil {
+		return engine.GuideDetailDTO{}, err
+	}
+	guide, exists := res.Guides[id]
+	if !exists {
+		return engine.GuideDetailDTO{}, fmt.Errorf("guide '%s' not found in graph", id)
+	}
+	return guide, nil
+}
+
+// loadGuide reads one guide of a graph.
+func loadGuide(cmd *cobra.Command, dir string, id string) (engine.GuideDetailDTO, error) {
+	if id == "" {
+		return engine.GuideDetailDTO{}, errors.New("guide name cannot be empty")
+	}
+	res, err := loadReadable(cmd, dir)
+	if err != nil {
+		return engine.GuideDetailDTO{}, fmt.Errorf("error parsing graph: %w", err)
+	}
+	return findGuide(res, id)
 }
 
 // parseCSVOrSlice normalizes an array of string arguments, splitting comma-separated tokens

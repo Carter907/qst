@@ -90,7 +90,7 @@ type LoadedWorkspace struct {
 
 // LoadFull parses the manifest and all markdown guides in a single pass (tolerant of frontmatter parse errors).
 func LoadFull(dirPath string) (*LoadedWorkspace, error) {
-	graph, err := parseManifest(dirPath)
+	graph, err := LoadManifest(dirPath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse manifest: %w", err)
 	}
@@ -109,7 +109,7 @@ func LoadFull(dirPath string) (*LoadedWorkspace, error) {
 
 // LoadFullStrict parses the manifest and all markdown guides, returning an error if any guide has frontmatter parse errors.
 func LoadFullStrict(dirPath string) (*LoadedWorkspace, error) {
-	graph, err := parseManifest(dirPath)
+	graph, err := LoadManifest(dirPath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse manifest: %w", err)
 	}
@@ -200,7 +200,8 @@ func GetLearningPath(dirPath string, targetID string) ([]string, error) {
 	return computePrerequisitePath(targetID, guidesMap)
 }
 
-func parseManifest(dirPath string) (*GraphDTO, error) {
+// LoadManifest reads only the manifest of a graph, so the result has no guides.
+func LoadManifest(dirPath string) (*GraphDTO, error) {
 	g, _, err := readManifest(dirPath)
 	return g, err
 }

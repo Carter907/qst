@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"github.com/Carter907/qst/internal/graph"
-	"github.com/Carter907/qst/internal/ssg"
+	"github.com/Carter907/qst/engine/graph"
+	"github.com/Carter907/qst/internal/mermaid"
 	"github.com/spf13/cobra"
 )
 
@@ -50,21 +50,21 @@ qst view . > ../graph.md`,
 			targetGuide = cleanGuideName(targetGuide)
 		}
 
-		res, err := loadGraphLenient(cmd, dir)
+		res, err := loadReadable(cmd, dir)
 		if err != nil {
 			return fmt.Errorf("Error parsing graph: %w", err)
 		}
 		guides := res.Guides
 
 		if targetGuide != "" {
-			if _, err := lookupGuide(res, targetGuide); err != nil {
+			if _, err := findGuide(res, targetGuide); err != nil {
 				return fmt.Errorf("Error: %w", err)
 			}
-			config, err := graph.ParseConfig(dir)
+			config, err := graph.LoadManifest(dir)
 			if err != nil {
 				return fmt.Errorf("Error parsing manifest: %w", err)
 			}
-			diag, err := ssg.GenerateGuideMermaidText(targetGuide, guides, config)
+			diag, err := mermaid.Guide(targetGuide, guides, config)
 			if err != nil {
 				return fmt.Errorf("Error generating localized diagram: %w", err)
 			}
@@ -72,7 +72,7 @@ qst view . > ../graph.md`,
 			return nil
 		}
 
-		cmd.Println(ssg.GenerateGlobalMermaid(guides))
+		cmd.Println(mermaid.Graph(guides))
 		return nil
 	}),
 }

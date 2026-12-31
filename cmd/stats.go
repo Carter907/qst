@@ -2,9 +2,11 @@ package cmd
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 
-	"github.com/Carter907/qst/internal/graph"
+	"github.com/Carter907/qst/engine/graph"
 	"github.com/spf13/cobra"
 )
 
@@ -19,12 +21,12 @@ var statsCmd = &cobra.Command{
 			dir = args[0]
 		}
 
-		config, err := graph.ParseConfig(dir)
+		config, err := graph.LoadManifest(dir)
 		if err != nil {
 			return fmt.Errorf("Error loading config: %w", err)
 		}
 
-		res, err := loadGraphLenient(cmd, dir)
+		res, err := loadReadable(cmd, dir)
 		if err != nil {
 			return fmt.Errorf("Error parsing graph: %w", err)
 		}
@@ -34,26 +36,20 @@ var statsCmd = &cobra.Command{
 		prereqEdges := 0
 		subguideEdges := 0
 		emptyGuides := 0
-		orphanedGuides := 0
-
-		idx := graph.BuildIndex(guides, config)
 		scopeCounts := make(map[string]int)
 
-		for id, guide := range guides {
-			if !guide.HasContent {
+		for _, guide := range guides {
+			if strings.TrimSpace(guide.Body) == "" {
 				emptyGuides++
 			}
-			scopeCounts[guide.Metadata.Scope]++
-			if idx.IsOrphan(id) {
-				orphanedGuides++
-			}
+			scopeCounts[guide.Scope]++
 
-			for _, p := range guide.Metadata.Prerequisites {
+			for _, p := range guide.Prerequisites {
 				if _, exists := guides[p]; exists {
 					prereqEdges++
 				}
 			}
-			for _, s := range guide.Metadata.SubGuides {
+			for _, s := range guide.SubGuides {
 				if _, exists := guides[s.Guide]; exists {
 					subguideEdges++
 				}
@@ -61,6 +57,7 @@ var statsCmd = &cobra.Command{
 		}
 
 		totalEdges := prereqEdges + subguideEdges
+		unlinked := graph.ComputeStats(config, guides).OrphanGuideIDs
 
 		title := config.Title
 		if title == "" {
@@ -77,7 +74,10 @@ var statsCmd = &cobra.Command{
 		cmd.Printf("  Subguide Edges:        %d\n", subguideEdges)
 		cmd.Printf("  Total Edges:           %d\n", totalEdges)
 		cmd.Printf("  Empty Guides:          %d\n", emptyGuides)
-		cmd.Printf("  Orphaned Guides:       %d\n", orphanedGuides)
+		cmd.Printf("  Orphaned Guides:       %d\n", len(unlinked))
+		for _, id := range unlinked {
+			cmd.Printf("    • %s\n", id)
+		}
 
 		// 2. Scope Distribution
 		cmd.Println("\nScope Distribution:")
@@ -91,8 +91,9 @@ var statsCmd = &cobra.Command{
 			}
 			cmd.Printf("  • %-18s %3d (%5.1f%%)\n", s+":", count, pct)
 		}
-		for s, count := range scopeCounts {
+		for _, s := range slices.Sorted(maps.Keys(scopeCounts)) {
 			if !seenScopes[s] {
+				count := scopeCounts[s]
 				pct := 0.0
 				if totalGuides > 0 {
 					pct = (float64(count) / float64(totalGuides)) * 100.0

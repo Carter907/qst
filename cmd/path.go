@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Carter907/qst/internal/graph"
+	"github.com/Carter907/qst/engine/graph"
 	"github.com/spf13/cobra"
 )
 
@@ -56,29 +56,28 @@ qst path "Chapter 2 C Fundamentals" -d examples/C_programming --save-tour "Chapt
 			targetGuideName = resolveGuideAndDir(cmd, args[0], &pathDir)
 		}
 
-		res, err := loadGraphLenient(cmd, pathDir)
+		res, err := loadReadable(cmd, pathDir)
 		if err != nil {
 			return fmt.Errorf("failed to parse guides: %w", err)
 		}
 		guides := res.Guides
 		if len(guides) == 0 {
 			if targetGuideName != "" {
-				if pe := res.ErrorForID(targetGuideName); pe != nil {
-					return fmt.Errorf("target guide '%s' failed to parse: %w", targetGuideName, pe.Err)
+				if err := res.SkipReason(targetGuideName); err != nil {
+					return fmt.Errorf("target guide '%s' failed to parse: %w", targetGuideName, err)
 				}
 			}
 			return fmt.Errorf("no guides found in directory: %s", pathDir)
 		}
 
-		config, err := graph.ParseConfig(pathDir)
+		config, err := graph.LoadManifest(pathDir)
 		if err != nil {
 			return fmt.Errorf("failed to parse manifest.yaml: %w", err)
 		}
 
 		opts := graph.PathOptions{
-			IncludeSubguides: !pathPrereqsOnly,
-			PrereqsOnly:      pathPrereqsOnly,
-			DirectOnly:       pathDirect,
+			PrereqsOnly: pathPrereqsOnly,
+			DirectOnly:  pathDirect,
 		}
 
 		var learningPath *graph.LearningPath
@@ -86,7 +85,7 @@ qst path "Chapter 2 C Fundamentals" -d examples/C_programming --save-tour "Chapt
 			if targetGuideName == "" {
 				return fmt.Errorf("a target guide name is required when using --subsequent")
 			}
-			resolved, err := lookupGuide(res, targetGuideName)
+			resolved, err := findGuide(res, targetGuideName)
 			if err != nil {
 				return fmt.Errorf("target guide '%s' not found: %w", targetGuideName, err)
 			}
@@ -95,7 +94,7 @@ qst path "Chapter 2 C Fundamentals" -d examples/C_programming --save-tour "Chapt
 				return fmt.Errorf("failed to compute subsequent path: %w", err)
 			}
 		} else if targetGuideName != "" {
-			resolved, err := lookupGuide(res, targetGuideName)
+			resolved, err := findGuide(res, targetGuideName)
 			if err != nil {
 				return fmt.Errorf("target guide '%s' not found: %w", targetGuideName, err)
 			}
@@ -116,7 +115,7 @@ qst path "Chapter 2 C Fundamentals" -d examples/C_programming --save-tour "Chapt
 			for _, step := range learningPath.Steps {
 				tourGuides = append(tourGuides, step.GuideID)
 			}
-			err := graph.CreateTour(pathDir, graph.TourConfig{
+			err := graph.CreateTour(pathDir, graph.TourDTO{
 				Name:   pathSaveTour,
 				Guides: tourGuides,
 			})
@@ -149,7 +148,7 @@ qst path "Chapter 2 C Fundamentals" -d examples/C_programming --save-tour "Chapt
 	}),
 }
 
-func printPathText(cmd *cobra.Command, path *graph.LearningPath, config graph.Manifest, target string, subsequent bool, verbose bool) {
+func printPathText(cmd *cobra.Command, path *graph.LearningPath, config *graph.GraphDTO, target string, subsequent bool, verbose bool) {
 	if len(path.Steps) == 0 {
 		cmd.Println("No guides in learning path.")
 		return
@@ -216,7 +215,7 @@ func printPathText(cmd *cobra.Command, path *graph.LearningPath, config graph.Ma
 	}
 }
 
-func generatePathMermaid(path *graph.LearningPath, guides map[string]graph.Guide) string {
+func generatePathMermaid(path *graph.LearningPath, guides map[string]graph.GuideDetailDTO) string {
 	var sb strings.Builder
 	sb.WriteString("flowchart TD\n")
 
@@ -253,13 +252,13 @@ func generatePathMermaid(path *graph.LearningPath, guides map[string]graph.Guide
 		currNodeID := cleanID(step.GuideID)
 		g := guides[step.GuideID]
 
-		for _, p := range g.Metadata.Prerequisites {
+		for _, p := range g.Prerequisites {
 			if pathSet[p] {
 				prereqNodeID := cleanID(p)
 				fmt.Fprintf(&sb, "    %s --> %s\n", prereqNodeID, currNodeID)
 			}
 		}
-		for _, s := range g.Metadata.SubGuides {
+		for _, s := range g.SubGuides {
 			if pathSet[s.Guide] {
 				subNodeID := cleanID(s.Guide)
 				fmt.Fprintf(&sb, "    %s -.-> %s\n", subNodeID, currNodeID)

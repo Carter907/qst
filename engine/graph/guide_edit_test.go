@@ -347,7 +347,7 @@ func TestEditsAtTheSameTimeKeepEachOther(t *testing.T) {
 	if got := slices.Sorted(slices.Values(mustReadGuide(t, dir, "Guide.md").Tags)); !slices.Equal(got, want) {
 		t.Errorf("tags = %v", got)
 	}
-	manifest, err := parseManifest(dir)
+	manifest, err := LoadManifest(dir)
 	if err != nil {
 		t.Fatal(err)
 	}

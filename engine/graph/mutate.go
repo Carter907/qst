@@ -203,7 +203,7 @@ func CreateGuide(dirPath string, req CreateGuideRequest) (*GraphMutationResultDT
 	}
 	defer unlock()
 
-	manifest, err := parseManifest(dirPath)
+	manifest, err := LoadManifest(dirPath)
 	if err != nil {
 		return nil, err
 	}
@@ -296,7 +296,7 @@ func SaveGuide(dirPath string, req SaveGuideRequest) (*GraphMutationResultDTO, e
 	}
 	defer unlock()
 
-	manifest, err := parseManifest(dirPath)
+	manifest, err := LoadManifest(dirPath)
 	if err != nil {
 		return nil, err
 	}
@@ -374,7 +374,7 @@ func MoveGuide(dirPath string, guideID string, targetFolder string) (*GraphMutat
 	}
 	defer unlock()
 
-	manifest, err := parseManifest(dirPath)
+	manifest, err := LoadManifest(dirPath)
 	if err != nil {
 		return nil, err
 	}

@@ -15,7 +15,7 @@ type GraphStatsDTO struct {
 
 // GetStats parses a graph workspace and computes structural topology metrics.
 func GetStats(dirPath string) (*GraphStatsDTO, error) {
-	manifest, err := parseManifest(dirPath)
+	manifest, err := LoadManifest(dirPath)
 	if err != nil {
 		return nil, err
 	}

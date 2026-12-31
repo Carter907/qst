@@ -94,7 +94,7 @@ func ValidateFolderPath(folder string) (string, error) {
 
 // Validate parses a workspace directory from disk and runs all qst validation rules.
 func Validate(dirPath string) (*ValidationResultDTO, error) {
-	manifest, err := parseManifest(dirPath)
+	manifest, err := LoadManifest(dirPath)
 	if err != nil {
 		return nil, err
 	}

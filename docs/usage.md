@@ -219,6 +219,7 @@ qst stats
 
 The statistics dashboard reports:
 - **Overview Metrics**: Total guides, total edges, horizontal prerequisites, and vertical subguides.
+- **Orphaned Guides**: The names of guides with no prerequisites or subguides, that no other guide links to and that aren't in a tour.
 - **Scope Distribution**: Breakdown of how many guides belong to each scope level.
 - **Graph Depth**: The longest prerequisite chain in the graph (identifying conceptual bottlenecks).
 - **Tour Coverage**: Percentage of guides integrated into guided tours.
