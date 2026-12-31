@@ -143,7 +143,7 @@ func TestLinkLenientWithInvalidGuides(t *testing.T) {
 	if res.ExitCode == 0 {
 		t.Fatalf("expected link targeting broken guide to fail, got exit=0")
 	}
-	if !strings.Contains(res.Combined, "WIP Draft.md") || !strings.Contains(res.Combined, "invalid or missing YAML frontmatter") {
+	if !strings.Contains(res.Combined, "WIP Draft.md") || !strings.Contains(res.Combined, "missing YAML frontmatter") {
 		t.Errorf("expected specific frontmatter parse error for WIP Draft.md, got:\n%s", res.Combined)
 	}
 
@@ -152,7 +152,7 @@ func TestLinkLenientWithInvalidGuides(t *testing.T) {
 	if res.ExitCode == 0 {
 		t.Fatalf("expected link with broken --prereq to fail, got exit=0")
 	}
-	if !strings.Contains(res.Combined, "Broken YAML.md") || !strings.Contains(res.Combined, "failed to parse yaml") {
+	if !strings.Contains(res.Combined, "Broken YAML.md") || !strings.Contains(res.Combined, "invalid frontmatter") {
 		t.Errorf("expected specific YAML parse error for Broken YAML.md, got:\n%s", res.Combined)
 	}
 
@@ -161,7 +161,7 @@ func TestLinkLenientWithInvalidGuides(t *testing.T) {
 	if res.ExitCode == 0 {
 		t.Fatalf("expected link with broken --subguide to fail, got exit=0")
 	}
-	if !strings.Contains(res.Combined, "WIP Draft.md") || !strings.Contains(res.Combined, "invalid or missing YAML frontmatter") {
+	if !strings.Contains(res.Combined, "WIP Draft.md") || !strings.Contains(res.Combined, "missing YAML frontmatter") {
 		t.Errorf("expected specific frontmatter parse error for WIP Draft.md, got:\n%s", res.Combined)
 	}
 
@@ -440,4 +440,15 @@ func TestLinkKeepsSavedSegment(t *testing.T) {
 		t.Errorf("reported a kept segment after changing it: %s", out)
 	}
 	wantSegments(graph.SubGuideRelation{Guide: "Def 1", Segment: "4"}, graph.SubGuideRelation{Guide: "Def 2"})
+}
+
+func TestLinkPreviewShowsOnlyRealLines(t *testing.T) {
+	dir := setupTestGraph(t)
+	out, err := executeCommand("link", "Desc 1", "-d", dir, "--preview")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out, "[L  4] Line 3 has Def 1 reference.\n") || strings.Contains(out, "[L  5]") {
+		t.Errorf("expected line 4 to be the last one, got:\n%s", out)
+	}
 }

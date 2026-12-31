@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -406,5 +407,26 @@ func TestVersionFlag(t *testing.T) {
 	want := "qst v1.2.3 (commit abc1234, built 2026-11-13T00:00:00Z)"
 	if !strings.Contains(out, want) {
 		t.Errorf("expected version output %q, got %q", want, out)
+	}
+}
+
+func TestSeveralItemsAreSavedTogether(t *testing.T) {
+	dir := setupTestGraph(t)
+	if _, err := executeCommand("tour", "create", "Basics", "-d", dir); err != nil {
+		t.Fatal(err)
+	}
+	before := readTree(t, dir)
+	for want, args := range map[string][]string{
+		"tag 'missing' not found in Def 1":  {"tag", "remove", "Def 1", "basic", "missing", "-d", dir},
+		"guide 'Missing' not found":         {"tour", "add", "Basics", "Def 1", "Missing", "-d", dir},
+		"subguide 'Missing' does not exist": {"link", "Desc 1", "--subguide", "Def 1,Missing", "--segment", "2", "-d", dir},
+	} {
+		out, exitCode, _ := executeCommandWithExit(args...)
+		if exitCode != 1 || !strings.Contains(out, want) {
+			t.Errorf("%v: expected %q, got exitCode=%d: %s", args, want, exitCode, out)
+		}
+		if after := readTree(t, dir); !maps.Equal(before, after) {
+			t.Errorf("%v changed the graph: %v", args, after)
+		}
 	}
 }

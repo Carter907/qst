@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/Carter907/qst/internal/graph"
+	"github.com/Carter907/qst/engine/graph"
 	"github.com/spf13/cobra"
 )
 
@@ -26,15 +26,14 @@ qst tag list
 qst tag list -d examples/C_programming`,
 	Args: cobra.NoArgs,
 	Run: runWithExit(func(cmd *cobra.Command, args []string) error {
-		res, err := loadGraphLenient(cmd, tagDir)
+		res, err := loadReadable(cmd, tagDir)
 		if err != nil {
 			return fmt.Errorf("Error parsing graph: %w", err)
 		}
-		guides := res.Guides
 
 		tagCounts := make(map[string]int)
-		for _, g := range guides {
-			for _, t := range g.Metadata.Tags {
+		for _, g := range res.Guides {
+			for _, t := range g.Tags {
 				tagCounts[t]++
 			}
 		}
@@ -73,27 +72,21 @@ qst tag add examples/C_programming/Printf\ Function.md "io"`,
 		guideName := resolveGuideAndDir(cmd, args[0], &dir)
 		tags := args[1:]
 
-		res, err := loadGraphLenient(cmd, dir)
+		res, err := loadReadable(cmd, dir)
 		if err != nil {
 			return fmt.Errorf("Error parsing graph: %w", err)
 		}
 
-		guide, err := lookupGuide(res, guideName)
-		if err != nil {
+		if _, err := findGuide(res, guideName); err != nil {
 			return fmt.Errorf("Error: %w", err)
 		}
-		targetPath := guide.Path
 
 		tagList := parseCSVOrSlice(tags)
-		addedCount := 0
-		for _, t := range tagList {
-			if err := graph.AddTag(targetPath, t); err != nil {
-				return fmt.Errorf("Failed to add tag '%s': %w", t, err)
-			}
-			addedCount++
+		if err := graph.AddTags(dir, guideName, tagList); err != nil {
+			return fmt.Errorf("Error: %w", err)
 		}
 
-		cmd.Printf("Successfully added %d tag(s) to '%s'\n", addedCount, guideName)
+		cmd.Printf("Successfully added %d tag(s) to '%s'\n", len(tagList), guideName)
 		return nil
 	}),
 }
@@ -113,26 +106,21 @@ qst tag remove examples/C_programming/Printf\ Function.md "io"`,
 		guideName := resolveGuideAndDir(cmd, args[0], &dir)
 		tags := args[1:]
 
-		res, err := loadGraphLenient(cmd, dir)
+		res, err := loadReadable(cmd, dir)
 		if err != nil {
 			return fmt.Errorf("Error parsing graph: %w", err)
 		}
 
-		guide, err := lookupGuide(res, guideName)
-		if err != nil {
+		if _, err := findGuide(res, guideName); err != nil {
 			return fmt.Errorf("Error: %w", err)
 		}
 
 		tagList := parseCSVOrSlice(tags)
-		removedCount := 0
-		for _, t := range tagList {
-			if err := graph.RemoveTag(guide.Path, t); err != nil {
-				return fmt.Errorf("Failed to remove tag '%s': %w", t, err)
-			}
-			removedCount++
+		if err := graph.RemoveTags(dir, guideName, tagList); err != nil {
+			return fmt.Errorf("Error: %w", err)
 		}
 
-		cmd.Printf("Successfully removed %d tag(s) from '%s'\n", removedCount, guideName)
+		cmd.Printf("Successfully removed %d tag(s) from '%s'\n", len(tagList), guideName)
 		return nil
 	}),
 }

@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/Carter907/qst/internal/graph"
+	"github.com/Carter907/qst/engine/graph"
 	"github.com/spf13/cobra"
 )
 
@@ -82,11 +82,11 @@ qst add "Memory Layout" --dir my_graph/ --scope definition --body "How a program
 			return fmt.Errorf("Error: %s can't be a guide, because the graph ignores hidden files and folders such as public, assets and quizzes", filename)
 		}
 
-		config, err := graph.ParseConfig(dir)
+		config, err := graph.LoadManifest(dir)
 		if err != nil {
 			return fmt.Errorf("Failed to load manifest.yaml config: %w", err)
 		}
-		if err := graph.CheckNewName(dir, name, filename); err != nil {
+		if err := graph.CheckNewGuideName(dir, name, filename); err != nil {
 			return fmt.Errorf("Error: %w", err)
 		}
 
@@ -108,26 +108,24 @@ qst add "Memory Layout" --dir my_graph/ --scope definition --body "How a program
 			return fmt.Errorf("Error: invalid scope '%s'. Valid scopes are: %v", scope, config.Scopes)
 		}
 
-		var parseRes graph.ParseResult
-		var guides map[string]graph.Guide
+		var res *graph.ReadableGuides
 		if len(prereqs) > 0 || len(subguides) > 0 {
-			parseRes, err = loadGraphLenient(cmd, dir)
+			res, err = loadReadable(cmd, dir)
 			if err != nil {
 				return fmt.Errorf("Error parsing graph: %w", err)
 			}
-			guides = parseRes.Guides
 		}
 
 		for _, prereq := range prereqs {
-			if pe := parseRes.ErrorForID(prereq); pe != nil {
-				return fmt.Errorf("Error: %w", pe.Err)
+			if err := res.SkipReason(prereq); err != nil {
+				return fmt.Errorf("Error: %w", err)
 			}
-			p, exists := guides[prereq]
+			p, exists := res.Guides[prereq]
 			if !exists {
 				return fmt.Errorf("Error: prerequisite '%s' does not exist in graph", prereq)
 			}
-			if p.Metadata.Scope != scope {
-				return fmt.Errorf("Error: prerequisite '%s' has scope '%s', which does not match guide scope '%s'", prereq, p.Metadata.Scope, scope)
+			if p.Scope != scope {
+				return fmt.Errorf("Error: prerequisite '%s' has scope '%s', which does not match guide scope '%s'", prereq, p.Scope, scope)
 			}
 		}
 
@@ -156,25 +154,18 @@ qst add "Memory Layout" --dir my_graph/ --scope definition --body "How a program
 			}
 		}
 
-		bodyLineCount := graph.CountBodyLines(body)
-
-		var subRelations []graph.SubGuideRelation
+		var subRelations []graph.SubGuideDTO
 		if len(subguides) > 0 {
-			guides[name] = graph.Guide{
-				ID:        name,
-				Metadata:  graph.GuideMetadata{Scope: scope},
-				LineCount: bodyLineCount,
-				Body:      body,
-			}
+			res.Guides[name] = graph.NewGuide(name, scope, body)
 
 			for _, sub := range subguides {
-				if pe := parseRes.ErrorForID(sub); pe != nil {
-					return fmt.Errorf("Error: %w", pe.Err)
+				if err := res.SkipReason(sub); err != nil {
+					return fmt.Errorf("Error: %w", err)
 				}
-				if valErr := graph.ValidateSubGuideLink(guides, config, name, sub, segment); valErr != nil {
+				if valErr := graph.ValidateSubGuideLink(res.Guides, config, name, sub, segment); valErr != nil {
 					return fmt.Errorf("Error: %w", valErr)
 				}
-				subRelations = append(subRelations, graph.SubGuideRelation{
+				subRelations = append(subRelations, graph.SubGuideDTO{
 					Guide:   sub,
 					Segment: segment,
 				})
@@ -189,16 +180,11 @@ qst add "Memory Layout" --dir my_graph/ --scope definition --body "How a program
 		}
 
 		if addInPlace {
-			if err := graph.PrependFrontmatterInPlace(filename, meta); err != nil {
+			if err := graph.PrependFrontmatter(dir, filename, meta); err != nil {
 				return fmt.Errorf("Failed to write %s: %w", filename, err)
 			}
 		} else {
-			if fileDir := filepath.Dir(filename); fileDir != "." && fileDir != "" && fileDir != dir {
-				if err := os.MkdirAll(fileDir, 0o755); err != nil {
-					return fmt.Errorf("Failed to create directory %s: %w", fileDir, err)
-				}
-			}
-			if err := graph.CreateGuide(filename, meta, body); err != nil {
+			if err := graph.CreateGuideFile(dir, filename, meta, body); err != nil {
 				return fmt.Errorf("Failed to write %s: %w", filename, err)
 			}
 		}

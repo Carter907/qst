@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Carter907/qst/internal/graph"
+	"github.com/Carter907/qst/engine/graph"
 	"github.com/spf13/cobra"
 )
 
@@ -58,18 +58,16 @@ qst link "Variables and Assignment" -i`,
 		dir := linkDir
 		guideName := resolveGuideAndDir(cmd, args[0], &dir)
 
-		res, err := loadGraphLenient(cmd, dir)
+		res, err := loadReadable(cmd, dir)
 		if err != nil {
 			return fmt.Errorf("Error parsing graph: %w", err)
 		}
-		guides := res.Guides
-
-		currentGuide, err := lookupGuide(res, guideName)
+		currentGuide, err := findGuide(res, guideName)
 		if err != nil {
 			return fmt.Errorf("Error: %w", err)
 		}
 
-		config, err := graph.ParseConfig(dir)
+		config, err := graph.LoadManifest(dir)
 		if err != nil {
 			return fmt.Errorf("Failed to load manifest.yaml config: %w", err)
 		}
@@ -95,7 +93,7 @@ qst link "Variables and Assignment" -i`,
 		}
 
 		if linkInteractive || (!isPrereqSet && !isSubguideSet) {
-			if err := promptLinkGuide(cmd, guideName, currentGuide, guides, config, &isPrereqSet, &isSubguideSet, &prereqs, &subguides, &segment); err != nil {
+			if err := promptLinkGuide(cmd, guideName, currentGuide, res.Guides, config, &isPrereqSet, &isSubguideSet, &prereqs, &subguides, &segment); err != nil {
 				return err
 			}
 		}
@@ -112,53 +110,23 @@ qst link "Variables and Assignment" -i`,
 			return fmt.Errorf("Error: no subguide specified")
 		}
 
-		// Check every link before writing any, each one against the graph with the earlier ones added.
-		for _, prereq := range parsedPrereqs {
-			if pe := res.ErrorForID(prereq); pe != nil {
-				return fmt.Errorf("Error: %w", pe.Err)
-			}
-			if err := graph.ValidatePrerequisiteLink(guides, config, guideName, prereq); err != nil {
-				return fmt.Errorf("Error: %w", err)
-			}
-			g := guides[guideName]
-			g.Metadata.Prerequisites = append(g.Metadata.Prerequisites, prereq)
-			guides[guideName] = g
+		links := make([]graph.SubGuideDTO, len(parsedSubguides))
+		for i, sub := range parsedSubguides {
+			links[i] = graph.SubGuideDTO{Guide: sub, Segment: segment}
 		}
-		var newSubguides []graph.SubGuideRelation
-		for _, sub := range parsedSubguides {
-			if pe := res.ErrorForID(sub); pe != nil {
-				return fmt.Errorf("Error: %w", pe.Err)
-			}
-			relation := graph.SubGuideRelation{Guide: sub, Segment: segment}
-			if segment == "" {
-				// A blank segment is never valid, so don't replace a saved one with it.
-				for _, s := range currentGuide.Metadata.SubGuides {
-					if s.Guide == sub {
-						relation.Segment = s.Segment
-					}
-				}
-			}
-			if err := graph.ValidateSubGuideLink(guides, config, guideName, sub, relation.Segment); err != nil {
-				return fmt.Errorf("Error: %w", err)
-			}
-			newSubguides = append(newSubguides, relation)
-			g := guides[guideName]
-			g.Metadata.SubGuides = append(g.Metadata.SubGuides, relation)
-			guides[guideName] = g
-		}
-
-		if err := graph.LinkGuides(currentGuide.Path, parsedPrereqs, newSubguides); err != nil {
-			return fmt.Errorf("Failed to update guide: %w", err)
+		saved, err := graph.LinkGuides(dir, guideName, parsedPrereqs, links)
+		if err != nil {
+			return fmt.Errorf("Error: %w", err)
 		}
 		for _, prereq := range parsedPrereqs {
 			cmd.Printf("Successfully linked prerequisite '%s' to '%s'\n", prereq, guideName)
 		}
-		for _, relation := range newSubguides {
+		for _, link := range saved {
 			note := ""
-			if segment == "" && relation.Segment != "" {
-				note = fmt.Sprintf(" (kept segment '%s')", relation.Segment)
+			if segment == "" && link.Segment != "" {
+				note = fmt.Sprintf(" (kept segment '%s')", link.Segment)
 			}
-			cmd.Printf("Successfully linked subguide '%s' to '%s'%s\n", relation.Guide, guideName, note)
+			cmd.Printf("Successfully linked subguide '%s' to '%s'%s\n", link.Guide, guideName, note)
 		}
 		return nil
 	}),

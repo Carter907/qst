@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/Carter907/qst/internal/graph"
+	"github.com/Carter907/qst/engine/graph"
 	"github.com/spf13/cobra"
 )
 
@@ -39,7 +39,7 @@ qst format -i`,
 	Run: runWithExit(func(cmd *cobra.Command, args []string) error {
 		graphDir := resolveFormatGraphDir(cmd, args)
 
-		config, err := graph.ParseConfig(graphDir)
+		config, err := graph.LoadManifest(graphDir)
 		if err != nil {
 			return fmt.Errorf("Failed to load manifest.yaml config: %w", err)
 		}
@@ -109,7 +109,7 @@ qst format -i`,
 					Scope: fileScope,
 					Tags:  fileTags,
 				}
-				if writeErr := graph.PrependFrontmatterInPlace(filePath, meta); writeErr != nil {
+				if writeErr := graph.PrependFrontmatter(graphDir, filePath, meta); writeErr != nil {
 					cmd.Printf("  error         %s (%v)\n", displayPath, writeErr)
 					errorCount++
 					continue

@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	huh "charm.land/huh/v2"
-	"github.com/Carter907/qst/internal/graph"
+	"github.com/Carter907/qst/engine/graph"
 	"github.com/spf13/cobra"
 )
 
@@ -15,7 +15,7 @@ func cmdFormatOption(id, scope string) string {
 }
 
 // promptAddGuide runs the interactive huh form for `qst add -i`.
-func promptAddGuide(cmd *cobra.Command, config graph.Manifest, scope *string, prereqs *[]string, tags *[]string) error {
+func promptAddGuide(cmd *cobra.Command, config *graph.GraphDTO, scope *string, prereqs *[]string, tags *[]string) error {
 	prereqString := ""
 	tagsString := ""
 	var fields []huh.Field
@@ -65,9 +65,9 @@ func promptAddGuide(cmd *cobra.Command, config graph.Manifest, scope *string, pr
 func promptLinkGuide(
 	cmd *cobra.Command,
 	guideName string,
-	currentGuide graph.Guide,
-	guides map[string]graph.Guide,
-	config graph.Manifest,
+	currentGuide graph.GuideDetailDTO,
+	guides map[string]graph.GuideDetailDTO,
+	config *graph.GraphDTO,
 	isPrereqSet *bool,
 	isSubguideSet *bool,
 	prereqs *[]string,
@@ -95,14 +95,14 @@ func promptLinkGuide(
 		if !*isPrereqSet {
 			var candidateOptions []huh.Option[string]
 			var sortedCandidates []string
-			currentScope := currentGuide.Metadata.Scope
+			currentScope := currentGuide.Scope
 
 			for id, g := range guides {
-				if id == guideName || g.Metadata.Scope != currentScope {
+				if id == guideName || g.Scope != currentScope {
 					continue
 				}
 				alreadyPrereq := false
-				for _, p := range currentGuide.Metadata.Prerequisites {
+				for _, p := range currentGuide.Prerequisites {
 					if p == id {
 						alreadyPrereq = true
 						break
@@ -138,7 +138,7 @@ func promptLinkGuide(
 
 	// Subguide flow
 	if !*isSubguideSet {
-		parentScopeVal := graph.GetScopeValue(currentGuide.Metadata.Scope, config)
+		parentScopeVal := config.ScopeLevel(currentGuide.Scope)
 		var candidateOptions []huh.Option[string]
 		var sortedCandidates []string
 
@@ -146,7 +146,7 @@ func promptLinkGuide(
 			if id == guideName {
 				continue
 			}
-			subScopeVal := graph.GetScopeValue(g.Metadata.Scope, config)
+			subScopeVal := config.ScopeLevel(g.Scope)
 			if subScopeVal >= parentScopeVal {
 				continue
 			}
@@ -157,7 +157,7 @@ func promptLinkGuide(
 		}
 		sort.Strings(sortedCandidates)
 		for _, c := range sortedCandidates {
-			candidateOptions = append(candidateOptions, huh.NewOption(cmdFormatOption(c, guides[c].Metadata.Scope), c))
+			candidateOptions = append(candidateOptions, huh.NewOption(cmdFormatOption(c, guides[c].Scope), c))
 		}
 
 		if len(candidateOptions) == 0 {
@@ -204,17 +204,17 @@ func promptLinkGuide(
 func promptUnlinkGuide(
 	cmd *cobra.Command,
 	guideName string,
-	currentGuide graph.Guide,
+	currentGuide graph.GuideDetailDTO,
 ) (prereq string, subguide string, err error) {
 	var linkOptions []huh.Option[string]
 
-	for _, p := range currentGuide.Metadata.Prerequisites {
+	for _, p := range currentGuide.Prerequisites {
 		label := fmt.Sprintf("[Prerequisite] %s", p)
 		val := "prereq:" + p
 		linkOptions = append(linkOptions, huh.NewOption(label, val))
 	}
 
-	for _, s := range currentGuide.Metadata.SubGuides {
+	for _, s := range currentGuide.SubGuides {
 		label := fmt.Sprintf("[Subguide] %s (segment: %s)", s.Guide, s.Segment)
 		val := "subguide:" + s.Guide
 		linkOptions = append(linkOptions, huh.NewOption(label, val))
@@ -249,7 +249,7 @@ func promptFormatGuide(
 	cmd *cobra.Command,
 	displayPath string,
 	content []byte,
-	config graph.Manifest,
+	config *graph.GraphDTO,
 	scope *string,
 	tags *[]string,
 ) (bool, error) {

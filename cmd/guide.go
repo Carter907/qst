@@ -38,7 +38,7 @@ func findGraphRoot(startDir string) (string, bool) {
 
 	cur := absStart
 	for {
-		if _, ok := graph.FindManifest(cur); ok {
+		if _, ok := engine.ManifestName(cur); ok {
 			if cwdErr == nil && cur == cwd {
 				return ".", true
 			}
@@ -84,7 +84,7 @@ func isGuideFile(graphDir, path string) bool {
 	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
 		return true
 	}
-	return graph.IsGuidePath(rel)
+	return engine.IsGuidePath(filepath.ToSlash(rel))
 }
 
 // cleanGuideList cleans each guide name in the provided slice.
@@ -144,27 +144,6 @@ func lookupGuide(res graph.ParseResult, guideID string) (graph.Guide, error) {
 		return graph.Guide{}, fmt.Errorf("guide '%s' not found in graph", guideID)
 	}
 	return g, nil
-}
-
-// resolveGuide finds a guide by name or relative path in the specified graph directory,
-// searching recursively so nested subdirectories are supported transparently.
-func resolveGuide(cmd *cobra.Command, dir string, rawGuide string) (graph.Guide, map[string]graph.Guide, error) {
-	cleanName := cleanGuideName(rawGuide)
-	if cleanName == "" {
-		return graph.Guide{}, nil, fmt.Errorf("guide name cannot be empty")
-	}
-
-	res, err := loadGraphLenient(cmd, dir)
-	if err != nil {
-		return graph.Guide{}, nil, fmt.Errorf("error parsing graph: %w", err)
-	}
-
-	targetGuide, err := lookupGuide(res, cleanName)
-	if err != nil {
-		return graph.Guide{}, res.Guides, err
-	}
-
-	return targetGuide, res.Guides, nil
 }
 
 // loadReadable reads the guides of a graph that can be read, and prints a warning to stderr if it skips any.

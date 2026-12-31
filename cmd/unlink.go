@@ -3,7 +3,7 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/Carter907/qst/internal/graph"
+	"github.com/Carter907/qst/engine/graph"
 	"github.com/spf13/cobra"
 )
 
@@ -41,7 +41,7 @@ qst unlink "Variables and Assignment" -i`,
 		prereq := cleanGuideName(unlinkPrereq)
 		subguide := cleanGuideName(unlinkSubguide)
 
-		currentGuide, _, err := resolveGuide(cmd, dir, guideName)
+		currentGuide, err := loadGuide(cmd, dir, guideName)
 		if err != nil {
 			return fmt.Errorf("Error: %w", err)
 		}
@@ -68,7 +68,7 @@ qst unlink "Variables and Assignment" -i`,
 		if subguide != "" {
 			subguides = append(subguides, subguide)
 		}
-		if err := graph.UnlinkGuides(currentGuide.Path, prereqs, subguides); err != nil {
+		if err := graph.UnlinkGuides(dir, guideName, prereqs, subguides); err != nil {
 			return fmt.Errorf("Error: %w", err)
 		}
 		if prereq != "" {

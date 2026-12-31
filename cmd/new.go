@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/Carter907/qst/internal/graph"
+	"github.com/Carter907/qst/engine/graph"
 	"github.com/spf13/cobra"
 )
 
@@ -13,6 +13,9 @@ var (
 	createStarter     bool
 	newStrictCoverage bool
 )
+
+// starterGuide is the body of the guide that --starter adds.
+const starterGuide = "## Starter Guide\n\nThis is an example guide. Replace this content with your own knowledge!\n"
 
 // newCmd represents the new command
 var newCmd = &cobra.Command{
@@ -40,7 +43,8 @@ qst new --starter`,
 		if createStarter {
 			starterPath := filepath.Join(dir, "starter.md")
 			if _, err := os.Stat(starterPath); os.IsNotExist(err) {
-				if err := graph.WriteStarterGuide(starterPath); err != nil {
+				meta := graph.GuideMetadata{Scope: "definition", Tags: []string{"example"}}
+				if err := graph.CreateGuideFile(dir, starterPath, meta, starterGuide); err != nil {
 					return fmt.Errorf("Failed to create starter guide: %w", err)
 				}
 			} else {
@@ -48,12 +52,14 @@ qst new --starter`,
 			}
 		}
 
-		if path, ok := graph.FindManifest(dir); !ok {
-			if err := graph.CreateManifest(dir, graph.DefaultManifest(newStrictCoverage)); err != nil {
-				return fmt.Errorf("Failed to write metafile: %w", err)
-			}
-		} else {
-			cmd.Printf("%s already exists, skipping write...\n", filepath.Base(path))
+		settings := graph.DefaultManifestInput("Your New Knowledge", "What can you say about this knowledge?")
+		settings.StrictCoverage = newStrictCoverage
+		manifest, created, err := graph.CreateManifest(dir, settings)
+		if err != nil {
+			return fmt.Errorf("Failed to write metafile: %w", err)
+		}
+		if !created {
+			cmd.Printf("%s already exists, skipping write...\n", manifest)
 		}
 		cmd.Printf("Initialized knowledge graph in %s\n", dir)
 		return nil

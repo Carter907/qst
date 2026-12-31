@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"github.com/Carter907/qst/internal/graph"
+	"github.com/Carter907/qst/engine/graph"
 	"github.com/spf13/cobra"
 )
 
@@ -27,7 +27,7 @@ qst tour list
 qst tour list -d examples/C_programming`,
 	Args: cobra.NoArgs,
 	Run: runWithExit(func(cmd *cobra.Command, args []string) error {
-		config, err := graph.ParseConfig(tourDir)
+		config, err := graph.LoadManifest(tourDir)
 		if err != nil {
 			return fmt.Errorf("Failed to load manifest.yaml config: %w", err)
 		}
@@ -60,7 +60,7 @@ qst tour create "Core Fundamentals" -d my_graph/`,
 	Args: cobra.ExactArgs(1),
 	Run: runWithExit(func(cmd *cobra.Command, args []string) error {
 		tourName := args[0]
-		err := graph.CreateTour(tourDir, graph.TourConfig{
+		err := graph.CreateTour(tourDir, graph.TourDTO{
 			Name:   tourName,
 			Guides: []string{},
 		})
@@ -104,26 +104,22 @@ qst tour add "Core Fundamentals" my_graph/Concept\ A.md`,
 		}
 		guideNames := cleanGuideList(rawGuides)
 
-		res, err := loadGraphLenient(cmd, dir)
+		res, err := loadReadable(cmd, dir)
 		if err != nil {
 			return fmt.Errorf("Error parsing graph: %w", err)
 		}
 
 		for _, gName := range guideNames {
-			if _, err := lookupGuide(res, gName); err != nil {
+			if _, err := findGuide(res, gName); err != nil {
 				return fmt.Errorf("Error: %w", err)
 			}
 		}
 
-		addedCount := 0
-		for _, gName := range guideNames {
-			if err := graph.AddGuideToTour(dir, tourName, gName); err != nil {
-				return fmt.Errorf("Failed to add '%s' to tour '%s': %w", gName, tourName, err)
-			}
-			addedCount++
+		if err := graph.AddGuidesToTour(dir, tourName, guideNames); err != nil {
+			return fmt.Errorf("Error: %w", err)
 		}
 
-		cmd.Printf("Successfully added %d guide(s) to tour '%s'\n", addedCount, tourName)
+		cmd.Printf("Successfully added %d guide(s) to tour '%s'\n", len(guideNames), tourName)
 		return nil
 	}),
 }
