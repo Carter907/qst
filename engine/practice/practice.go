@@ -2,6 +2,7 @@ package practice
 
 import (
 	"encoding/json"
+	"fmt"
 	"maps"
 	"os"
 	"path/filepath"
@@ -60,7 +61,7 @@ func loadHistory(dirPath string) (*PracticeHistoryStore, error) {
 
 	var store PracticeHistoryStore
 	if err := json.Unmarshal(data, &store); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("can't read .practice_history.json: %w", err)
 	}
 	if store.Records == nil {
 		store.Records = make(map[string]PracticeRecordDTO)

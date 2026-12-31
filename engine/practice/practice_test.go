@@ -3,6 +3,7 @@ package practice
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -168,8 +169,8 @@ func TestCorruptedHistoryFileReturnsError(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, ".practice_history.json"), []byte("{not-json"), 0644); err != nil {
 		t.Fatalf("write corrupt file: %v", err)
 	}
-	if _, err := GetHistory(dir); err == nil {
-		t.Fatalf("expected error on corrupted history JSON")
+	if _, err := GetHistory(dir); err == nil || !strings.Contains(err.Error(), ".practice_history.json") {
+		t.Fatalf("expected an error that names the corrupted file, got %v", err)
 	}
 }
 
