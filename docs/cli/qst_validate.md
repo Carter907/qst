@@ -6,8 +6,8 @@ Validate the knowledge directory
 
 Validate is useful for checking if your knowledge directory correctly adheres to the formatting and structural constraints.
 
-It also warns about names in practice questions, quizzes and curriculums that don't match any guide.
-Warnings don't change the exit code, but a question, quiz or curriculum file that can't be read is an error.
+It also checks practice questions, quizzes and curriculums. A question in items.yaml about a guide that doesn't exist is an error, and one in a quiz is a warning.
+Warnings don't change the exit code. They also include guides and quizzes that a curriculum names but that don't exist yet, and the number of guides without links.
 
 ```
 qst validate [directory] [flags]

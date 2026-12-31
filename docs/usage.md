@@ -144,7 +144,7 @@ qst rename "Limits" "Introduction to Limits"
 qst delete "Limits" --dry-run
 qst delete "Limits"
 ```
-Practice questions about the guide are kept and listed, so that you can move them to another guide. Add `--with-questions` to remove the ones in `items.yaml` too.
+Practice questions about the guide are kept and listed, so that you can move them to another guide. Until you do, `qst validate` reports the ones in `items.yaml` as errors and the ones in quizzes as warnings. Add `--with-questions` to remove the ones in `items.yaml` too.
 
 ---
 
@@ -197,15 +197,16 @@ qst validate
 ```
 
 `qst validate` verifies:
-1. **Acyclicity (DAG)**: Detects cycles and prints the exact loop chain (e.g., `cycle detected in graph: A -> B -> C -> A`).
+1. **Acyclicity (DAG)**: Detects cycles and prints the exact loop chain (e.g., `Prerequisite cycle detected: A -> B -> C -> A`).
 2. **Scope Hierarchy**: Ensures horizontal prerequisites share the same scope and vertical subguides descend in scope.
 3. **Reference Integrity**: Verifies that all prerequisites and subguides reference existing files.
 4. **Segments**: Checks that every subguide has a segment, that it matches the guide's text, and that segments don't overlap.
-5. **Manifest Rules**: Applies `relaxed_subguides`, `require_subguides` and `strict_coverage`, and checks that tours list existing guides. It doesn't report missing manifest properties.
-6. **Names**: Checks that no two guides have the same name, even if the case differs.
-7. **Study Files**: Checks that `items.yaml`, quizzes and curriculums can be read, and warns about names in them that don't match any guide.
+5. **Manifest Rules**: Applies `relaxed_subguides`, `require_subguides` and `strict_coverage`, and checks that the manifest has a title, that scopes and tours have distinct names, and that tours list existing guides.
+6. **Names**: Checks that no two guides have the same name, even if the case differs, and that the names work on Windows.
+7. **Study Files**: Checks `items.yaml`, quizzes and curriculums. A question about a guide that doesn't exist is an error in `items.yaml` and a warning in a quiz.
+8. **Links**: Warns about the number of guides without links. `qst stats` lists their names.
 
-If any error is found, `qst validate` outputs actionable diagnostic messages and exits with code 1 for CI/CD integration. Warnings don't change the exit code, because a curriculum can list guides you haven't written yet, and `qst delete` keeps questions about a deleted guide.
+If any error is found, `qst validate` outputs actionable diagnostic messages and exits with code 1 for CI/CD integration. Warnings don't change the exit code, because a curriculum can list guides you haven't written yet.
 
 ---
 
@@ -263,6 +264,8 @@ When you are ready to distribute your knowledge graph, package it into a `.kng` 
 ```sh
 qst form -o ./Calculus.kng
 ```
+
+`qst form` first runs the same checks as `qst validate`, and doesn't create a package if there are errors.
 
 A `.kng` package is a zip archive holding the manifest, all markdown guides, diagrams, and images.
 

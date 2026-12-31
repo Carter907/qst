@@ -39,8 +39,8 @@ func TestValidateCommand(t *testing.T) {
 	if exitCode != 1 {
 		t.Errorf("validate expected failure code 1 for missing manifest, got %d (out: %s)", exitCode, out)
 	}
-	if !strings.Contains(out, "Error loading config") {
-		t.Errorf("expected 'Error loading config' in error output, got: %s", out)
+	if !strings.Contains(out, "Error checking graph: no manifest.yaml") {
+		t.Errorf("expected a missing manifest in error output, got: %s", out)
 	}
 }
 

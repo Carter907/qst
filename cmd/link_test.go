@@ -188,12 +188,12 @@ func TestLinkLenientWithInvalidGuides(t *testing.T) {
 		t.Fatalf("expected lenient unlink to succeed, got exit=%d err=%v combined=%s", res.ExitCode, res.Err, res.Combined)
 	}
 
-	// 7. qst validate stays strict and reports ALL 3 collected parse errors in one pass
+	// 7. qst validate stays strict and reports all 3 errors in one pass
 	res = executeCommandContext(context.TODO(), "validate", dir)
 	if res.ExitCode == 0 {
 		t.Fatalf("expected validate to fail on invalid guides, got exit=0")
 	}
-	for _, want := range []string{"3 error(s)", "WIP Draft.md", "Broken YAML.md", "duplicate guide ID 'DupGuide'"} {
+	for _, want := range []string{"3 error(s)", `"WIP Draft"`, "Broken YAML", "subA/DupGuide.md, subB/DupGuide.md"} {
 		if !strings.Contains(res.Combined, want) {
 			t.Errorf("expected validate output to contain %q, got:\n%s", want, res.Combined)
 		}
