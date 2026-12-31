@@ -110,5 +110,12 @@ func checkContent(raw standaloneQuizFile, guides map[string]graph.GuideDetailDTO
 		for _, w := range warnings {
 			add("warning", "question_no_solution", "%s: %s", label, w)
 		}
+
+		// This is only a warning because deleting a guide keeps the questions about it in quizzes.
+		if guideID := strings.TrimSpace(item.GuideID); guideID != "" {
+			if _, ok := guides[guideID]; !ok {
+				add("warning", "question_unknown_guide", "%s: guide %q doesn't exist", label, guideID)
+			}
+		}
 	}
 }

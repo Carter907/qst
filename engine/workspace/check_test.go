@@ -116,6 +116,8 @@ func TestCheckFiles(t *testing.T) {
 
 		{"quiz", "quizzes/unit/a.yaml", "related_guides: [Loops]\nitems: [" + question + "]", "", ""},
 		{"quiz with an unknown guide", "quizzes/a.yaml", "related_guides: [Gone]\nitems: [" + question + "]", "error", "quizzes/a.yaml: related guide \"Gone\""},
+		{"quiz question about an unknown guide", "quizzes/a.yaml", "items: [{id: q1, guide_id: Gone, prompt: p, " + twoChoices + "}]", "warning", "quizzes/a.yaml: question \"q1\": guide \"Gone\" doesn't exist"},
+		{"quiz question without a guide", "quizzes/a.yaml", "items: [{id: q1, prompt: p, " + twoChoices + "}]", "", ""},
 		{"quiz without questions", "quizzes/a.yaml", "items: []\n", "error", "at least one question"},
 		{"quiz with a repeated question", "quizzes/a.yaml", "items: [" + question + ", " + question + "]", "error", "more than once"},
 		{"quiz question without an id", "quizzes/a.yaml", "items: [{prompt: p, " + twoChoices + "}]", "warning", "question 1 has no id"},
