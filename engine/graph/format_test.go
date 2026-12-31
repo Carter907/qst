@@ -88,6 +88,8 @@ func TestEditsRefuseNewerFormat(t *testing.T) {
 			_, err := UpdateManifest(dir, ManifestInputDTO{Title: "Changed", Scopes: []string{"definition"}})
 			return err
 		},
+		"AddTags":    func(dir string) error { return AddTags(dir, "Guide", []string{"new"}) },
+		"CreateTour": func(dir string) error { return CreateTour(dir, TourDTO{Name: "New"}) },
 		// Renaming and deleting a guide both start from a snapshot.
 		"LoadSnapshot": func(dir string) error {
 			_, err := LoadSnapshot(dir)
