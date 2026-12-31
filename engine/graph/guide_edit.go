@@ -104,7 +104,7 @@ func RemoveTags(dirPath string, guideID string, tags []string) error {
 			guide.Tags = slices.DeleteFunc(guide.Tags, func(t string) bool { return t == tag })
 		}
 		e.guides[guideID] = guide
-		return true, nil
+		return len(tags) > 0, nil
 	})
 }
 

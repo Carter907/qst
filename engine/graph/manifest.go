@@ -176,6 +176,37 @@ func manifestFromInput(input ManifestInputDTO, manifestFile string) GraphDTO {
 	}
 }
 
+// newManifest returns the manifest of a new graph.
+func newManifest(input ManifestInputDTO) GraphDTO {
+	m := manifestFromInput(input, DefaultManifestFilename)
+	m.Format = newGraphFormat
+	raiseFormat(&m)
+	return m
+}
+
+// CreateManifest adds a manifest to an existing folder, unless it has one. It returns the name of the manifest that the
+// folder has now, and whether it is new. It doesn't check the settings.
+func CreateManifest(dirPath string, input ManifestInputDTO) (name string, created bool, err error) {
+	unlock, err := graphlock.Lock(dirPath)
+	if err != nil {
+		return "", false, err
+	}
+	defer unlock()
+
+	if name, ok := ManifestName(dirPath); ok {
+		return name, false, nil
+	}
+	m := newManifest(input)
+	data, err := serializeManifest(&m)
+	if err != nil {
+		return "", false, err
+	}
+	if err := writeManifestFile(dirPath, &m, data); err != nil {
+		return "", false, err
+	}
+	return m.ManifestFile, true, nil
+}
+
 // keepSpaces returns the current text if the new text, which is trimmed, says the same. A description written over
 // several lines ends with a line break, and isn't an edit.
 func keepSpaces(current string, text string) string {
@@ -218,9 +249,7 @@ func CreateWorkspace(parentDir string, folderName string, input ManifestInputDTO
 		return &GraphMutationResultDTO{Saved: false, Validation: val}, nil
 	}
 
-	proposed := manifestFromInput(input, DefaultManifestFilename)
-	proposed.Format = newGraphFormat
-	raiseFormat(&proposed)
+	proposed := newManifest(input)
 	emptyGuides := make(map[string]GuideDetailDTO)
 	val := ValidateSnapshot(&proposed, emptyGuides, nil)
 	if !val.Valid {

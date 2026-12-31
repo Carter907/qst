@@ -216,6 +216,16 @@ func IsGraph(dirPath string) bool {
 	return false
 }
 
+// ManifestName returns the name of the manifest that a folder's settings come from, even one that can't be read.
+func ManifestName(dirPath string) (string, bool) {
+	for _, name := range manifestCandidates {
+		if info, err := os.Stat(filepath.Join(dirPath, name)); err == nil && !info.IsDir() {
+			return name, true
+		}
+	}
+	return "", false
+}
+
 // findManifest returns the name and contents of the manifest in a folder.
 func findManifest(dirPath string) (name string, data []byte, err error) {
 	for _, name = range manifestCandidates {

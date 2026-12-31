@@ -160,8 +160,11 @@ func TestTagEdits(t *testing.T) {
 	if err := AddTags(dir, "Guide", []string{"a"}); err != nil {
 		t.Fatal(err)
 	}
+	if err := RemoveTags(dir, "Guide", nil); err != nil {
+		t.Fatal(err)
+	}
 	if !maps.Equal(before, readGraph(t, dir)) {
-		t.Error("adding a tag that the guide has changed the file")
+		t.Error("adding a tag that the guide has, or removing none, changed the file")
 	}
 	if err := AddTags(dir, "Guide", []string{"c", "b", "c", "d"}); err != nil {
 		t.Fatal(err)
@@ -378,6 +381,9 @@ func TestEditsWaitForTheLock(t *testing.T) {
 		"RemoveGuideFromTour": func(dir string) error { return RemoveGuideFromTour(dir, "Tour", "Child") },
 		"PrependFrontmatter": func(dir string) error {
 			return PrependFrontmatter(dir, filepath.Join(dir, "Plain.md"), GuideMetadata{Scope: "definition"})
+		},
+		"CreateGuideFile": func(dir string) error {
+			return CreateGuideFile(dir, filepath.Join(dir, "New.md"), GuideMetadata{Scope: "definition"}, "Text\n")
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
