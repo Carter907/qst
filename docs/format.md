@@ -187,9 +187,9 @@ When enabled, every single line of a guide's body text must be mapped to at leas
 
 ### Tours
 
-While the knowledge graph is an interconnected network, tours define curated, step-by-step reading sequences (e.g., "Beginner Track" or "Chapter 1 Walkthrough") for learners who need a linear trajectory.
+While the knowledge graph is an interconnected network, a tour suggests one way through it (e.g., "Beginner Track" or "Chapter 1 Walkthrough"). Learners don't have to follow one, and a graph can have several, or none.
 
-When `qst` changes a tour, it rewrites only the `tours` list. Your other fields keep their comments and style, but comments inside the list, blank lines and fields that `qst` doesn't know are removed. A manifest that uses YAML anchors or merge keys may lose all its comments. Quest Studio removes comments whenever it saves a manifest.
+When `qst` changes a tour, it rewrites only the `tours` list. Your other fields keep their comments and style, but comments inside the list, blank lines and fields that `qst` doesn't know are removed. A manifest that uses YAML anchors or merge keys may lose all its comments.
 
 ## Study Files
 
